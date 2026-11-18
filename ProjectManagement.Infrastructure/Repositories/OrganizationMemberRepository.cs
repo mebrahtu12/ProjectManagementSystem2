@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using ProjectManagement.Application.Interfaces;
 using ProjectManagement.Infrastructure.Data;
 using ProjectManagementSystem.Domain.Entities;
@@ -32,8 +33,8 @@ public class OrganizationMemberRepository(AppDbContext context)
     }
 
     public async Task<OrganizationMember?> GetByOrganizationAndUserAsync(
-    Guid organizationId,
-    Guid userId)
+        Guid organizationId,
+        Guid userId)
     {
         return await context.OrganizationMembers
             .AsNoTracking()
@@ -41,5 +42,33 @@ public class OrganizationMemberRepository(AppDbContext context)
                 member.OrganizationId == organizationId &&
                 member.UserId == userId &&
                 member.Status == "Active");
+    }
+
+    public async Task<OrganizationMember?>
+        GetAnyByOrganizationAndUserAsync(
+            Guid organizationId,
+            Guid userId)
+    {
+        return await context.OrganizationMembers
+            .FirstOrDefaultAsync(member =>
+                member.OrganizationId == organizationId &&
+                member.UserId == userId);
+    }
+
+    public async Task AddAsync(OrganizationMember member)
+    {
+        await context.OrganizationMembers.AddAsync(member);
+    }
+
+    public async Task<OrganizationMember?>
+    GetByIdAndOrganizationAsync(
+        Guid organizationId,
+        Guid memberId)
+    {
+        return await context.OrganizationMembers
+            .Include(member => member.User)
+            .FirstOrDefaultAsync(member =>
+                member.Id == memberId &&
+                member.OrganizationId == organizationId);
     }
 }

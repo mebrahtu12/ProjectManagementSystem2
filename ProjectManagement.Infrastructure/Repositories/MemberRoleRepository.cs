@@ -23,4 +23,15 @@ public class MemberRoleRepository(AppDbContext context)
                 memberRole.OrganizationMemberId == organizationMemberId)
             .ToListAsync();
     }
+
+    public async Task RemoveByOrganizationMemberIdAsync(
+        Guid organizationMemberId)
+    {
+        var memberRoles = await context.MemberRoles
+            .Where(memberRole =>
+                memberRole.OrganizationMemberId == organizationMemberId)
+            .ToListAsync();
+
+        context.MemberRoles.RemoveRange(memberRoles);
+    }
 }

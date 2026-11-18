@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using ProjectManagement.Application.DTOs.Authentication;
 using ProjectManagement.Application.Interfaces;
 using ProjectManagement.Application.Services;
 using ProjectManagement.Infrastructure.Data;
@@ -66,17 +65,98 @@ builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IMemberRoleRepository,MemberRoleRepository>();
 builder.Services.AddScoped<IPermissionRepository,PermissionRepository>();
 builder.Services.AddScoped<IRolePermissionRepository,RolePermissionRepository>();
+builder.Services.AddScoped<ITeamRepository, TeamRepository>();
+builder.Services.AddScoped<ITeamMemberRepository, TeamMemberRepository>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 
+builder.Services.AddScoped<
+    IBaselineItemRepository,
+    BaselineItemRepository>();
+
+builder.Services.AddScoped<
+    ITaskStatusRepository,
+    TaskStatusRepository>();
+builder.Services.AddScoped<
+    ITaskPriorityRepository,
+    TaskPriorityRepository>();
+
+builder.Services.AddScoped<
+    IWorkflowTransitionRepository,
+    WorkflowTransitionRepository>();
+// Task Dependencies
+builder.Services.AddScoped<
+    ITaskDependencyRepository,
+    TaskDependencyRepository>();
+
+builder.Services.AddScoped<
+    ITaskDependencyService,
+    TaskDependencyService>();
+
+// Labels
+builder.Services.AddScoped<
+    ILabelRepository,
+    LabelRepository>();
+
+builder.Services.AddScoped<
+    ILabelService,
+    LabelService>();
+
+builder.Services.AddScoped<
+    ISprintReportRepository,
+    SprintReportRepository>();
+
+builder.Services.AddScoped<
+    ISprintReportService,
+    SprintReportService>();
+
+// Task Labels
+builder.Services.AddScoped<
+    ITaskLabelRepository,
+    TaskLabelRepository>();
+
+builder.Services.AddScoped<
+    ITaskLabelService,
+    TaskLabelService>();
+// Sprints
+builder.Services.AddScoped<ISprintRepository, SprintRepository>();
+builder.Services.AddScoped<ISprintService, SprintService>();
+
+// Sprint Tasks
+builder.Services.AddScoped<ISprintTaskRepository, SprintTaskRepository>();
+builder.Services.AddScoped<ISprintTaskService, SprintTaskService>();
+// Project milestones
+builder.Services.AddScoped<IProjectMilestoneRepository,ProjectMilestoneRepository>();
+// Project deliverables
+builder.Services.AddScoped<IProjectDeliverableRepository,ProjectDeliverableRepository>();
+
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<IProjectMilestoneService,ProjectMilestoneService>();
+builder.Services.AddScoped<ITaskStatusService,TaskStatusService>();
+builder.Services.AddScoped<ITaskPriorityService,TaskPriorityService>();
+builder.Services.AddScoped<IProjectDeliverableService,ProjectDeliverableService>();
+builder.Services.AddScoped<IProjectDeliverableService,ProjectDeliverableService>();
+// Project management
+builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+// Project members
+builder.Services.AddScoped<IProjectMemberRepository, ProjectMemberRepository>();
+builder.Services.AddScoped<IProjectBaselineRepository,ProjectBaselineRepository>();
+builder.Services.AddScoped<IProjectGoalRepository,ProjectGoalRepository>();
 // Unit of Work
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Application Services
+builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IOrganizationMemberService, OrganizationMemberService>();
 builder.Services.AddScoped< IOrganizationAuthorizationService,OrganizationAuthorizationService>();
-
+builder.Services.AddScoped<ITeamMemberService,TeamMemberService>();
+builder.Services.AddScoped<IProjectMemberService,ProjectMemberService>();
+builder.Services.AddScoped<IProjectBaselineService,ProjectBaselineService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IWorkflowTransitionService,WorkflowTransitionService>();
+builder.Services.AddScoped<IProjectGoalService,ProjectGoalService>();
 // Authentication service
 builder.Services.AddScoped<IAuthService, AuthenticationService>();
 

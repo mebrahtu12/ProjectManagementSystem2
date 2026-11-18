@@ -61,7 +61,6 @@ public class OrganizationService(
         // 5. Return the organization response.
         return organization.ToResponseDto();
     }
-
     public async Task<OrganizationResponseDto?> UpdateAsync(
         Guid id,
         UpdateOrganizationDto dto)

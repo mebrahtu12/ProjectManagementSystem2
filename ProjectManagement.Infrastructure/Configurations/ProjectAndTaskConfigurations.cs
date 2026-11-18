@@ -5,14 +5,10 @@ using ProjectManagementSystem.Domain.Entities;
 
 namespace ProjectManagement.Infrastructure.Configurations;
 
-// =====================================================
-// PART 1: PROJECT PLANNING RELATIONSHIPS
-// =====================================================
-
 // Project -> Organization and Owner
 public class ProjectConfiguration : IEntityTypeConfiguration<Project>
 {
-    public void Configure(EntityTypeBuilder<Project> builder)
+    public void Configure(EntityTypeBuilder<Project>builder)
     {
         builder.HasKey(x => x.Id);
 
@@ -123,11 +119,6 @@ public class ProjectGoalConfiguration
     }
 }
 
-
-// =====================================================
-// PART 2: TASK STATUS, PRIORITY AND WORKFLOW
-// =====================================================
-
 // TaskStatus -> Project
 public class taskStatusConfiguration
     : IEntityTypeConfiguration<taskStatus>
@@ -184,9 +175,7 @@ public class WorkflowTransitionConfiguration
 }
 
 
-// =====================================================
-// PART 3: TASKS AND DEPENDENCIES
-// =====================================================
+
 
 // Tasks -> Project, Phase, Milestone, Parent Task,
 // Status, Priority and Reporter
@@ -255,10 +244,6 @@ public class TaskDependencyConfiguration
     }
 }
 
-
-// =====================================================
-// PART 4: LABELS AND CUSTOM FIELDS
-// =====================================================
 
 // Label -> Project
 public class LabelConfiguration : IEntityTypeConfiguration<Label>
@@ -349,9 +334,7 @@ public class CustomFieldValueConfiguration
 }
 
 
-// =====================================================
-// PART 5: BOARDS AND BOARD TASKS
-// =====================================================
+
 
 // Board -> Project
 public class BoardConfiguration : IEntityTypeConfiguration<Board>
@@ -412,9 +395,6 @@ public class BoardTaskConfiguration : IEntityTypeConfiguration<BoardTask>
 }
 
 
-// =====================================================
-// PART 6: SPRINTS AND REPORTS
-// =====================================================
 
 // Sprint -> Project
 public class SprintConfiguration : IEntityTypeConfiguration<Sprint>
@@ -485,9 +465,6 @@ public class ProjectRetrospectiveConfiguration
 }
 
 
-// =====================================================
-// PART 7: GOALS, BASELINES AND SAVED VIEWS
-// =====================================================
 
 // GoalTaskLink -> ProjectGoal and Task
 public class GoalTaskLinkConfiguration

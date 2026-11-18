@@ -6,6 +6,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 namespace ProjectManagement.Api.Controllers;
 using ProjectManagement.Application.Constants;
+using ProjectManagement.Application.DTOs.OrganizationMembers;
 [Authorize]
 [ApiController]
 [Route("api/organizations")]
@@ -91,6 +92,40 @@ public class OrganizationsController(
             organization);
     }
 
+
+    [HttpPost("{id:guid}/members")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
+    public async Task<IActionResult> AddMember(
+        Guid id,
+        [FromBody] AddOrganizationMemberDto dto)
+    {
+        try
+        {
+            var member = await organizationMemberService.AddMemberAsync(
+                id,
+                dto);
+
+            return StatusCode(
+                StatusCodes.Status201Created,
+                member);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                message = ex.Message
+            });
+        }
+    }
+
+
     [HttpPut("{id:guid}")]
     [Authorize(Policy = PermissionCodes.OrganizationUpdate)]
     public async Task<IActionResult> Update(
@@ -110,6 +145,60 @@ public class OrganizationsController(
             return NotFound(new { message = "Organization not found." });
 
         return Ok(organization);
+    }
+
+
+    [HttpPut("{id:guid}/members/{memberId:guid}")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
+    public async Task<IActionResult> UpdateMember(
+        Guid id,
+        Guid memberId,
+        [FromBody] UpdateOrganizationMemberDto dto)
+    {
+        try
+        {
+            var member = await organizationMemberService.UpdateMemberAsync(
+                id,
+                memberId,
+                dto);
+
+            return Ok(member);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
+    [HttpDelete("{id:guid}/members/{memberId:guid}")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
+    public async Task<IActionResult> RemoveMember(
+    Guid id,
+    Guid memberId)
+    {
+        try
+        {
+            await organizationMemberService.RemoveMemberAsync(
+                id,
+                memberId);
+
+            return Ok(new
+            {
+                message = "Member removed successfully."
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id:guid}")]

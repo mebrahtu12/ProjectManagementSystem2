@@ -9,5 +9,7 @@ public interface IMemberRoleRepository
 
     Task<IReadOnlyList<MemberRole>> GetByOrganizationMemberIdAsync(
         Guid organizationMemberId);
-}
 
+    Task RemoveByOrganizationMemberIdAsync(
+        Guid organizationMemberId);
+}

@@ -8,8 +8,12 @@ namespace ProjectManagement.Infrastructure.Repositories;
 
 public class UserRepository(AppDbContext context) : IUserRepository
 {
-    public async Task<User?> GetByIdAsync(Guid id) =>
-        await context.Users.FindAsync(id);
+    public async Task<User?> GetByIdAsync(Guid id)
+    {
+        return await context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(user => user.Id == id);
+    }
 
     public async Task<User?> GetByEmailAsync(string email) =>
         await context.Users.FirstOrDefaultAsync(u => u.Email == email);

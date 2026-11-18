@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
     {
+
     }
 
     // Organization, identity and access
@@ -70,7 +71,53 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Organization>().ToTable("organizations");
         modelBuilder.Entity<OrganizationMember>().ToTable("organization_members");
         modelBuilder.Entity<Team>().ToTable("teams");
+        modelBuilder.Entity<Team>()
+                                .HasAlternateKey(team => new
+                                {
+                                    team.Id,
+                                    team.OrganizationId
+                                });
         modelBuilder.Entity<TeamMember>().ToTable("team_members");
+
+        modelBuilder.Entity<TeamMember>(entity =>
+        {
+            entity.HasKey(member => member.Id);
+
+            // Organization relationship
+            entity.HasOne<Organization>()
+                .WithMany()
+                .HasForeignKey(member => member.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User relationship
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(member => member.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Team relationship: ensure the team belongs to this organization
+            entity.HasOne<Team>()
+                .WithMany()
+                .HasForeignKey(member => new
+                {
+                    member.TeamId,
+                    member.OrganizationId
+                })
+                .HasPrincipalKey(team => new
+                {
+                    team.Id,
+                    team.OrganizationId
+                })
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(member => new
+            {
+                member.TeamId,
+                member.UserId
+            }).IsUnique();
+
+            entity.HasIndex(member => member.OrganizationId);
+        });
         modelBuilder.Entity<Role>().ToTable("roles");
         modelBuilder.Entity<Permission>().ToTable("permissions");
         modelBuilder.Entity<RolePermission>().ToTable("role_permissions");
