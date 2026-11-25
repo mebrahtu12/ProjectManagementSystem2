@@ -141,7 +141,8 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "Name")
+                        .IsUnique();
 
                     b.ToTable("boards", (string)null);
                 });
@@ -170,9 +171,10 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BoardId");
-
                     b.HasIndex("StatusId");
+
+                    b.HasIndex("BoardId", "SortOrder")
+                        .IsUnique();
 
                     b.ToTable("board_columns", (string)null);
                 });
@@ -198,11 +200,14 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BoardId");
-
-                    b.HasIndex("ColumnId");
-
                     b.HasIndex("TaskId");
+
+                    b.HasIndex("BoardId", "TaskId")
+                        .IsUnique();
+
+                    b.HasIndex("ColumnId", "BoardId");
+
+                    b.HasIndex("BoardId", "ColumnId", "Rank");
 
                     b.ToTable("board_tasks", (string)null);
                 });
@@ -233,7 +238,8 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "Name")
+                        .IsUnique();
 
                     b.ToTable("custom_field_definitions", (string)null);
                 });
@@ -258,7 +264,8 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasIndex("FieldDefinitionId");
 
-                    b.HasIndex("TaskId");
+                    b.HasIndex("TaskId", "FieldDefinitionId")
+                        .IsUnique();
 
                     b.ToTable("custom_field_values", (string)null);
                 });
@@ -280,9 +287,10 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("GoalId");
-
                     b.HasIndex("TaskId");
+
+                    b.HasIndex("GoalId", "TaskId")
+                        .IsUnique();
 
                     b.ToTable("goal_task_links", (string)null);
                 });
@@ -773,7 +781,7 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "OwnerId");
 
                     b.ToTable("saved_views", (string)null);
                 });
@@ -912,7 +920,8 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasIndex("ProjectMemberId");
 
-                    b.HasIndex("TaskId");
+                    b.HasIndex("TaskId", "ProjectMemberId")
+                        .IsUnique();
 
                     b.ToTable("task_assignees", (string)null);
                 });
@@ -1004,9 +1013,10 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TaskId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("TaskId", "UserId")
+                        .IsUnique();
 
                     b.ToTable("task_watchers", (string)null);
                 });
@@ -1297,6 +1307,13 @@ namespace ProjectManagement.Infrastructure.Data.Migrations
                     b.HasOne("ProjectManagementSystem.Domain.Entities.Tasks", null)
                         .WithMany()
                         .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProjectManagementSystem.Domain.Entities.BoardColumn", null)
+                        .WithMany()
+                        .HasForeignKey("ColumnId", "BoardId")
+                        .HasPrincipalKey("Id", "BoardId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

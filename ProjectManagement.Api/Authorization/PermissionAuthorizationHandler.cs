@@ -1,4 +1,5 @@
 ﻿
+
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -20,22 +21,23 @@ public class PermissionAuthorizationHandler(
         if (httpContext is null)
             return;
 
-        // Get the authenticated user's ID.
+        if (context.User.Identity?.IsAuthenticated != true)
+            return;
+
         var userIdValue = context.User.FindFirstValue(
             ClaimTypes.NameIdentifier);
 
         if (!Guid.TryParse(userIdValue, out var userId))
             return;
 
-        // Get the organization ID from the route.
-        if (!httpContext.Request.RouteValues.TryGetValue(
-                "id", out var routeValue))
-            return;
+        // Support both organization route parameter names.
+        var routeValue =
+            httpContext.Request.RouteValues["id"]
+            ?? httpContext.Request.RouteValues["organizationId"];
 
         if (!Guid.TryParse(routeValue?.ToString(), out var organizationId))
             return;
 
-        // Check the user's organization permission.
         var hasPermission =
             await authorizationService.HasPermissionAsync(
                 organizationId,
@@ -46,3 +48,4 @@ public class PermissionAuthorizationHandler(
             context.Succeed(requirement);
     }
 }
+

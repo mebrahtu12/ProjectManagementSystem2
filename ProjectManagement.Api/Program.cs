@@ -14,6 +14,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using ProjectManagement.Api.Authorization;
 using ProjectManagement.Application.Constants;
+using ProjectManagement.Application.Interfaces.Repositories;
+using ProjectManagement.Application.Interfaces.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -117,6 +119,108 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     ITaskLabelService,
     TaskLabelService>();
+
+builder.Services.AddScoped<
+    ITaskAssigneeRepository,
+    TaskAssigneeRepository>();
+
+builder.Services.AddScoped<
+    ITaskAssigneeService,
+    TaskAssigneeService>();
+builder.Services.AddScoped<
+    ICustomFieldDefinitionRepository,
+    CustomFieldDefinitionRepository>();
+
+builder.Services.AddScoped<
+    ICustomFieldDefinitionService,
+    CustomFieldDefinitionService>();
+
+builder.Services.AddScoped<
+    ICustomFieldValueRepository,
+    CustomFieldValueRepository>();
+
+builder.Services.AddScoped<
+    ICustomFieldValueService,
+    CustomFieldValueService>();
+builder.Services.AddScoped<
+    IProjectRetrospectiveRepository,
+    ProjectRetrospectiveRepository>();
+
+builder.Services.AddScoped<
+    IProjectRetrospectiveService,
+    ProjectRetrospectiveService>();
+builder.Services.AddScoped<
+    IGoalTaskLinkRepository,
+    GoalTaskLinkRepository>();
+
+builder.Services.AddScoped<
+    IGoalTaskLinkService,
+    GoalTaskLinkService>();
+
+builder.Services.AddScoped<
+    ISavedViewRepository,
+    SavedViewRepository>();
+
+builder.Services.AddScoped<
+    ISavedViewService,
+    SavedViewService>();
+builder.Services.AddScoped<
+    IResourcePermissionRepository,
+    ResourcePermissionRepository>();
+
+builder.Services.AddScoped<
+    IResourcePermissionService,
+    ResourcePermissionService>();
+
+builder.Services.AddScoped<
+    IApiKeyRepository,
+    ApiKeyRepository>();
+
+builder.Services.AddScoped<
+    IApiKeyService,
+    ApiKeyService>();
+// SSO Connections
+
+builder.Services.AddScoped<
+    ISsoConnectionRepository,
+    SsoConnectionRepository>();
+
+builder.Services.AddScoped<
+    ISsoConnectionService,
+    SsoConnectionService>();
+
+// Audit Logs
+builder.Services.AddScoped<
+    IAuditLogRepository,
+    AuditLogRepository>();
+
+builder.Services.AddScoped<
+    IAuditLogService,
+    AuditLogService>();
+
+// Project Phases
+builder.Services.AddScoped<
+    IProjectPhaseRepository,
+    ProjectPhaseRepository>();
+
+builder.Services.AddScoped<
+    IProjectPhaseService,
+    ProjectPhaseService>();
+
+
+builder.Services.AddScoped<ITaskWatcherRepository, TaskWatcherRepository>();
+builder.Services.AddScoped<ITaskWatcherService, TaskWatcherService>();
+// Board repositories
+builder.Services.AddScoped<IBoardRepository, BoardRepository>();
+builder.Services.AddScoped<IBoardColumnRepository, BoardColumnRepository>();
+builder.Services.AddScoped<IBoardTaskRepository, BoardTaskRepository>();
+
+// Board services
+builder.Services.AddScoped<IBoardService, BoardService>();
+builder.Services.AddScoped<IBoardColumnService, BoardColumnService>();
+builder.Services.AddScoped<IBoardTaskService, BoardTaskService>();
+
+
 // Sprints
 builder.Services.AddScoped<ISprintRepository, SprintRepository>();
 builder.Services.AddScoped<ISprintService, SprintService>();
@@ -134,7 +238,7 @@ builder.Services.AddScoped<IProjectMilestoneService,ProjectMilestoneService>();
 builder.Services.AddScoped<ITaskStatusService,TaskStatusService>();
 builder.Services.AddScoped<ITaskPriorityService,TaskPriorityService>();
 builder.Services.AddScoped<IProjectDeliverableService,ProjectDeliverableService>();
-builder.Services.AddScoped<IProjectDeliverableService,ProjectDeliverableService>();
+
 // Project management
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 // Project members
@@ -150,7 +254,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IOrganizationMemberService, OrganizationMemberService>();
-builder.Services.AddScoped< IOrganizationAuthorizationService,OrganizationAuthorizationService>();
+builder.Services.AddScoped<IOrganizationAuthorizationService,OrganizationAuthorizationService>();
 builder.Services.AddScoped<ITeamMemberService,TeamMemberService>();
 builder.Services.AddScoped<IProjectMemberService,ProjectMemberService>();
 builder.Services.AddScoped<IProjectBaselineService,ProjectBaselineService>();

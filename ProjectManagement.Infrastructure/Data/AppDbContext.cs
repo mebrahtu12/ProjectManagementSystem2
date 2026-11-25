@@ -118,6 +118,231 @@ public class AppDbContext : DbContext
 
             entity.HasIndex(member => member.OrganizationId);
         });
+        modelBuilder.Entity<TaskAssignee>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+
+            entity.HasOne<Tasks>()
+                .WithMany()
+                .HasForeignKey(a => a.TaskId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<ProjectMember>()
+                .WithMany()
+                .HasForeignKey(a => a.ProjectMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(a => new
+            {
+                a.TaskId,
+                a.ProjectMemberId
+            }).IsUnique();
+        });
+        modelBuilder.Entity<TaskWatcher>(entity =>
+        {
+            entity.HasKey(w => w.Id);
+
+            entity.HasOne<Tasks>()
+                .WithMany()
+                .HasForeignKey(w => w.TaskId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(w => w.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(w => new
+            {
+                w.TaskId,
+                w.UserId
+            }).IsUnique();
+        });
+        modelBuilder.Entity<CustomFieldDefinition>(entity =>
+        {
+            entity.HasKey(d => d.Id);
+
+            entity.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(d => d.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(d => new
+            {
+                d.ProjectId,
+                d.Name
+            }).IsUnique();
+        });
+        // Board configuration
+        modelBuilder.Entity<Board>(entity =>
+        {
+            entity.HasKey(b => b.Id);
+
+            entity.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(b => b.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(b => new
+            {
+                b.ProjectId,
+                b.Name
+            }).IsUnique();
+        });
+
+        // BoardColumn configuration
+        modelBuilder.Entity<BoardColumn>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            entity.HasOne<Board>()
+                .WithMany()
+                .HasForeignKey(c => c.BoardId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<taskStatus>()
+                .WithMany()
+                .HasForeignKey(c => c.StatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Required to enforce that a board task's column
+            // belongs to the same board.
+            entity.HasAlternateKey(c => new
+            {
+                c.Id,
+                c.BoardId
+            });
+
+            entity.HasIndex(c => new
+            {
+                c.BoardId,
+                c.SortOrder
+            }).IsUnique();
+        });
+
+        // BoardTask configuration
+        modelBuilder.Entity<BoardTask>(entity =>
+        {
+            entity.HasKey(t => t.Id);
+
+            entity.HasOne<Board>()
+                .WithMany()
+                .HasForeignKey(t => t.BoardId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Tasks>()
+                .WithMany()
+                .HasForeignKey(t => t.TaskId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Ensures the selected column belongs to the same board.
+            entity.HasOne<BoardColumn>()
+                .WithMany()
+                .HasForeignKey(t => new
+                {
+                    t.ColumnId,
+                    t.BoardId
+                })
+                .HasPrincipalKey(c => new
+                {
+                    c.Id,
+                    c.BoardId
+                })
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // A task can appear only once on the same board.
+            entity.HasIndex(t => new
+            {
+                t.BoardId,
+                t.TaskId
+            }).IsUnique();
+
+            entity.HasIndex(t => new
+            {
+                t.BoardId,
+                t.ColumnId,
+                t.Rank
+            });
+        });
+
+        modelBuilder.Entity<CustomFieldValue>(entity =>
+        {
+            entity.HasKey(v => v.Id);
+
+            entity.HasOne<Tasks>()
+                .WithMany()
+                .HasForeignKey(v => v.TaskId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<CustomFieldDefinition>()
+                .WithMany()
+                .HasForeignKey(v => v.FieldDefinitionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(v => new
+            {
+                v.TaskId,
+                v.FieldDefinitionId
+            }).IsUnique();
+        });
+        modelBuilder.Entity<ProjectRetrospective>(entity =>
+        {
+            entity.HasKey(r => r.Id);
+
+            entity.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(r => r.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Sprint>()
+                .WithMany()
+                .HasForeignKey(r => r.SprintId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(r => r.ProjectId);
+
+            entity.HasIndex(r => r.SprintId);
+        });
+        modelBuilder.Entity<GoalTaskLink>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne<ProjectGoal>()
+                .WithMany()
+                .HasForeignKey(x => x.GoalId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Tasks>()
+                .WithMany()
+                .HasForeignKey(x => x.TaskId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => new
+            {
+                x.GoalId,
+                x.TaskId
+            }).IsUnique();
+        });
+        modelBuilder.Entity<SavedView>(entity =>
+        {
+            entity.HasKey(v => v.Id);
+
+            entity.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(v => v.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(v => v.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(v => new
+            {
+                v.ProjectId,
+                v.OwnerId
+            });
+        });
         modelBuilder.Entity<Role>().ToTable("roles");
         modelBuilder.Entity<Permission>().ToTable("permissions");
         modelBuilder.Entity<RolePermission>().ToTable("role_permissions");
