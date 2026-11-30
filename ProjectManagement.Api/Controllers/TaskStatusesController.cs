@@ -12,7 +12,7 @@ public class TaskStatusesController(
     ITaskStatusService statusService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -27,7 +27,7 @@ public class TaskStatusesController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(Guid id, Guid projectId)
     {
         var result = await statusService.GetAllAsync(id, projectId);
@@ -35,7 +35,7 @@ public class TaskStatusesController(
     }
 
     [HttpGet("{statusId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -48,7 +48,7 @@ public class TaskStatusesController(
     }
 
     [HttpPut("{statusId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -62,7 +62,7 @@ public class TaskStatusesController(
     }
 
     [HttpDelete("{statusId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

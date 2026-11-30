@@ -12,7 +12,7 @@ public class TaskPrioritiesController(
     ITaskPriorityService priorityService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -28,7 +28,7 @@ public class TaskPrioritiesController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(Guid id, Guid projectId)
     {
         var result = await priorityService.GetAllAsync(id, projectId);
@@ -36,7 +36,7 @@ public class TaskPrioritiesController(
     }
 
     [HttpGet("{priorityId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.readdocker exec project-management-db pg_isready -U postgres -d project_management_dev")]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -49,7 +49,7 @@ public class TaskPrioritiesController(
     }
 
     [HttpPut("{priorityId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -63,7 +63,7 @@ public class TaskPrioritiesController(
     }
 
     [HttpDelete("{priorityId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

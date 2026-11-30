@@ -13,7 +13,7 @@ namespace ProjectManagement.Api.Controllers;
 public class TasksController(ITaskService taskService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -45,7 +45,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -58,7 +58,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     }
 
     [HttpGet("{taskId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -73,7 +73,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     }
 
     [HttpPut("{taskId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -90,7 +90,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     }
 
     [HttpDelete("{taskId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

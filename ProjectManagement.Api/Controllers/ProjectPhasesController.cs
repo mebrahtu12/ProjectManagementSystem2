@@ -19,7 +19,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid organizationId,
         Guid projectId,
@@ -35,7 +35,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(
         Guid organizationId,
         Guid projectId)
@@ -47,7 +47,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpGet("{phaseId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "projects.read")]
     public async Task<IActionResult> GetById(
         Guid organizationId,
         Guid projectId,
@@ -60,7 +60,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpPut("{phaseId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Update(
         Guid organizationId,
         Guid projectId,
@@ -74,7 +74,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpDelete("{phaseId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "projects.manage")]
     public async Task<IActionResult> Delete(
         Guid organizationId,
         Guid projectId,
