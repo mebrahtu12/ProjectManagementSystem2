@@ -12,7 +12,7 @@ public class SprintReportsController(
     ISprintReportService reportService) : ControllerBase
 {
     [HttpPost("generate")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Generate(
         Guid id,
         Guid projectId,
@@ -27,7 +27,7 @@ public class SprintReportsController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId,
@@ -42,7 +42,7 @@ public class SprintReportsController(
     }
 
     [HttpGet("latest")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetLatest(
         Guid id,
         Guid projectId,

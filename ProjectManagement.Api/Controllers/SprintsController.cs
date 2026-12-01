@@ -13,7 +13,7 @@ public class SprintsController(ISprintService sprintService)
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -26,7 +26,7 @@ public class SprintsController(ISprintService sprintService)
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -38,7 +38,7 @@ public class SprintsController(ISprintService sprintService)
     }
 
     [HttpGet("{sprintId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -51,7 +51,7 @@ public class SprintsController(ISprintService sprintService)
     }
 
     [HttpPut("{sprintId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -65,7 +65,7 @@ public class SprintsController(ISprintService sprintService)
     }
 
     [HttpPatch("{sprintId:guid}/status")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> UpdateStatus(
         Guid id,
         Guid projectId,
@@ -79,7 +79,7 @@ public class SprintsController(ISprintService sprintService)
     }
 
     [HttpDelete("{sprintId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,
