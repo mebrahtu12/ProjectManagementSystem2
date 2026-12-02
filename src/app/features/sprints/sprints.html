@@ -1,0 +1,413 @@
+<section class="sprint-panel" aria-labelledby="sprints-heading">
+  <header class="sprint-header">
+    <div class="header-title-group">
+      <div class="header-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10" />
+          <polyline points="1 20 1 14 7 14" />
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="sprints-heading">Sprints</h3>
+        <p class="header-subtitle">Time-boxed iterations and delivery goals</p>
+      </div>
+    </div>
+
+    @if (!loading() && !loadFailed() && !showForm()) {
+      <button class="primary" type="button"
+              (click)="error.set(''); notice.set(''); showForm.set(true)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>New sprint</span>
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (notice()) {
+    <p class="notice" role="status">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <span>{{ notice() }}</span>
+    </p>
+  }
+
+  @if (showForm()) {
+    <div class="drawer-card">
+  <div class="drawer-header">
+    <h4>{{ editingSprint() ? 'Edit sprint' : 'Create a new sprint' }}</h4>
+    <p>
+      {{ editingSprint()
+        ? 'Update the iteration name, sprint goal, or active date window.'
+        : 'Define an iteration goal and schedule window for your team.' }}
+    </p>
+  </div>
+
+ <form #sprintForm (submit)="saveSprint($event, sprintForm)">
+    <label class="form-field span-full">
+      Sprint name
+      <input name="name" required minlength="2" maxlength="100"
+             placeholder="Sprint 1"
+             [value]="editingSprint()?.name ?? ''">
+    </label>
+
+    <label class="form-field span-full">
+      Goal
+      <textarea name="goal" rows="3" maxlength="1000"
+                placeholder="Deliver core user authentication and project setup flows…"
+                [value]="editingSprint()?.goal ?? ''"></textarea>
+    </label>
+
+    <label class="form-field">
+      Start date
+      <input name="startDate" type="date" required
+             [value]="editingSprint()?.startDate ?? ''">
+    </label>
+
+    <label class="form-field">
+      End date
+      <input name="endDate" type="date" required
+             [value]="editingSprint()?.endDate ?? ''">
+    </label>
+
+    <div class="actions span-full">
+      <button class="primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editingSprint() ? 'Save changes' : 'Create sprint' }}
+      </button>
+      <button type="button" [disabled]="saving()" (click)="closeSprintForm()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>
+  }
+
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading sprints…</p>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="state-box">
+      <p>Unable to load project sprints.</p>
+      <button type="button" (click)="loadSprints()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Retry</span>
+      </button>
+    </div>
+  } @else if (sprints().length) {
+    <ul class="sprint-list">
+      @for (sprint of sprints(); track sprint.id; let idx = $index) {
+        <li class="sprint-item">
+  <div class="sprint-top">
+    <div class="sprint-title-group">
+      <span class="sprint-badge">Iteration {{ idx + 1 }}</span>
+      <strong class="sprint-name">{{ sprint.name }}</strong>
+    </div>
+    <span class="status">{{ sprint.status }}</span>
+  </div>
+
+  @if (sprint.goal) {
+    <p class="sprint-goal">{{ sprint.goal }}</p>
+  }
+
+ <div class="sprint-footer">
+  <small class="sprint-dates">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+    <span>{{ sprint.startDate }} &rarr; {{ sprint.endDate }}</span>
+  </small>
+
+  <div class="sprint-item-actions">
+  <button type="button"
+          class="btn-view-tasks"
+          [disabled]="saving() || showForm() || sprintTasksLoading()"
+          (click)="openSprintTasks(sprint)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 11l3 3L22 4" />
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+    </svg>
+    <span>View tasks</span>
+  </button>
+
+  <button type="button"
+          class="btn-view-reports"
+          [disabled]="saving() || showForm() || reportsLoading()"
+          (click)="openSprintReports(sprint)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="18" y1="20" x2="18" y2="10" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="6" y1="20" x2="6" y2="14" />
+    </svg>
+    <span>View reports</span>
+  </button>
+
+  @if (sprint.status === 'Planned') {
+    <button type="button"
+            class="btn-start"
+            [disabled]="showForm() || saving()"
+            (click)="changeSprintStatus(sprint, 'Active')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="5 3 19 12 5 21 5 3" />
+      </svg>
+      <span>Start sprint</span>
+    </button>
+  }
+
+  @if (sprint.status === 'Active') {
+    <button type="button"
+            class="btn-complete"
+            [disabled]="showForm() || saving()"
+            (click)="changeSprintStatus(sprint, 'Completed')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span>Complete sprint</span>
+    </button>
+  }
+
+  @if (sprint.status !== 'Completed' && sprint.status !== 'Cancelled') {
+    <button type="button"
+            class="btn-edit"
+            [disabled]="showForm() || saving()"
+            [attr.aria-label]="'Edit ' + sprint.name"
+            (click)="openSprintForm(sprint)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+      </svg>
+      <span>Edit</span>
+    </button>
+  }
+
+  <button type="button"
+          class="btn-delete danger"
+          [disabled]="saving() || showForm() || sprintTasksLoading() || reportsLoading()"
+          [attr.aria-label]="'Delete ' + sprint.name"
+          (click)="deleteSprint(sprint)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </svg>
+    <span>Delete sprint</span>
+  </button>
+</div>
+</div>
+</li>
+      }
+    </ul>
+  } @else {
+    <div class="state-box empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10" />
+          <polyline points="1 20 1 14 7 14" />
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+        </svg>
+      </div>
+      <p class="empty-title">No sprints in this project yet.</p>
+      <p class="empty-sub">Create your first sprint to organize work into focused delivery cycles.</p>
+    </div>
+  }
+  @if (selectedSprint(); as sprint) {
+  <div class="sprint-tasks">
+    <div class="sprint-tasks-header">
+      <div class="sprint-tasks-title">
+        <span class="sprint-tasks-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </span>
+        <div>
+          <h4>Tasks in {{ sprint.name }}</h4>
+          <p class="sprint-tasks-sub">Manage scope and assigned deliverables for this iteration</p>
+        </div>
+      </div>
+
+      <span class="sprint-count-pill">
+        {{ sprintAssignments().length }} {{ sprintAssignments().length === 1 ? 'task' : 'tasks' }}
+      </span>
+    </div>
+
+    @if (sprintTasksLoading()) {
+      <div class="state-box" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading sprint tasks…</p>
+      </div>
+    } @else if (!sprintTasksLoaded()) {
+      <div class="state-box">
+        <p>Unable to load tasks for this sprint.</p>
+        <button type="button" [disabled]="saving() || showForm()"
+                (click)="openSprintTasks(sprint)">
+          Retry
+        </button>
+      </div>
+    } @else {
+      @if (sprint.status !== 'Completed' && sprint.status !== 'Cancelled') {
+        @if (availableSprintTasks().length) {
+          <div class="sprint-assign-bar">
+            <label class="assign-select-field">
+              Project task
+              <select #taskSelect [disabled]="saving() || showForm()">
+                @for (task of availableSprintTasks(); track task.id) {
+                  <option [value]="task.id">{{ task.title }}</option>
+                }
+              </select>
+            </label>
+
+            <button type="button" class="primary btn-add-task"
+                    [disabled]="saving() || showForm()"
+                    (click)="changeSprintAssignment(sprint, taskSelect.value, 'add')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Add task</span>
+            </button>
+          </div>
+        } @else {
+          <p class="all-assigned-note">No other project tasks are available to add.</p>
+        }
+      }
+
+      <ul class="sprint-assignment-list">
+        @for (assignment of sprintAssignments(); track assignment.id) {
+          <li class="sprint-assignment-item">
+            <div class="assignment-info">
+              <span class="assignment-dot" aria-hidden="true"></span>
+              <span class="assignment-title">{{ sprintTaskTitle(assignment.taskId) }}</span>
+            </div>
+
+            @if (sprint.status !== 'Completed' && sprint.status !== 'Cancelled') {
+              <button type="button"
+                      class="btn-remove-task"
+                      [disabled]="saving() || showForm()"
+                      (click)="changeSprintAssignment(sprint, assignment.taskId, 'remove')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                <span>Remove from sprint</span>
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="empty-sprint-tasks">
+            No tasks in this sprint yet.
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}
+@if (reportSprint(); as sprint) {
+  <div class="sprint-tasks sprint-reports-panel">
+    <header class="sprint-tasks-header">
+      <div class="sprint-tasks-title">
+        <span class="sprint-tasks-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        </span>
+        <div>
+          <h4>Reports for {{ sprint.name }}</h4>
+          <p class="sprint-tasks-sub">Sprint velocity, committed scope, and completion analytics</p>
+        </div>
+      </div>
+
+      @if (reportsLoaded() && !reportsLoading()) {
+        <button type="button" class="primary"
+                [disabled]="saving() || showForm()"
+                (click)="generateSprintReport(sprint)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          <span>Generate report</span>
+        </button>
+      }
+    </header>
+
+    @if (reportsLoading()) {
+      <div class="state-box" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading reports…</p>
+      </div>
+    } @else if (!reportsLoaded()) {
+      <div class="state-box">
+        <p>Unable to load sprint reports.</p>
+        <button type="button"
+                [disabled]="saving() || showForm()"
+                (click)="openSprintReports(sprint)">
+          Retry reports
+        </button>
+      </div>
+    } @else {
+      <ul class="report-list">
+        @for (report of reports(); track report.id) {
+          <li class="report-card">
+            <div class="report-card-top">
+              <div class="report-title-group">
+                <span class="report-badge">Snapshot</span>
+                <strong>Report generated</strong>
+              </div>
+
+              <time class="report-timestamp" [attr.datetime]="report.generatedAt">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>{{ report.generatedAt | date:'medium' }}</span>
+              </time>
+            </div>
+
+            <dl class="report-metrics">
+              <div class="metric-box">
+                <dt>Committed points</dt>
+                <dd>{{ report.committedPoints }}</dd>
+              </div>
+              <div class="metric-box metric-completed">
+                <dt>Completed points</dt>
+                <dd>{{ report.completedPoints }}</dd>
+              </div>
+              <div class="metric-box metric-velocity">
+                <dt>Velocity</dt>
+                <dd>{{ report.velocity }}</dd>
+              </div>
+            </dl>
+          </li>
+        } @empty {
+          <li class="empty-sprint-tasks">
+            No reports generated for this sprint yet.
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}
+</section>
