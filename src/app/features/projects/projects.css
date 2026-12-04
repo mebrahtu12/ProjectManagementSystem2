@@ -493,3 +493,74 @@ button:focus-visible {
 .project-workspace-stack app-sprints {
   margin-top: 0;
 }
+/* =========================================================
+   PROJECT SECTION JUMP NAVIGATION
+   ========================================================= */
+.project-nav {
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--pm-border);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.project-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--pm-border);
+  border-radius: 999px;
+  background: var(--pm-surface-subtle);
+  color: var(--pm-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.project-nav a:hover {
+  border-color: var(--pm-primary-border);
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+.project-nav a:focus-visible {
+  outline: none;
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft);
+}
+
+/* =========================================================
+   WORKSPACE STACK SPACING
+   ========================================================= */
+.project-workspace-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.planning-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.planning-split-grid app-phases,
+.planning-split-grid app-milestones,
+.project-workspace-stack app-goals,
+.project-workspace-stack app-sprints,
+.project-workspace-stack app-retrospectives,
+.project-workspace-stack app-baselines {
+  margin-top: 0;
+}
