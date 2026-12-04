@@ -42,13 +42,26 @@ export class Milestones implements OnInit {
   readonly saving = signal(false);
   readonly showForm = signal(false);
   readonly editingMilestone = signal<Milestone | null>(null);
-readonly milestoneStatuses = ['Planned', 'InProgress', 'Completed', 'Blocked'];
+  readonly milestoneStatuses = ['Planned', 'InProgress', 'Completed', 'Blocked'];
   readonly error = signal('');
   readonly notice = signal('');
-readonly deliverableMilestoneId = signal<string | null>(null);
-readonly deliverables = signal<Deliverable[]>([]);
-readonly deliverablesLoading = signal(false);
-readonly deliverablesLoaded = signal(false);
+  readonly deliverableMilestoneId = signal<string | null>(null);
+  readonly deliverables = signal<Deliverable[]>([]);
+  readonly editingDeliverable = signal<Deliverable | null>(null);
+  readonly deliverableStatuses = ['Pending', 'InProgress', 'Completed', 'Blocked'];
+
+  startDeliverableEdit(item: Deliverable): void {
+    this.error.set('');
+    this.notice.set('');
+    this.editingDeliverable.set(item);
+  }
+
+  cancelDeliverableEdit(): void {
+    this.editingDeliverable.set(null);
+    this.error.set('');
+  }
+  readonly deliverablesLoading = signal(false);
+  readonly deliverablesLoaded = signal(false);
   private get projectUrl(): string {
     return `/api/organizations/${this.organizationId()}/projects/${this.projectId()}`;
   }
@@ -82,35 +95,35 @@ readonly deliverablesLoaded = signal(false);
     }
   }
 
-async openForm(milestone: Milestone | null = null): Promise<void> {
-  if (this.loading() || this.saving() || this.showForm()) return;
+  async openForm(milestone: Milestone | null = null): Promise<void> {
+    if (this.loading() || this.saving() || this.showForm()) return;
 
-  this.notice.set('');
+    this.notice.set('');
 
-  // Refresh the phase options before opening either form.
-  await this.load();
-  if (!this.loaded()) return;
+    // Refresh the phase options before opening either form.
+    await this.load();
+    if (!this.loaded()) return;
 
-  const phase = milestone
-    ? this.phases().find(item => item.id === milestone.phaseId)
-    : this.phases()[0];
+    const phase = milestone
+      ? this.phases().find((item) => item.id === milestone.phaseId)
+      : this.phases()[0];
 
-  if (!phase) {
-    this.error.set(
-      milestone
-        ? 'The phase for this milestone could not be found.'
-        : 'Create a phase above before adding a milestone.',
-    );
-    return;
+    if (!phase) {
+      this.error.set(
+        milestone
+          ? 'The phase for this milestone could not be found.'
+          : 'Create a phase above before adding a milestone.',
+      );
+      return;
+    }
+
+    this.editingMilestone.set(milestone);
+    this.selectedPhase.set(phase);
+    this.showForm.set(true);
   }
 
-  this.editingMilestone.set(milestone);
-  this.selectedPhase.set(phase);
-  this.showForm.set(true);
-}
-
   choosePhase(phaseId: string): void {
-    this.selectedPhase.set(this.phases().find(phase => phase.id === phaseId) ?? null);
+    this.selectedPhase.set(this.phases().find((phase) => phase.id === phaseId) ?? null);
   }
 
   closeForm(): void {
@@ -121,182 +134,224 @@ async openForm(milestone: Milestone | null = null): Promise<void> {
   }
 
   phaseName(phaseId: string): string {
-    return this.phases().find(phase => phase.id === phaseId)?.name ?? 'Phase unavailable';
+    return this.phases().find((phase) => phase.id === phaseId)?.name ?? 'Phase unavailable';
   }
 
- async saveMilestone(event: Event, form: HTMLFormElement): Promise<void> {
-  event.preventDefault();
-  if (this.saving()) return;
+  async saveMilestone(event: Event, form: HTMLFormElement): Promise<void> {
+    event.preventDefault();
+    if (this.saving()) return;
 
-  this.error.set('');
-  this.notice.set('');
+    this.error.set('');
+    this.notice.set('');
 
-  const editing = this.editingMilestone();
-  const phase = this.selectedPhase();
-  const fields = new FormData(form);
-  const name = String(fields.get('name') ?? '').trim();
-  const dueDate = String(fields.get('dueDate') ?? '');
-  const status = editing ? String(fields.get('status') ?? '') : 'Planned';
+    const editing = this.editingMilestone();
+    const phase = this.selectedPhase();
+    const fields = new FormData(form);
+    const name = String(fields.get('name') ?? '').trim();
+    const dueDate = String(fields.get('dueDate') ?? '');
+    const status = editing ? String(fields.get('status') ?? '') : 'Planned';
 
-  if (name.length < 2 || name.length > 100) {
-    this.error.set('Enter a milestone name between 2 and 100 characters.');
-    return;
+    if (name.length < 2 || name.length > 100) {
+      this.error.set('Enter a milestone name between 2 and 100 characters.');
+      return;
+    }
+
+    if (!phase || !dueDate || dueDate < phase.startDate || dueDate > phase.endDate) {
+      this.error.set('Choose a due date within the selected phase dates.');
+      return;
+    }
+
+    if (!this.milestoneStatuses.includes(status)) {
+      this.error.set('Select a valid milestone status.');
+      return;
+    }
+
+    const url = `${this.projectUrl}/milestones`;
+    const body = { name, phaseId: phase.id, dueDate, status };
+    this.saving.set(true);
+
+    try {
+      const request = editing
+        ? this.http.put<Milestone>(`${url}/${editing.id}`, body, this.options)
+        : this.http.post<Milestone>(url, body, this.options);
+
+      const saved = await firstValueFrom(request);
+
+      this.milestones.update((items) => {
+        const updated = editing
+          ? items.map((item) => (item.id === saved.id ? saved : item))
+          : [...items, saved];
+
+        return updated.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      });
+
+      this.closeForm();
+      this.notice.set(`${saved.name} was ${editing ? 'updated' : 'created'}.`);
+    } catch (error) {
+      const message = editing
+        ? 'Could not update the milestone.'
+        : 'Could not create the milestone.';
+
+      this.error.set(this.requestError(error, message));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+  async deleteMilestone(milestone: Milestone): Promise<void> {
+    if (this.loading() || this.saving() || this.showForm()) return;
+
+    const confirmed = window.confirm(`Delete "${milestone.name}"?`);
+    if (!confirmed) return;
+
+    this.error.set('');
+    this.notice.set('');
+    this.saving.set(true);
+
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(`${this.projectUrl}/milestones/${milestone.id}`, this.options),
+      );
+
+      this.milestones.update((items) => items.filter((item) => item.id !== milestone.id));
+      this.notice.set(`${milestone.name} was deleted.`);
+    } catch (error) {
+      this.error.set(this.requestError(error, 'Could not delete the milestone.'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+  phaseStartDate(phaseId: string): string {
+    return this.phases().find((phase) => phase.id === phaseId)?.startDate ?? '';
   }
 
-  if (!phase || !dueDate || dueDate < phase.startDate || dueDate > phase.endDate) {
-    this.error.set('Choose a due date within the selected phase dates.');
-    return;
+  private deliverablesUrl(milestoneId: string): string {
+    return `${this.projectUrl}/milestones/${milestoneId}/deliverables`;
   }
 
-  if (!this.milestoneStatuses.includes(status)) {
-    this.error.set('Select a valid milestone status.');
-    return;
+  async openDeliverables(milestone: Milestone): Promise<void> {
+    if (this.deliverablesLoading() || this.saving() || this.showForm()) return;
+
+    this.deliverableMilestoneId.set(milestone.id);
+    this.deliverablesLoading.set(true);
+    this.deliverablesLoaded.set(false);
+    this.error.set('');
+    this.notice.set('');
+    this.editingDeliverable.set(null);
+    try {
+      const items = await firstValueFrom(
+        this.http.get<Deliverable[]>(this.deliverablesUrl(milestone.id), this.options),
+      );
+
+      this.deliverables.set(items);
+      this.deliverablesLoaded.set(true);
+    } catch (error) {
+      this.error.set(this.requestError(error, 'Could not load deliverables.'));
+    } finally {
+      this.deliverablesLoading.set(false);
+    }
   }
 
-  const url = `${this.projectUrl}/milestones`;
-  const body = { name, phaseId: phase.id, dueDate, status };
-  this.saving.set(true);
+  async saveDeliverable(event: Event, milestone: Milestone, form: HTMLFormElement): Promise<void> {
+    event.preventDefault();
 
-  try {
-    const request = editing
-      ? this.http.put<Milestone>(`${url}/${editing.id}`, body, this.options)
-      : this.http.post<Milestone>(url, body, this.options);
-
-    const saved = await firstValueFrom(request);
-
-    this.milestones.update(items => {
-      const updated = editing
-        ? items.map(item => item.id === saved.id ? saved : item)
-        : [...items, saved];
-
-      return updated.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-    });
-
-    this.closeForm();
-    this.notice.set(`${saved.name} was ${editing ? 'updated' : 'created'}.`);
-  } catch (error) {
-    const message = editing
-      ? 'Could not update the milestone.'
-      : 'Could not create the milestone.';
-
-    this.error.set(this.requestError(error, message));
-  } finally {
-    this.saving.set(false);
-  }
-}
-async deleteMilestone(milestone: Milestone): Promise<void> {
-  if (this.loading() || this.saving() || this.showForm()) return;
-
-  const confirmed = window.confirm(`Delete "${milestone.name}"?`);
-  if (!confirmed) return;
-
-  this.error.set('');
-  this.notice.set('');
-  this.saving.set(true);
-
-  try {
-    await firstValueFrom(
-      this.http.delete<void>(
-        `${this.projectUrl}/milestones/${milestone.id}`,
-        this.options,
-      ),
-    );
-
-    this.milestones.update(items =>
-      items.filter(item => item.id !== milestone.id),
-    );
-    this.notice.set(`${milestone.name} was deleted.`);
-  } catch (error) {
-    this.error.set(this.requestError(error, 'Could not delete the milestone.'));
-  } finally {
-    this.saving.set(false);
-  }
-}
-phaseStartDate(phaseId: string): string {
-  return this.phases().find(phase => phase.id === phaseId)?.startDate ?? '';
-}
-
-private deliverablesUrl(milestoneId: string): string {
-  return `${this.projectUrl}/milestones/${milestoneId}/deliverables`;
-}
-
-async openDeliverables(milestone: Milestone): Promise<void> {
-  if (this.deliverablesLoading() || this.saving() || this.showForm()) return;
-
-  this.deliverableMilestoneId.set(milestone.id);
-  this.deliverablesLoading.set(true);
-  this.deliverablesLoaded.set(false);
-  this.error.set('');
-  this.notice.set('');
-
-  try {
-    const items = await firstValueFrom(
-      this.http.get<Deliverable[]>(
-        this.deliverablesUrl(milestone.id),
-        this.options,
-      ),
-    );
-
-    this.deliverables.set(items);
-    this.deliverablesLoaded.set(true);
-  } catch (error) {
-    this.error.set(this.requestError(error, 'Could not load deliverables.'));
-  } finally {
-    this.deliverablesLoading.set(false);
-  }
-}
-
-async createDeliverable(
-  event: Event,
-  milestone: Milestone,
-  form: HTMLFormElement,
-): Promise<void> {
-  event.preventDefault();
-
-  if (this.saving() || this.showForm() || this.deliverablesLoading() ||
+    if (
+      this.saving() ||
+      this.showForm() ||
+      this.deliverablesLoading() ||
       !this.deliverablesLoaded() ||
-      this.deliverableMilestoneId() !== milestone.id) {
-    return;
+      this.deliverableMilestoneId() !== milestone.id
+    ) {
+      return;
+    }
+
+    this.error.set('');
+    this.notice.set('');
+
+    const fields = new FormData(form);
+    const name = String(fields.get('name') ?? '').trim();
+    const dueDate = String(fields.get('dueDate') ?? '');
+    const earliest = this.phaseStartDate(milestone.phaseId);
+
+    if (name.length < 2 || name.length > 150) {
+      this.error.set('Enter a deliverable name between 2 and 150 characters.');
+      return;
+    }
+
+    if (!earliest || !dueDate || dueDate < earliest || dueDate > milestone.dueDate) {
+      this.error.set('Choose a due date from the phase start to the milestone deadline.');
+      return;
+    }
+
+    const editing = this.editingDeliverable();
+    const status = editing ? String(fields.get('status') ?? '') : 'Pending';
+
+    if (!this.deliverableStatuses.includes(status)) {
+      this.error.set('Select a valid deliverable status.');
+      return;
+    }
+
+    const url = this.deliverablesUrl(milestone.id);
+    const body = { name, dueDate, status };
+
+    this.saving.set(true);
+
+    try {
+      const request = editing
+        ? this.http.put<Deliverable>(`${url}/${editing.id}`, body, this.options)
+        : this.http.post<Deliverable>(url, body, this.options);
+
+      const saved = await firstValueFrom(request);
+
+      this.deliverables.update((items) =>
+        editing ? items.map((item) => (item.id === saved.id ? saved : item)) : [...items, saved],
+      );
+
+      form.reset();
+      this.editingDeliverable.set(null);
+      this.notice.set(`${saved.name} was ${editing ? 'updated' : 'created'}.`);
+    } catch (error) {
+      const message = editing
+        ? 'Could not update the deliverable.'
+        : 'Could not create the deliverable.';
+
+      this.error.set(this.requestError(error, message));
+    } finally {
+      this.saving.set(false);
+    }
   }
+  async deleteDeliverable(milestone: Milestone, item: Deliverable): Promise<void> {
+    if (
+      this.saving() ||
+      this.showForm() ||
+      this.editingDeliverable() ||
+      this.deliverablesLoading() ||
+      !this.deliverablesLoaded() ||
+      this.deliverableMilestoneId() !== milestone.id
+    ) {
+      return;
+    }
 
-  this.error.set('');
-  this.notice.set('');
+    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
 
-  const fields = new FormData(form);
-  const name = String(fields.get('name') ?? '').trim();
-  const dueDate = String(fields.get('dueDate') ?? '');
-  const earliest = this.phaseStartDate(milestone.phaseId);
+    this.error.set('');
+    this.notice.set('');
+    this.saving.set(true);
 
-  if (name.length < 2 || name.length > 150) {
-    this.error.set('Enter a deliverable name between 2 and 150 characters.');
-    return;
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(`${this.deliverablesUrl(milestone.id)}/${item.id}`, this.options),
+      );
+
+      this.deliverables.update((items) =>
+        items.filter((deliverable) => deliverable.id !== item.id),
+      );
+      this.notice.set(`${item.name} was deleted.`);
+    } catch (error) {
+      this.error.set(this.requestError(error, 'Could not delete the deliverable.'));
+    } finally {
+      this.saving.set(false);
+    }
   }
-
-  if (!earliest || !dueDate || dueDate < earliest || dueDate > milestone.dueDate) {
-    this.error.set('Choose a due date from the phase start to the milestone deadline.');
-    return;
-  }
-
-  this.saving.set(true);
-
-  try {
-    const created = await firstValueFrom(
-      this.http.post<Deliverable>(
-        this.deliverablesUrl(milestone.id),
-        { name, dueDate, status: 'Pending' },
-        this.options,
-      ),
-    );
-
-    this.deliverables.update(items => [...items, created]);
-    form.reset();
-    this.notice.set(`${created.name} was created.`);
-  } catch (error) {
-    this.error.set(this.requestError(error, 'Could not create the deliverable.'));
-  } finally {
-    this.saving.set(false);
-  }
-}
   private requestError(error: unknown, fallback: string): string {
     if (!(error instanceof HttpErrorResponse)) return fallback;
     if (error.status === 401) return 'Please sign out and sign in again.';
