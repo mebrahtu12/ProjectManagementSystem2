@@ -12,7 +12,7 @@ public class BaselineItemsController(
     IProjectBaselineService baselineService) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetItems(
         Guid id,
         Guid projectId,

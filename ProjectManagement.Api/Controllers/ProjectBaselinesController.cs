@@ -13,7 +13,7 @@ public class ProjectBaselinesController(
     IProjectBaselineService baselineService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -36,7 +36,7 @@ public class ProjectBaselinesController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -46,7 +46,7 @@ public class ProjectBaselinesController(
     }
 
     [HttpGet("{baselineId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -59,7 +59,7 @@ public class ProjectBaselinesController(
     }
 
     [HttpPut("{baselineId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -73,7 +73,7 @@ public class ProjectBaselinesController(
     }
 
     [HttpDelete("{baselineId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,
