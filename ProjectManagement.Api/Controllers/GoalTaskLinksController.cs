@@ -13,7 +13,7 @@ public class GoalTaskLinksController(
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -31,7 +31,7 @@ public class GoalTaskLinksController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetByGoal(
         Guid id,
         Guid projectId,
@@ -46,7 +46,7 @@ public class GoalTaskLinksController(
     }
 
     [HttpPut("{linkId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -65,7 +65,7 @@ public class GoalTaskLinksController(
     }
 
     [HttpDelete("{linkId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

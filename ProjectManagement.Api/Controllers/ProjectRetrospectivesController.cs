@@ -13,7 +13,7 @@ public class ProjectRetrospectivesController(
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -36,7 +36,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -49,7 +49,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpGet("{retrospectiveId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = "Projects.read")]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -64,7 +64,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpPut("{retrospectiveId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -81,7 +81,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpDelete("{retrospectiveId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = "Projects.manage")]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,
