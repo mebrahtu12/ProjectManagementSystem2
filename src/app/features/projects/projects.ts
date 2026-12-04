@@ -160,6 +160,35 @@ export class Projects implements OnInit {
     this.error.set('');
   }
 
+  async archiveProject(project: Project): Promise<void> {
+    if (this.loading() || this.saving() || this.showForm() || project.status === 'Archived') {
+      return;
+    }
+
+    if (!window.confirm(`Archive "${project.name}"?`)) return;
+
+    this.error.set('');
+    this.notice.set('');
+    this.saving.set(true);
+
+    try {
+      await firstValueFrom(this.http.delete<void>(`${this.url}/${project.id}`, this.options));
+
+      this.projects.update((items) =>
+        items.map((item) => (item.id === project.id ? { ...item, status: 'Archived' } : item)),
+      );
+
+      if (this.selectedProject()?.id === project.id) {
+        this.selectedProject.set(null);
+      }
+
+      this.notice.set(`${project.name} was archived.`);
+    } catch (error) {
+      this.error.set(this.requestError(error, 'Could not archive the project.'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
   private requestError(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 401) return 'Please sign out and sign in again.';
