@@ -2,7 +2,16 @@
   <header class="goal-header">
     <div class="header-title-group">
       <div class="header-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="12" cy="12" r="10" />
           <circle cx="12" cy="12" r="6" />
           <circle cx="12" cy="12" r="2" />
@@ -15,9 +24,18 @@
     </div>
 
     @if (!loading() && !loadFailed() && !showForm()) {
-      <button type="button" class="primary"
-              (click)="openGoalForm()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button type="button" class="primary" (click)="openGoalForm()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
@@ -28,7 +46,17 @@
 
   @if (error()) {
     <p class="error" role="alert">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="10" />
         <line x1="12" y1="8" x2="12" y2="12" />
         <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -39,7 +67,17 @@
 
   @if (notice()) {
     <p class="notice" role="status">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
         <polyline points="22 4 12 14.01 9 11.01" />
       </svg>
@@ -47,57 +85,73 @@
     </p>
   }
 
- @if (showForm()) {
-  <div class="drawer-card">
-    <div class="drawer-header">
-      <h4>{{ editingGoal() ? 'Edit goal' : 'Create a new goal' }}</h4>
-      <p>
-        {{ editingGoal()
-          ? 'Update target metrics, current progress, or deadline.'
-          : 'Define a measurable target and deadline to track project progress.' }}
-      </p>
-    </div>
-
-    <form #goalForm class="goal-form" (submit)="saveGoal($event, goalForm)">
-      <label class="form-field span-full">
-        Goal title
-        <input name="title" required minlength="2" maxlength="150"
-               placeholder="e.g., Reach 95% automated test coverage"
-               [value]="editingGoal()?.title ?? ''">
-      </label>
-
-      <label class="form-field">
-        Target value
-        <input name="targetValue" type="number"
-               min="0.01" max="999999999" step="any" required
-               placeholder="100"
-               [value]="editingGoal()?.targetValue ?? ''">
-      </label>
-
-      <label class="form-field">
-        Current value
-        <input name="currentValue" type="number"
-               min="0" max="999999999" step="any" required
-               [value]="editingGoal()?.currentValue ?? 0">
-      </label>
-
-      <label class="form-field">
-        Due date
-        <input name="dueDate" type="date" required
-               [value]="editingGoal()?.dueDate ?? ''">
-      </label>
-
-      <div class="actions span-full">
-        <button type="submit" class="primary" [disabled]="saving()">
-          {{ saving() ? 'Saving…' : editingGoal() ? 'Save changes' : 'Create goal' }}
-        </button>
-        <button type="button" [disabled]="saving()" (click)="closeGoalForm()">
-          Cancel
-        </button>
+  @if (showForm()) {
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <h4>{{ editingGoal() ? 'Edit goal' : 'Create a new goal' }}</h4>
+        <p>
+          {{
+            editingGoal()
+              ? 'Update target metrics, current progress, or deadline.'
+              : 'Define a measurable target and deadline to track project progress.'
+          }}
+        </p>
       </div>
-    </form>
-  </div>
- }
+
+      <form #goalForm class="goal-form" (submit)="saveGoal($event, goalForm)">
+        <label class="form-field span-full">
+          Goal title
+          <input
+            name="title"
+            required
+            minlength="2"
+            maxlength="150"
+            placeholder="e.g., Reach 95% automated test coverage"
+            [value]="editingGoal()?.title ?? ''"
+          />
+        </label>
+
+        <label class="form-field">
+          Target value
+          <input
+            name="targetValue"
+            type="number"
+            min="0.01"
+            max="999999999"
+            step="any"
+            required
+            placeholder="100"
+            [value]="editingGoal()?.targetValue ?? ''"
+          />
+        </label>
+
+        <label class="form-field">
+          Current value
+          <input
+            name="currentValue"
+            type="number"
+            min="0"
+            max="999999999"
+            step="any"
+            required
+            [value]="editingGoal()?.currentValue ?? 0"
+          />
+        </label>
+
+        <label class="form-field">
+          Due date
+          <input name="dueDate" type="date" required [value]="editingGoal()?.dueDate ?? ''" />
+        </label>
+
+        <div class="actions span-full">
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingGoal() ? 'Save changes' : 'Create goal' }}
+          </button>
+          <button type="button" [disabled]="saving()" (click)="closeGoalForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
 
   @if (loading()) {
     <div class="state-box" role="status">
@@ -108,7 +162,17 @@
     <div class="state-box">
       <p>Unable to load project goals.</p>
       <button type="button" (click)="loadGoals()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <polyline points="23 4 23 10 17 10" />
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
         </svg>
@@ -131,18 +195,25 @@
                 <span>of {{ goal.targetValue }}</span>
               </p>
               <span class="goal-percent">
-                {{ goal.targetValue > 0 ? ((goal.currentValue / goal.targetValue) * 100 | number:'1.0-0') : 0 }}%
+                {{
+                  goal.targetValue > 0
+                    ? ((goal.currentValue / goal.targetValue) * 100 | number: '1.0-0')
+                    : 0
+                }}%
               </span>
             </div>
 
             <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill"
-                   [style.width.%]="goal.targetValue > 0 ? (goal.currentValue / goal.targetValue) * 100 : 0">
-              </div>
+              <div
+                class="progress-fill"
+                [style.width.%]="
+                  goal.targetValue > 0 ? (goal.currentValue / goal.targetValue) * 100 : 0
+                "
+              ></div>
             </div>
           </div>
 
- <div class="goal-footer">
+         <div class="goal-footer">
   <small class="goal-due">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -176,135 +247,203 @@
       </svg>
       <span>Edit</span>
     </button>
+
+    <button type="button"
+            class="btn-delete danger"
+            [disabled]="loading() || saving() || showForm() || linksLoading()"
+            [attr.aria-label]="'Delete ' + goal.title"
+            (click)="deleteGoal(goal)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      </svg>
+      <span>Delete</span>
+    </button>
   </div>
- </div>
+</div>
         </li>
       } @empty {
         <li class="empty-goal">
           <div class="empty-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <circle cx="12" cy="12" r="10" />
               <circle cx="12" cy="12" r="6" />
               <circle cx="12" cy="12" r="2" />
             </svg>
           </div>
           <p class="empty-title">No goals in this project yet.</p>
-          <p class="empty-sub">Create a measurable goal to track progress toward key project outcomes.</p>
+          <p class="empty-sub">
+            Create a measurable goal to track progress toward key project outcomes.
+          </p>
         </li>
       }
     </ul>
   }
   @if (linkedGoal(); as goal) {
-  <div class="goal-links">
-    <div class="goal-links-header">
-      <div class="goal-links-title">
-        <span class="goal-links-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
-        </span>
-        <div>
-          <h4>Linked tasks for <span class="drawer-goal-pill">{{ goal.title }}</span></h4>
-          <p class="goal-links-sub">Connect deliverables and assign contribution weights toward this goal</p>
-        </div>
-      </div>
-
-      <span class="goal-count-pill">
-        {{ goalLinks().length }} {{ goalLinks().length === 1 ? 'linked' : 'linked' }}
-      </span>
-    </div>
-
-    @if (linksLoading()) {
-      <div class="state-box" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Loading linked tasks…</p>
-      </div>
-    } @else if (!linksLoaded()) {
-      <div class="state-box">
-        <p>Unable to load tasks linked to this goal.</p>
-        <button type="button" [disabled]="saving() || showForm()"
-                (click)="openGoalTasks(goal)">
-          Retry linked tasks
-        </button>
-      </div>
-    } @else {
-      @if (availableGoalTasks().length) {
-        <form #linkForm class="goal-link-bar" (submit)="addGoalTask($event, goal, linkForm)">
-          <label class="link-task-field">
-            Project task
-            <select name="taskId" required>
-              @for (task of availableGoalTasks(); track task.id) {
-                <option [value]="task.id">{{ task.title }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="link-weight-field">
-            Weight
-            <input name="weight" type="number" value="1"
-                   min="0.01" max="1000000" step="any" required>
-          </label>
-
-          <div class="link-submit-wrap">
-            <button class="primary" type="submit" [disabled]="saving() || showForm()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <span>Link task</span>
-            </button>
+    <div class="goal-links">
+      <div class="goal-links-header">
+        <div class="goal-links-title">
+          <span class="goal-links-icon" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <div>
+            <h4>
+              Linked tasks for <span class="drawer-goal-pill">{{ goal.title }}</span>
+            </h4>
+            <p class="goal-links-sub">
+              Connect deliverables and assign contribution weights toward this goal
+            </p>
           </div>
-        </form>
+        </div>
+
+        <span class="goal-count-pill">
+          {{ goalLinks().length }} {{ goalLinks().length === 1 ? 'linked' : 'linked' }}
+        </span>
+      </div>
+
+      @if (linksLoading()) {
+        <div class="state-box" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Loading linked tasks…</p>
+        </div>
+      } @else if (!linksLoaded()) {
+        <div class="state-box">
+          <p>Unable to load tasks linked to this goal.</p>
+          <button type="button" [disabled]="saving() || showForm()" (click)="openGoalTasks(goal)">
+            Retry linked tasks
+          </button>
+        </div>
       } @else {
-        <p class="all-linked-note">No additional project tasks are available to link.</p>
-      }
+        @if (availableGoalTasks().length) {
+          <form #linkForm class="goal-link-bar" (submit)="addGoalTask($event, goal, linkForm)">
+            <label class="link-task-field">
+              Project task
+              <select name="taskId" required>
+                @for (task of availableGoalTasks(); track task.id) {
+                  <option [value]="task.id">{{ task.title }}</option>
+                }
+              </select>
+            </label>
 
-      <ul class="goal-link-list">
-        @for (link of goalLinks(); track link.id) {
-         <li class="goal-link-item">
-  <div class="link-item-info">
-    <span class="link-dot" aria-hidden="true"></span>
-    <span class="link-task-title">{{ goalTaskTitle(link.taskId) }}</span>
-    <span class="weight-pill">Saved weight {{ link.weight }}</span>
-  </div>
+            <label class="link-weight-field">
+              Weight
+              <input
+                name="weight"
+                type="number"
+                value="1"
+                min="0.01"
+                max="1000000"
+                step="any"
+                required
+              />
+            </label>
 
-  <div class="link-item-controls">
-    <form class="weight-update-form"
-          (submit)="updateGoalTaskWeight($event, goal, link, linkWeight.valueAsNumber)">
-      <label class="inline-weight-label">
-        <span>Weight</span>
-        <input #linkWeight type="number" required
-               min="0.01" max="1000000" step="any"
-               [value]="link.weight">
-      </label>
-
-      <button type="submit"
-              class="btn-save-weight"
-              [disabled]="saving() || showForm()">
-        Save weight
-      </button>
-    </form>
-
-    <button type="button"
-            class="btn-remove-link"
-            [disabled]="saving() || showForm()"
-            (click)="removeGoalTask(goal, link)">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="18" y1="6" x2="6" y2="18" />
-        <line x1="6" y1="6" x2="18" y2="18" />
-      </svg>
-      <span>Remove link</span>
-    </button>
-  </div>
-</li>
-        } @empty {
-          <li class="empty-goal-links">
-            No tasks linked to this goal yet.
-          </li>
+            <div class="link-submit-wrap">
+              <button class="primary" type="submit" [disabled]="saving() || showForm()">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Link task</span>
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p class="all-linked-note">No additional project tasks are available to link.</p>
         }
-      </ul>
-    }
-  </div>
-}
+
+        <ul class="goal-link-list">
+          @for (link of goalLinks(); track link.id) {
+            <li class="goal-link-item">
+              <div class="link-item-info">
+                <span class="link-dot" aria-hidden="true"></span>
+                <span class="link-task-title">{{ goalTaskTitle(link.taskId) }}</span>
+                <span class="weight-pill">Saved weight {{ link.weight }}</span>
+              </div>
+
+              <div class="link-item-controls">
+                <form
+                  class="weight-update-form"
+                  (submit)="updateGoalTaskWeight($event, goal, link, linkWeight.valueAsNumber)"
+                >
+                  <label class="inline-weight-label">
+                    <span>Weight</span>
+                    <input
+                      #linkWeight
+                      type="number"
+                      required
+                      min="0.01"
+                      max="1000000"
+                      step="any"
+                      [value]="link.weight"
+                    />
+                  </label>
+
+                  <button type="submit" class="btn-save-weight" [disabled]="saving() || showForm()">
+                    Save weight
+                  </button>
+                </form>
+
+                <button
+                  type="button"
+                  class="btn-remove-link"
+                  [disabled]="saving() || showForm()"
+                  (click)="removeGoalTask(goal, link)"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                  <span>Remove link</span>
+                </button>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty-goal-links">No tasks linked to this goal yet.</li>
+          }
+        </ul>
+      }
+    </div>
+  }
 </section>

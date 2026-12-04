@@ -413,13 +413,23 @@ button:disabled {
   border-top: 1px solid var(--pm-border);
 }
 .btn-linked-tasks,
-.btn-edit {
+.btn-edit,
+.btn-delete {
   min-height: 34px;
   padding: 5px 12px;
   font-size: 0.82rem;
   white-space: nowrap;
 }
+button.danger {
+  border-color: #e5b6b6;
+  background: var(--pm-surface);
+  color: #9f2424;
+}
 
+button.danger:hover:not(:disabled) {
+  background: #fff0f0;
+  border-color: #d99b9b;
+}
 .btn-linked-tasks {
   border-color: var(--pm-border-strong);
   background: var(--pm-surface);
