@@ -1,0 +1,274 @@
+<section class="retro-panel" aria-labelledby="retrospectives-heading">
+  <header class="retro-header">
+    <div class="header-title-group">
+      <div class="header-icon" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="retrospectives-heading">Retrospectives</h3>
+        <p class="header-subtitle">
+          Capture sprint reflections, key takeaways, and team improvements
+        </p>
+      </div>
+    </div>
+
+    @if (loaded() && !loading() && !showForm()) {
+      <button type="button" class="primary" (click)="openForm()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>New retrospective</span>
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (notice()) {
+    <p class="notice" role="status">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <span>{{ notice() }}</span>
+    </p>
+  }
+
+  @if (showForm()) {
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <h4>{{ editingReview() ? 'Edit retrospective' : 'Record a retrospective' }}</h4>
+        <p>
+          {{
+            editingReview()
+              ? 'Update session title, date held, or reflection notes.'
+              : 'Log session notes and lessons learned for a completed or active sprint.'
+          }}
+        </p>
+      </div>
+
+      <form #reviewForm class="retro-form" (submit)="saveRetrospective($event, reviewForm)">
+        @if (editingReview(); as review) {
+          <div class="form-field locked-sprint-field">
+            <span class="field-caption">Sprint</span>
+            <div class="locked-sprint-badge">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              <strong>{{ sprintName(review.sprintId) }}</strong>
+            </div>
+          </div>
+        } @else {
+          <label class="form-field">
+            Sprint
+            <select name="sprintId" required>
+              <option value="" selected disabled>Choose a sprint</option>
+              @for (sprint of sprints(); track sprint.id) {
+                <option [value]="sprint.id">{{ sprint.name }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label class="form-field">
+          Date held
+          <input name="heldAt" type="date" required [value]="editingReview()?.heldAt ?? ''" />
+        </label>
+
+        <label class="form-field span-full">
+          Title
+          <input
+            name="title"
+            required
+            minlength="2"
+            maxlength="150"
+            placeholder="e.g., Sprint 3 Review & Action Items"
+            [value]="editingReview()?.title ?? ''"
+          />
+        </label>
+
+        <label class="form-field span-full">
+          Notes
+          <textarea
+            name="notes"
+            rows="4"
+            placeholder="Summarize what went well, bottlenecks encountered, and next steps…"
+            [value]="editingReview()?.notes ?? ''"
+          ></textarea>
+        </label>
+
+        <div class="actions span-full">
+          <button class="primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingReview() ? 'Save changes' : 'Create retrospective' }}
+          </button>
+
+          <button type="button" [disabled]="saving()" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading retrospectives…</p>
+    </div>
+  } @else if (!loaded()) {
+    <div class="state-box">
+      <p>Unable to load project retrospectives.</p>
+      <button type="button" (click)="load()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Retry</span>
+      </button>
+    </div>
+  } @else {
+    <ul class="retro-list">
+      @for (review of reviews(); track review.id) {
+        <li class="retro-item">
+          <div class="retro-top">
+            <strong class="retro-title">{{ review.title }}</strong>
+            <span class="sprint-pill">{{ sprintName(review.sprintId) }}</span>
+          </div>
+
+          @if (review.notes) {
+            <p class="notes">{{ review.notes }}</p>
+          }
+
+        <div class="retro-footer">
+  <small class="retro-date">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+    <span>Held {{ review.heldAt }}</span>
+  </small>
+
+  <div class="retro-item-actions">
+    <button type="button"
+            class="btn-edit"
+            [disabled]="loading() || saving() || showForm()"
+            [attr.aria-label]="'Edit ' + review.title"
+            (click)="editReview(review)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+      </svg>
+      <span>Edit</span>
+    </button>
+
+    <button type="button"
+            class="btn-delete danger"
+            [disabled]="loading() || saving() || showForm()"
+            [attr.aria-label]="'Delete ' + review.title"
+            (click)="deleteRetrospective(review)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      </svg>
+      <span>Delete</span>
+    </button>
+  </div>
+</div>
+        </li>
+      } @empty {
+        <li class="empty-retro">
+          <div class="empty-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <p class="empty-title">No retrospectives for this project yet.</p>
+          <p class="empty-sub">
+            Create a retrospective after wrapping up a sprint to document key takeaways.
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</section>
