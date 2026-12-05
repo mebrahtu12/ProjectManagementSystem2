@@ -800,3 +800,29 @@ label {
   font-size: 0.76rem;
   font-weight: 500;
 }
+.task-item.is-selected {
+  border-color: var(--pm-primary, #4f46e5);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft, #eef2ff);
+}
+
+.btn-assignees.is-active {
+  border-color: var(--pm-primary, #4f46e5);
+  background: var(--pm-primary, #4f46e5);
+  color: #ffffff;
+}
+
+.assignees-drawer {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--pm-primary-border, #c7d2fe);
+  border-radius: 12px;
+  background: var(--pm-surface-subtle, #f8fafc);
+}
+
+.assignees-drawer .drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}

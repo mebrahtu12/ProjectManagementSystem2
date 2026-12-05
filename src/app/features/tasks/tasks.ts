@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-
+import { TaskAssignees } from '../task-assignees/task-assignees';
 interface NamedItem {
   id: string;
   name: string;
@@ -42,6 +42,7 @@ interface ProjectTask extends TaskFields {
   selector: 'app-tasks',
   templateUrl: './tasks.html',
   styleUrl: './tasks.css',
+  imports: [TaskAssignees],
 })
 export class Tasks implements OnInit {
   private readonly http = inject(HttpClient);
@@ -61,6 +62,7 @@ export class Tasks implements OnInit {
   readonly showStatusForm = signal(false);
   readonly searchText = signal('');
   readonly statusFilter = signal('');
+  readonly assigneeTaskId = signal<string | null>(null);
   readonly overdueOnly = signal(false);
   readonly sortOrder = signal<'default' | 'dueDate' | 'title'>('default');
 
@@ -78,8 +80,8 @@ export class Tasks implements OnInit {
     const task = this.editingTask();
     if (!task) return '';
 
-    const phase = this.phases().find(item => item.id === task.phaseId);
-    const milestone = this.milestones().find(item => item.id === task.milestoneId);
+    const phase = this.phases().find((item) => item.id === task.phaseId);
+    const milestone = this.milestones().find((item) => item.id === task.milestoneId);
 
     if (!phase || !milestone) return '';
 
@@ -89,11 +91,8 @@ export class Tasks implements OnInit {
   readonly filterStatuses = this.statuses.asReadonly();
   readonly draggedTaskId = signal<string | null>(null);
 
-  readonly canDragTasks = computed(() =>
-    !this.busy() &&
-    !this.showForm() &&
-    !this.showPriorityForm() &&
-    !this.showStatusForm()
+  readonly canDragTasks = computed(
+    () => !this.busy() && !this.showForm() && !this.showPriorityForm() && !this.showStatusForm(),
   );
 
   startTaskDrag(event: DragEvent, task: ProjectTask): void {
@@ -107,12 +106,17 @@ export class Tasks implements OnInit {
     this.draggedTaskId.set(task.id);
   }
   milestoneName(milestoneId: string): string {
-    return this.milestones().find(milestone => milestone.id === milestoneId)?.name
-      ?? 'Milestone unavailable';
+    return (
+      this.milestones().find((milestone) => milestone.id === milestoneId)?.name ??
+      'Milestone unavailable'
+    );
   }
   allowTaskDrop(event: DragEvent, statusId: string): void {
-    if (!this.draggedTaskId() || !this.canDragTasks() ||
-      !this.filterStatuses().some(status => status.id === statusId)) {
+    if (
+      !this.draggedTaskId() ||
+      !this.canDragTasks() ||
+      !this.filterStatuses().some((status) => status.id === statusId)
+    ) {
       return;
     }
 
@@ -130,7 +134,7 @@ export class Tasks implements OnInit {
     event.preventDefault();
     this.draggedTaskId.set(null);
 
-    const task = this.tasks().find(item => item.id === taskId);
+    const task = this.tasks().find((item) => item.id === taskId);
 
     if (task) {
       void this.updateTaskStatus(task, statusId);
@@ -140,7 +144,7 @@ export class Tasks implements OnInit {
     const search = this.searchText().trim().toLowerCase();
     const statusId = this.statusFilter();
     const overdueOnly = this.overdueOnly();
-    const matchingTasks = this.tasks().filter(task => {
+    const matchingTasks = this.tasks().filter((task) => {
       const matchesStatus = !statusId || task.statusId === statusId;
       const matchesSearch =
         task.title.toLowerCase().includes(search) ||
@@ -151,8 +155,8 @@ export class Tasks implements OnInit {
     const sort = this.sortOrder();
 
     if (sort === 'dueDate') {
-      matchingTasks.sort((a, b) =>
-        a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title),
+      matchingTasks.sort(
+        (a, b) => a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title),
       );
     } else if (sort === 'title') {
       matchingTasks.sort((a, b) =>
@@ -175,15 +179,15 @@ export class Tasks implements OnInit {
     const selectedStatusId = this.statusFilter();
 
     const groups = statuses
-      .filter(status => !selectedStatusId || status.id === selectedStatusId)
-      .map(status => ({
+      .filter((status) => !selectedStatusId || status.id === selectedStatusId)
+      .map((status) => ({
         id: status.id,
         name: status.name,
-        tasks: tasks.filter(task => task.statusId === status.id),
+        tasks: tasks.filter((task) => task.statusId === status.id),
       }));
 
-    const knownStatusIds = new Set(statuses.map(status => status.id));
-    const ungrouped = tasks.filter(task => !knownStatusIds.has(task.statusId));
+    const knownStatusIds = new Set(statuses.map((status) => status.id));
+    const ungrouped = tasks.filter((task) => !knownStatusIds.has(task.statusId));
 
     if (ungrouped.length) {
       groups.push({ id: 'unknown', name: 'Unknown status', tasks: ungrouped });
@@ -193,9 +197,7 @@ export class Tasks implements OnInit {
   });
   readonly taskProgress = computed(() => {
     const tasks = this.tasks();
-    const categories = new Map(
-      this.filterStatuses().map(status => [status.id, status.category]),
-    );
+    const categories = new Map(this.filterStatuses().map((status) => [status.id, status.category]));
 
     let completed = 0;
     let cancelled = 0;
@@ -219,8 +221,7 @@ export class Tasks implements OnInit {
   });
 
   isOverdue(task: ProjectTask): boolean {
-    const category = this.filterStatuses()
-      .find(status => status.id === task.statusId)?.category;
+    const category = this.filterStatuses().find((status) => status.id === task.statusId)?.category;
 
     if (!task.dueDate || category === 'Done' || category === 'Cancelled') {
       return false;
@@ -246,9 +247,9 @@ export class Tasks implements OnInit {
         return;
       }
 
-      if (this.priorities().some(priority =>
-        priority.name.toLowerCase() === name.toLowerCase()
-      )) {
+      if (
+        this.priorities().some((priority) => priority.name.toLowerCase() === name.toLowerCase())
+      ) {
         this.error.set('A priority with that name already exists in this project.');
         return;
       }
@@ -258,7 +259,7 @@ export class Tasks implements OnInit {
         color,
       });
 
-      this.priorities.update(priorities => [...priorities, created]);
+      this.priorities.update((priorities) => [...priorities, created]);
       this.showPriorityForm.set(false);
       this.notice.set(`${created.name} priority was created.`);
     });
@@ -277,9 +278,7 @@ export class Tasks implements OnInit {
         return;
       }
 
-      if (this.statuses().some(status =>
-        status.name.toLowerCase() === name.toLowerCase()
-      )) {
+      if (this.statuses().some((status) => status.name.toLowerCase() === name.toLowerCase())) {
         this.error.set('A status with that name already exists in this project.');
         return;
       }
@@ -290,7 +289,7 @@ export class Tasks implements OnInit {
         sortOrder,
       });
 
-      this.statuses.update(statuses => [...statuses, created]);
+      this.statuses.update((statuses) => [...statuses, created]);
       this.showStatusForm.set(false);
       this.notice.set(`${created.name} status was created.`);
     });
@@ -304,42 +303,43 @@ export class Tasks implements OnInit {
   readonly priorityOptions = this.priorities.asReadonly();
 
   priorityName(priorityId: string): string {
-    return this.priorities().find(priority => priority.id === priorityId)?.name
-      ?? 'Unknown priority';
+    return (
+      this.priorities().find((priority) => priority.id === priorityId)?.name ?? 'Unknown priority'
+    );
   }
 
   readonly doneStatus = computed(() =>
-    this.statuses().find(status => status.category === 'Done'),
+    this.statuses().find((status) => status.category === 'Done'),
   );
 
   private readonly todoStatus = computed(() =>
-    this.statuses().find(status => status.category === 'ToDo'),
+    this.statuses().find((status) => status.category === 'ToDo'),
   );
 
   private readonly firstMilestone = computed(() =>
-    this.milestones().find(milestone =>
-      this.phases().some(phase => phase.id === milestone.phaseId),
+    this.milestones().find((milestone) =>
+      this.phases().some((phase) => phase.id === milestone.phaseId),
     ),
   );
   readonly newTaskMilestoneId = signal('');
 
   readonly availableMilestones = computed(() => {
-    const phaseIds = new Set(this.phases().map(phase => phase.id));
+    const phaseIds = new Set(this.phases().map((phase) => phase.id));
 
-    return this.milestones().filter(milestone => phaseIds.has(milestone.phaseId));
+    return this.milestones().filter((milestone) => phaseIds.has(milestone.phaseId));
   });
 
   readonly newTaskMilestone = computed<Milestone | null>(() => {
     const options = this.availableMilestones();
 
-    return options.find(milestone => milestone.id === this.newTaskMilestoneId())
-      ?? options[0]
-      ?? null;
+    return (
+      options.find((milestone) => milestone.id === this.newTaskMilestoneId()) ?? options[0] ?? null
+    );
   });
 
   readonly newTaskDates = computed(() => {
     const milestone = this.newTaskMilestone();
-    const phase = this.phases().find(item => item.id === milestone?.phaseId);
+    const phase = this.phases().find((item) => item.id === milestone?.phaseId);
 
     if (!milestone || !phase) return null;
 
@@ -348,9 +348,12 @@ export class Tasks implements OnInit {
       dueDate: phase.endDate < milestone.dueDate ? phase.endDate : milestone.dueDate,
     };
   });
-  readonly setupNeeded = computed(() =>
-    !this.firstMilestone() || !this.todoStatus() ||
-    !this.doneStatus() || !this.priorities().length,
+  readonly setupNeeded = computed(
+    () =>
+      !this.firstMilestone() ||
+      !this.todoStatus() ||
+      !this.doneStatus() ||
+      !this.priorities().length,
   );
 
   private get baseUrl(): string {
@@ -410,12 +413,14 @@ export class Tasks implements OnInit {
       await this.fetchData();
 
       if (!this.firstMilestone()) {
-        const phase = this.phases()[0] ?? await this.post<Phase>('/phases', {
-          name: 'Delivery',
-          sortOrder: 1,
-          startDate: this.projectStartDate(),
-          endDate: this.projectDueDate(),
-        });
+        const phase =
+          this.phases()[0] ??
+          (await this.post<Phase>('/phases', {
+            name: 'Delivery',
+            sortOrder: 1,
+            startDate: this.projectStartDate(),
+            endDate: this.projectDueDate(),
+          }));
 
         await this.post('/milestones', {
           name: 'Project delivery',
@@ -473,9 +478,7 @@ export class Tasks implements OnInit {
     event.preventDefault();
 
     const editing = this.editingTask();
-    const fallback = editing
-      ? 'Could not update the task.'
-      : 'Could not create the task.';
+    const fallback = editing ? 'Could not update the task.' : 'Could not create the task.';
 
     return this.run(fallback, async () => {
       const fields = new FormData(form);
@@ -488,23 +491,24 @@ export class Tasks implements OnInit {
       }
       const priorityId = String(fields.get('priorityId') ?? '');
 
-      if (!this.priorities().some(priority => priority.id === priorityId)) {
+      if (!this.priorities().some((priority) => priority.id === priorityId)) {
         this.error.set('Select a valid task priority.');
         return;
       }
       if (editing) {
         const statusId = String(fields.get('statusId') ?? '');
 
-        if (!this.filterStatuses().some(status => status.id === statusId)) {
+        if (!this.filterStatuses().some((status) => status.id === statusId)) {
           this.error.set('Select a valid task status.');
           return;
         }
         const dueDate = String(fields.get('dueDate') ?? '');
         const latestDueDate = this.editingDueDateLimit();
 
-        if (!dueDate || dueDate < editing.startDate ||
-          (latestDueDate && dueDate > latestDueDate)) {
-          this.error.set('Choose a due date between the task start date and the latest allowed date.');
+        if (!dueDate || dueDate < editing.startDate || (latestDueDate && dueDate > latestDueDate)) {
+          this.error.set(
+            'Choose a due date between the task start date and the latest allowed date.',
+          );
           return;
         }
         const payload: TaskFields = {
@@ -521,22 +525,17 @@ export class Tasks implements OnInit {
         };
 
         const updated = await firstValueFrom(
-          this.http.put<ProjectTask>(
-            `${this.baseUrl}/tasks/${editing.id}`,
-            payload,
-            this.options,
-          ),
+          this.http.put<ProjectTask>(`${this.baseUrl}/tasks/${editing.id}`, payload, this.options),
         );
 
-        this.tasks.update(tasks =>
-          tasks.map(task => task.id === updated.id ? updated : task),
+        this.tasks.update((tasks) =>
+          tasks.map((task) => (task.id === updated.id ? updated : task)),
         );
         this.notice.set('Task updated.');
       } else {
         const milestone = this.newTaskMilestone();
-        const phase = this.phases().find(item => item.id === milestone?.phaseId);
+        const phase = this.phases().find((item) => item.id === milestone?.phaseId);
         const status = this.todoStatus();
-
 
         if (!phase || !milestone || !status) {
           this.error.set('Complete task setup first.');
@@ -545,8 +544,12 @@ export class Tasks implements OnInit {
         const dueDate = String(fields.get('dueDate') ?? '');
         const allowedDates = this.newTaskDates();
 
-        if (!allowedDates || !dueDate ||
-          dueDate < allowedDates.startDate || dueDate > allowedDates.dueDate) {
+        if (
+          !allowedDates ||
+          !dueDate ||
+          dueDate < allowedDates.startDate ||
+          dueDate > allowedDates.dueDate
+        ) {
           this.error.set('Choose a due date within the allowed range.');
           return;
         }
@@ -564,7 +567,7 @@ export class Tasks implements OnInit {
           sortKey: '',
         });
 
-        this.tasks.update(tasks => [...tasks, created]);
+        this.tasks.update((tasks) => [...tasks, created]);
         this.notice.set('Task created.');
       }
 
@@ -592,7 +595,7 @@ export class Tasks implements OnInit {
     }
 
     return this.run('Could not update the task status.', async () => {
-      const status = this.filterStatuses().find(item => item.id === statusId);
+      const status = this.filterStatuses().find((item) => item.id === statusId);
 
       if (!status) {
         this.error.set('Select a valid task status.');
@@ -608,9 +611,7 @@ export class Tasks implements OnInit {
         ),
       );
 
-      this.tasks.update(tasks =>
-        tasks.map(item => item.id === id ? updated : item),
-      );
+      this.tasks.update((tasks) => tasks.map((item) => (item.id === id ? updated : item)));
 
       this.notice.set(`Task moved to ${status.name}.`);
     });
@@ -623,18 +624,15 @@ export class Tasks implements OnInit {
 
     return this.run('Could not delete the task.', async () => {
       await firstValueFrom(
-        this.http.delete<void>(
-          `${this.baseUrl}/tasks/${task.id}`,
-          this.options,
-        ),
+        this.http.delete<void>(`${this.baseUrl}/tasks/${task.id}`, this.options),
       );
 
-      this.tasks.update(tasks => tasks.filter(item => item.id !== task.id));
+      this.tasks.update((tasks) => tasks.filter((item) => item.id !== task.id));
       this.notice.set('Task deleted.');
     });
   }
   statusName(statusId: string): string {
-    return this.statuses().find(status => status.id === statusId)?.name ?? 'Unknown';
+    return this.statuses().find((status) => status.id === statusId)?.name ?? 'Unknown';
   }
 
   private async run(fallback: string, action: () => Promise<void>): Promise<void> {
