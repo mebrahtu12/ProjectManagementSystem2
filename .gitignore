@@ -1,17 +1,42 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
-
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-
-# Node
-/node_modules
+# ==========================================
+# Angular / Node.js
+# ==========================================
+node_modules/
+dist/
+tmp/
+out-tsc/
+bazel-out/
 npm-debug.log
 yarn-error.log
 
+# Angular
+.angular/
+.sass-cache/
+coverage/
+testem.log
+typings/
+__screenshots__/
+
+# ==========================================
+# .NET / ASP.NET Core
+# ==========================================
+bin/
+obj/
+.vs/
+*.suo
+*.user
+*.sln.docstates
+
+# ==========================================
+# Secrets and environment variables
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
 # IDEs and editors
+# ==========================================
 .idea/
 .project
 .classpath
@@ -19,6 +44,7 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
+.history/
 
 # Visual Studio Code
 .vscode/*
@@ -26,17 +52,13 @@ yarn-error.log
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-.history/*
 
+# ==========================================
 # Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
+# ==========================================
+out/
+libpeerconnection.log
+connect.lock
 
 # System files
 .DS_Store

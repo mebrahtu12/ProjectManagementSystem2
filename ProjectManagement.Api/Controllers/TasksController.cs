@@ -1,0 +1,106 @@
+﻿
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.DTOs.Tasks;
+using ProjectManagement.Application.Interfaces;
+
+namespace ProjectManagement.Api.Controllers;
+
+[ApiController]
+[Route("api/organizations/{id:guid}/projects/{projectId:guid}/tasks")]
+[Authorize]
+public class TasksController(ITaskService taskService) : ControllerBase
+{
+    [HttpPost]
+    [Authorize(Policy = "Projects.manage")]
+    public async Task<IActionResult> Create(
+        Guid id,
+        Guid projectId,
+        [FromBody] CreateTaskDto dto)
+    {
+        var userIdValue = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdValue, out var reporterId))
+        {
+            return Unauthorized("Invalid authenticated user.");
+        }
+
+        var result = await taskService.CreateAsync(
+            id,
+            projectId,
+            reporterId,
+            dto);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new
+            {
+                id,
+                projectId,
+                taskId = result.Id
+            },
+            result);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = "Projects.read")]
+    public async Task<IActionResult> GetAll(
+        Guid id,
+        Guid projectId)
+    {
+        var result = await taskService.GetAllAsync(
+            id,
+            projectId);
+
+        return Ok(result);
+    }
+
+    [HttpGet("{taskId:guid}")]
+    [Authorize(Policy = "Projects.read")]
+    public async Task<IActionResult> GetById(
+        Guid id,
+        Guid projectId,
+        Guid taskId)
+    {
+        var result = await taskService.GetByIdAsync(
+            id,
+            projectId,
+            taskId);
+
+        return Ok(result);
+    }
+
+    [HttpPut("{taskId:guid}")]
+    [Authorize(Policy = "projects.manage")]
+    public async Task<IActionResult> Update(
+        Guid id,
+        Guid projectId,
+        Guid taskId,
+        [FromBody] UpdateTaskDto dto)
+    {
+        var result = await taskService.UpdateAsync(
+            id,
+            projectId,
+            taskId,
+            dto);
+
+        return Ok(result);
+    }
+
+    [HttpDelete("{taskId:guid}")]
+    [Authorize(Policy = "projects.manage")]
+    public async Task<IActionResult> Delete(
+        Guid id,
+        Guid projectId,
+        Guid taskId)
+    {
+        await taskService.DeleteAsync(
+            id,
+            projectId,
+            taskId);
+
+        return NoContent();
+    }
+}

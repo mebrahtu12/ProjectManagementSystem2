@@ -1,0 +1,174 @@
+﻿
+using ProjectManagement.Application.DTOs.ProjectMembers;
+using ProjectManagement.Application.Interfaces;
+using ProjectManagementSystem.Domain.Entities;
+
+namespace ProjectManagement.Application.Services;
+
+public class ProjectMemberService(
+    IProjectMemberRepository projectMemberRepository,
+    IProjectRepository projectRepository,
+    IOrganizationMemberRepository organizationMemberRepository,
+    IUserRepository userRepository,
+    IUnitOfWork unitOfWork) : IProjectMemberService
+{
+    public async Task<IReadOnlyList<ProjectMemberResponseDto>>
+        GetMembersAsync(Guid organizationId, Guid projectId)
+    {
+        await GetProjectOrThrow(organizationId, projectId);
+
+        var members =
+            await projectMemberRepository.GetByProjectIdAsync(projectId);
+
+        var responses = new List<ProjectMemberResponseDto>();
+
+        foreach (var member in members)
+        {
+            var user = await userRepository.GetByIdAsync(member.UserId);
+
+            if (user == null)
+                continue;
+
+            responses.Add(MapToResponse(member, user));
+        }
+
+        return responses;
+    }
+
+    public async Task<ProjectMemberResponseDto> AddMemberAsync(
+        Guid organizationId,
+        Guid projectId,
+        AddProjectMemberDto dto)
+    {
+        var project = await GetProjectOrThrow(organizationId, projectId);
+
+        if (project.Status == "Archived")
+            throw new InvalidOperationException(
+                "Cannot add members to an archived project.");
+
+        var user = await userRepository.GetByEmailAsync(
+            dto.Email.Trim().ToLower());
+
+        if (user == null)
+            throw new KeyNotFoundException(
+                "No user account exists with this email.");
+
+        var organizationMember =
+            await organizationMemberRepository.GetByOrganizationAndUserAsync(
+                organizationId, user.Id);
+
+        if (organizationMember == null)
+            throw new InvalidOperationException(
+                "This user is not an active member of the organization.");
+
+        var existing =
+            await projectMemberRepository.GetByProjectAndUserAsync(
+                projectId, user.Id);
+
+        if (existing != null)
+            throw new InvalidOperationException(
+                "This user is already assigned to the project.");
+
+        var member = new ProjectMember
+        {
+            ProjectId = projectId,
+            UserId = user.Id,
+            Role = dto.Role.Trim(),
+            JoinedAt = DateTimeOffset.UtcNow
+        };
+
+        await projectMemberRepository.AddAsync(member);
+        await unitOfWork.SaveChangesAsync();
+
+        return MapToResponse(member, user);
+    }
+
+    public async Task<ProjectMemberResponseDto> UpdateMemberAsync(
+        Guid organizationId,
+        Guid projectId,
+        Guid memberId,
+        UpdateProjectMemberDto dto)
+    {
+        var project = await GetProjectOrThrow(organizationId, projectId);
+
+        if (project.Status == "Archived")
+            throw new InvalidOperationException(
+                "Cannot update members of an archived project.");
+
+        var member =
+            await projectMemberRepository.GetByIdAndProjectAsync(
+                projectId, memberId);
+
+        if (member == null)
+            throw new KeyNotFoundException(
+                "Project member not found.");
+
+        member.Role = dto.Role.Trim();
+
+        await unitOfWork.SaveChangesAsync();
+
+        var user = await userRepository.GetByIdAsync(member.UserId);
+
+        if (user == null)
+            throw new KeyNotFoundException("User not found.");
+
+        return MapToResponse(member, user);
+    }
+
+    public async Task RemoveMemberAsync(
+        Guid organizationId,
+        Guid projectId,
+        Guid memberId)
+    {
+        var project = await GetProjectOrThrow(organizationId, projectId);
+
+        if (project.Status == "Archived")
+            throw new InvalidOperationException(
+                "Cannot remove members from an archived project.");
+
+        var member =
+            await projectMemberRepository.GetByIdAndProjectAsync(
+                projectId, memberId);
+
+        if (member == null)
+            throw new KeyNotFoundException(
+                "Project member not found.");
+
+        if (member.UserId == project.OwnerId)
+            throw new InvalidOperationException(
+                "The project owner cannot be removed from the project.");
+
+        await projectMemberRepository.RemoveAsync(member);
+        await unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task<Project> GetProjectOrThrow(
+        Guid organizationId,
+        Guid projectId)
+    {
+        var project =
+            await projectRepository.GetByIdAndOrganizationAsync(
+                organizationId, projectId);
+
+        if (project == null)
+            throw new KeyNotFoundException("Project not found.");
+
+        return project;
+    }
+
+    private static ProjectMemberResponseDto MapToResponse(
+        ProjectMember member,
+        User user)
+    {
+        return new ProjectMemberResponseDto
+        {
+            Id = member.Id,
+            ProjectId = member.ProjectId,
+            UserId = member.UserId,
+            FullName = user.FullName,
+            Email = user.Email,
+            Role = member.Role,
+            JoinedAt = member.JoinedAt
+        };
+    }
+}
