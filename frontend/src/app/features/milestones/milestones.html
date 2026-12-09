@@ -1,0 +1,511 @@
+<section class="milestone-panel" aria-labelledby="milestones-heading">
+  <header class="milestone-header">
+    <div class="header-title-group">
+      <div class="header-icon" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+          <line x1="4" y1="22" x2="4" y2="15" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="milestones-heading">Milestones</h3>
+        <p class="header-subtitle">Key checkpoints and phase delivery targets</p>
+      </div>
+    </div>
+
+    @if (loaded() && !loading() && !saving() && !showForm()) {
+      <button type="button" class="primary" (click)="openForm()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>New milestone</span>
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (notice()) {
+    <p class="notice" role="status">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <span>{{ notice() }}</span>
+    </p>
+  }
+
+  @if (showForm()) {
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <h4>Create a new milestone</h4>
+        <p>Link a delivery checkpoint to a project phase and target completion date.</p>
+      </div>
+      <form #milestoneForm (submit)="saveMilestone($event, milestoneForm)">
+        <label class="span-full">
+          Milestone name
+          <input
+            name="name"
+            required
+            minlength="2"
+            maxlength="100"
+            placeholder="First draft"
+            [value]="editingMilestone()?.name ?? ''"
+          />
+        </label>
+
+        <label>
+          Phase
+          <select
+            #phaseSelect
+            required
+            [disabled]="saving()"
+            (change)="choosePhase(phaseSelect.value)"
+          >
+            @for (phase of phases(); track phase.id) {
+              <option [value]="phase.id" [selected]="phase.id === selectedPhase()?.id">
+                {{ phase.name }}
+              </option>
+            }
+          </select>
+        </label>
+
+        @if (selectedPhase(); as phase) {
+          <label>
+            Due date
+            <input
+              name="dueDate"
+              type="date"
+              required
+              [value]="editingMilestone()?.dueDate ?? ''"
+              [min]="phase.startDate"
+              [max]="phase.endDate"
+            />
+            <small>Choose a date from {{ phase.startDate }} to {{ phase.endDate }}.</small>
+          </label>
+        }
+
+        @if (editingMilestone(); as milestone) {
+          <label>
+            Status
+            <select name="status" required>
+              @for (status of milestoneStatuses; track status) {
+                <option [value]="status" [selected]="status === milestone.status">
+                  {{ status === 'InProgress' ? 'In progress' : status }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+
+        <div class="milestone-actions span-full">
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingMilestone() ? 'Save changes' : 'Create milestone' }}
+          </button>
+          <button type="button" [disabled]="saving()" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading milestones…</p>
+    </div>
+  } @else if (!loaded()) {
+    <div class="state-box">
+      <p>Unable to load project milestones.</p>
+      <button type="button" (click)="load()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Retry</span>
+      </button>
+    </div>
+  } @else {
+    <ul class="milestone-list">
+      @for (milestone of milestones(); track milestone.id) {
+        <li class="milestone-item">
+          <div class="milestone-info">
+            <span class="milestone-marker" aria-hidden="true">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="12 2 19 21 12 17 5 21 12 2" />
+              </svg>
+            </span>
+
+            <div class="milestone-details">
+              <strong class="milestone-name">{{ milestone.name }}</strong>
+              <div class="milestone-meta">
+                <span class="phase-tag">{{ phaseName(milestone.phaseId) }}</span>
+                <span class="due-tag">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <span>Due {{ milestone.dueDate }}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inside each milestone card (.milestone-item) -->
+          <div class="milestone-item-actions">
+            <button
+              type="button"
+              class="btn-view-deliverables"
+              [class.is-active]="deliverableMilestoneId() === milestone.id"
+              [disabled]="saving() || showForm() || deliverablesLoading()"
+              (click)="openDeliverables(milestone)"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span>{{
+                deliverableMilestoneId() === milestone.id
+                  ? 'Viewing deliverables'
+                  : 'View deliverables'
+              }}</span>
+            </button>
+
+            <!-- Keep your existing Edit / Delete milestone buttons here -->
+          </div>
+
+          @if (deliverableMilestoneId() === milestone.id) {
+            <div class="deliverable-panel">
+              <div class="deliverable-header">
+                <div class="deliverable-title-group">
+                  <span class="deliverable-icon" aria-hidden="true">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h4>
+                      Deliverables for
+                      <span class="drawer-milestone-pill">{{ milestone.name }}</span>
+                    </h4>
+                    <p class="deliverable-sub">
+                      Track required outputs due on or before {{ milestone.dueDate }}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-close-drawer"
+                  [disabled]="saving() || deliverablesLoading()"
+                  (click)="deliverableMilestoneId.set(null)"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                  <span>Close</span>
+                </button>
+              </div>
+
+              @if (deliverablesLoading()) {
+                <div class="state-box" role="status">
+                  <span class="spinner" aria-hidden="true"></span>
+                  <p>Loading deliverables…</p>
+                </div>
+              } @else if (!deliverablesLoaded()) {
+                <div class="state-box">
+                  <p>Unable to load milestone deliverables.</p>
+                  <button
+                    type="button"
+                    [disabled]="saving() || showForm()"
+                    (click)="openDeliverables(milestone)"
+                  >
+                    Retry
+                  </button>
+                </div>
+              } @else {
+                <form
+                  #deliverableForm
+                  class="deliverable-form-bar"
+                  [class.is-editing]="!!editingDeliverable()"
+                  (submit)="saveDeliverable($event, milestone, deliverableForm)"
+                >
+                  <label class="deliverable-name-field">
+                    Deliverable name
+                    <input
+                      name="name"
+                      required
+                      minlength="2"
+                      maxlength="150"
+                      placeholder="Test report"
+                      [value]="editingDeliverable()?.name ?? ''"
+                    />
+                  </label>
+
+                  <label class="deliverable-date-field">
+                    Due date
+                    <input
+                      type="date"
+                      name="dueDate"
+                      required
+                      [value]="editingDeliverable()?.dueDate ?? ''"
+                      [attr.min]="phaseStartDate(milestone.phaseId) || null"
+                      [max]="milestone.dueDate"
+                    />
+                  </label>
+
+                  @if (editingDeliverable(); as item) {
+                    <label class="deliverable-status-field">
+                      Status
+                      <select name="status" required>
+                        @for (status of deliverableStatuses; track status) {
+                          <option [value]="status" [selected]="status === item.status">
+                            {{ status === 'InProgress' ? 'In progress' : status }}
+                          </option>
+                        }
+                      </select>
+                    </label>
+                  }
+
+                  <div class="deliverable-submit-wrap">
+                    <button class="primary" type="submit" [disabled]="saving() || showForm()">
+                      @if (!editingDeliverable()) {
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <line x1="12" y1="5" x2="12" y2="19" />
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                      }
+                      <span>{{
+                        saving()
+                          ? 'Saving…'
+                          : editingDeliverable()
+                            ? 'Save changes'
+                            : 'Create deliverable'
+                      }}</span>
+                    </button>
+
+                    @if (editingDeliverable()) {
+                      <button
+                        type="button"
+                        class="btn-cancel-deliverable"
+                        [disabled]="saving()"
+                        (click)="cancelDeliverableEdit()"
+                      >
+                        Cancel
+                      </button>
+                    }
+                  </div>
+                </form>
+
+                <ul class="deliverable-list">
+  @for (item of deliverables(); track item.id) {
+    <li class="deliverable-item"
+        [class.is-being-edited]="editingDeliverable()?.id === item.id">
+      <div class="deliverable-item-main">
+        <span class="deliverable-dot" aria-hidden="true"></span>
+        <strong class="deliverable-item-name">{{ item.name }}</strong>
+      </div>
+
+      <div class="deliverable-item-right">
+        <div class="deliverable-item-meta">
+          <span class="deliverable-status-pill">
+            {{ item.status === 'InProgress' ? 'In progress' : item.status }}
+          </span>
+          <span class="deliverable-due-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Due {{ item.dueDate }}</span>
+          </span>
+        </div>
+
+        <div class="deliverable-item-actions">
+          <button type="button"
+                  class="btn-edit-deliverable"
+                  [disabled]="saving() || showForm() || editingDeliverable() !== null"
+                  [attr.aria-label]="'Edit ' + item.name"
+                  (click)="startDeliverableEdit(item)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            <span>Edit</span>
+          </button>
+
+          <button type="button"
+                  class="btn-delete-deliverable danger"
+                  [disabled]="saving() || showForm() || editingDeliverable() !== null"
+                  [attr.aria-label]="'Delete ' + item.name"
+                  (click)="deleteDeliverable(milestone, item)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </li>
+  } @empty {
+    <li class="empty-deliverables">
+      No deliverables for this milestone yet.
+    </li>
+  }
+</ul>
+              }
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="empty-milestone">
+          <div class="empty-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+              <line x1="4" y1="22" x2="4" y2="15" />
+            </svg>
+          </div>
+          <p class="empty-title">No milestones in this project yet.</p>
+          <p class="empty-sub">
+            Create a milestone inside a phase to track major release gates and deliverables.
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</section>

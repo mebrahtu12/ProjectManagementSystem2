@@ -1,0 +1,781 @@
+/* =========================================================
+   1. DESIGN TOKENS & HOST
+   ========================================================= */
+:host {
+  --pm-surface: #ffffff;
+  --pm-surface-subtle: #f8fafc;
+  --pm-surface-muted: #f1f5f9;
+  --pm-border: #e2e8f0;
+  --pm-border-strong: #cbd5e1;
+
+  --pm-text: #0f172a;
+  --pm-text-secondary: #475569;
+  --pm-text-muted: #64748b;
+
+  --pm-primary: #4f46e5;
+  --pm-primary-hover: #4338ca;
+  --pm-primary-soft: #eef2ff;
+  --pm-primary-border: #c7d2fe;
+
+  --pm-success-bg: #ecfdf5;
+  --pm-success-border: #a7f3d0;
+  --pm-success-text: #047857;
+
+  --pm-error-bg: #fef2f2;
+  --pm-error-border: #fecaca;
+  --pm-error-text: #b91c1c;
+
+  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
+  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+
+  display: block;
+  margin-top: 20px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.milestone-panel {
+  box-sizing: border-box;
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid var(--pm-border);
+  border-radius: 14px;
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-xs);
+}
+
+/* =========================================================
+   2. PANEL HEADER
+   ========================================================= */
+.milestone-header,
+.milestone-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.milestone-header {
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--pm-border);
+}
+
+.header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 9px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+h3,
+h4 {
+  margin: 0;
+  color: var(--pm-text);
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.header-subtitle {
+  margin: 2px 0 0;
+  color: var(--pm-text-muted);
+  font-size: 0.84rem;
+}
+
+/* =========================================================
+   3. ALERTS & NOTICES
+   ========================================================= */
+.error,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.error {
+  border: 1px solid var(--pm-error-border);
+  background: var(--pm-error-bg);
+  color: var(--pm-error-text);
+}
+
+.notice {
+  border: 1px solid var(--pm-success-border);
+  background: var(--pm-success-bg);
+  color: var(--pm-success-text);
+}
+
+.error svg,
+.notice svg {
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   4. CREATE MILESTONE DRAWER FORM
+   ========================================================= */
+.drawer-card {
+  margin-top: 18px;
+  padding: clamp(16px, 3vw, 22px);
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 12px;
+  background: var(--pm-surface-subtle);
+}
+
+.drawer-header {
+  margin-bottom: 16px;
+}
+
+.drawer-header h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.drawer-header p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--pm-text-muted);
+}
+
+form.milestone-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.span-full {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pm-text-secondary);
+}
+
+small {
+  color: var(--pm-text-muted);
+  font-size: 0.77rem;
+  font-weight: 500;
+}
+
+input,
+select,
+button {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--pm-border-strong);
+  border-radius: 8px;
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  font: inherit;
+  font-size: 0.89rem;
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input,
+select {
+  width: 100%;
+  box-shadow: var(--pm-shadow-xs);
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+input:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: none;
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft);
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-color: var(--pm-border);
+  font-weight: 600;
+  box-shadow: var(--pm-shadow-xs);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--pm-surface-muted);
+  border-color: var(--pm-border-strong);
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--pm-primary);
+  color: #ffffff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--pm-primary-hover);
+  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  transform: translateY(-1px);
+}
+
+button.primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+.milestone-actions {
+  padding-top: 8px;
+  border-top: 1px solid var(--pm-border);
+}
+
+/* =========================================================
+   5. LOADING & RETRY STATES
+   ========================================================= */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 32px 20px;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: 12px;
+  background: var(--pm-surface-subtle);
+  text-align: center;
+}
+
+.state-box p {
+  margin: 0;
+  color: var(--pm-text-secondary);
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--pm-primary-soft);
+  border-top-color: var(--pm-primary);
+  border-radius: 50%;
+  animation: pm-spin 0.75s linear infinite;
+}
+
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   6. MILESTONE CARDS LIST & EMPTY STATE
+   ========================================================= */
+.milestone-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+
+.milestone-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--pm-border);
+  border-left: 3px solid var(--pm-primary);
+  border-radius: 10px;
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-xs);
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.milestone-item:hover {
+  border-color: var(--pm-border-strong);
+  border-left-color: var(--pm-primary);
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.milestone-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.milestone-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 8px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+.milestone-details {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.milestone-name {
+  color: var(--pm-text);
+  font-size: 0.96rem;
+  font-weight: 650;
+}
+
+.milestone-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phase-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 6px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.due-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pm-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.status {
+  padding: 4px 10px;
+  border: 1px solid var(--pm-border);
+  border-radius: 999px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+}
+
+.empty-milestone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: 12px;
+  background: var(--pm-surface-subtle);
+  text-align: center;
+}
+
+.empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--pm-border);
+  border-radius: 10px;
+  background: var(--pm-surface);
+  color: var(--pm-text-muted);
+}
+
+.empty-title {
+  margin: 0;
+  font-weight: 650;
+  color: var(--pm-text);
+}
+
+.empty-sub {
+  margin: 0;
+  max-width: 420px;
+  font-size: 0.84rem;
+  color: var(--pm-text-muted);
+}.milestone-item-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;              /* Space between status badge, Edit, and Delete buttons */
+  margin-left: auto;      /* Pushes the action group cleanly to the right */
+}
+
+.milestone-item-actions .status {
+  margin-right: 4px;      /* Extra separation between the status pill and action buttons */
+}
+
+.btn-edit,
+.btn-delete {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+}
+
+.btn-edit {
+  background: var(--pm-surface-subtle);
+  color: var(--pm-text-secondary);
+}
+
+.btn-edit:hover:not(:disabled) {
+  color: var(--pm-text);
+}
+
+button.danger {
+  border-color: #e5b6b6;
+  color: #9f2424;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #fff0f0;
+}
+/* =========================================================
+   MILESTONE DELIVERABLES BUTTON & INLINE DRAWER
+   ========================================================= */
+.btn-view-deliverables {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.btn-view-deliverables:hover:not(:disabled) {
+  border-color: var(--pm-primary);
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+.btn-view-deliverables.is-active {
+  border-color: var(--pm-primary);
+  background: var(--pm-primary);
+  color: #ffffff;
+}
+
+.deliverable-panel {
+  margin-top: 14px;
+  padding: clamp(14px, 2.5vw, 18px);
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 10px;
+  background: var(--pm-surface-subtle);
+}
+
+.deliverable-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pm-border);
+}
+
+.deliverable-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.deliverable-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 8px;
+  background: var(--pm-surface);
+  color: var(--pm-primary);
+}
+
+.deliverable-header h4 {
+  margin: 0;
+  color: var(--pm-text);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.drawer-milestone-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 6px;
+  background: var(--pm-surface);
+  color: var(--pm-primary);
+  font-weight: 700;
+}
+
+.deliverable-sub {
+  margin: 2px 0 0;
+  color: var(--pm-text-muted);
+  font-size: 0.8rem;
+}
+
+.btn-close-drawer {
+  min-height: 32px;
+  padding: 4px 10px;
+  background: var(--pm-surface);
+  color: var(--pm-text-secondary);
+  font-size: 0.8rem;
+}
+
+.btn-close-drawer:hover:not(:disabled) {
+  border-color: var(--pm-border-strong);
+  color: var(--pm-text);
+}
+
+/* Create Deliverable Form Bar */
+.deliverable-form-bar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--pm-border);
+  border-radius: 9px;
+  background: var(--pm-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.deliverable-form-bar.is-editing {
+  border-color: var(--pm-primary-border);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft);
+}
+
+.deliverable-name-field {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.deliverable-date-field {
+  flex: 0 1 165px;
+  min-width: 145px;
+}
+
+.deliverable-name-field input,
+.deliverable-date-field input,
+.deliverable-status-field select {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.deliverable-status-field select {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--pm-border-strong);
+  border-radius: 8px;
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  font: inherit;
+  font-size: 0.89rem;
+  box-shadow: var(--pm-shadow-xs);
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.deliverable-status-field select:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.deliverable-status-field select:focus-visible {
+  outline: none;
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft);
+}
+
+.deliverable-submit-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.deliverable-submit-wrap {
+  flex: 0 0 auto;
+}
+
+/* Deliverables List */
+.deliverable-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.deliverable-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--pm-border);
+  border-radius: 8px;
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-xs);
+  overflow-wrap: anywhere;
+}
+
+.deliverable-item-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.deliverable-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pm-primary);
+}
+
+.deliverable-item-name {
+  color: var(--pm-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.deliverable-item-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deliverable-status-pill {
+  padding: 2px 9px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 999px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.deliverable-due-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--pm-border);
+  border-radius: 999px;
+  background: var(--pm-surface-subtle);
+  color: var(--pm-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.empty-deliverables {
+  padding: 20px 14px;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: 9px;
+  background: var(--pm-surface);
+  color: var(--pm-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.deliverable-item.is-being-edited {
+  border-color: var(--pm-primary);
+  background: var(--pm-primary-soft);
+}
+
+.deliverable-item-right {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.btn-edit-deliverable {
+  min-height: 30px;
+  padding: 4px 10px;
+  background: var(--pm-surface-subtle);
+  color: var(--pm-text-secondary);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.btn-edit-deliverable:hover:not(:disabled) {
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text);
+}
+.deliverable-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-edit-deliverable,
+.btn-delete-deliverable {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+button.danger {
+  border-color: #e5b6b6;
+  background: var(--pm-surface);
+  color: #9f2424;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #fff0f0;
+  border-color: #d99b9b;
+}

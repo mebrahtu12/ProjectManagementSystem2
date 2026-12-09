@@ -1,0 +1,68 @@
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.DTOs.ProjectMembers;
+using ProjectManagement.Application.Interfaces;
+
+namespace ProjectManagement.Api.Controllers;
+
+[ApiController]
+[Route("api/organizations/{id:guid}/projects/{projectId:guid}/members")]
+[Authorize]
+public class ProjectMembersController(
+    IProjectMemberService projectMemberService) : ControllerBase
+{
+    [HttpGet]
+    [Authorize(Policy = "projects.read")]
+    public async Task<IActionResult> GetMembers(
+        Guid id,
+        Guid projectId)
+    {
+        var result =
+            await projectMemberService.GetMembersAsync(id, projectId);
+
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = "projects.manage")]
+    public async Task<IActionResult> AddMember(
+        Guid id,
+        Guid projectId,
+        [FromBody] AddProjectMemberDto dto)
+    {
+        var result =
+            await projectMemberService.AddMemberAsync(
+                id, projectId, dto);
+
+        return Ok(result);
+    }
+
+    [HttpPut("{memberId:guid}")]
+    [Authorize(Policy = "projects.manage")]
+    public async Task<IActionResult> UpdateMember(
+        Guid id,
+        Guid projectId,
+        Guid memberId,
+        [FromBody] UpdateProjectMemberDto dto)
+    {
+        var result =
+            await projectMemberService.UpdateMemberAsync(
+                id, projectId, memberId, dto);
+
+        return Ok(result);
+    }
+
+    [HttpDelete("{memberId:guid}")]
+    [Authorize(Policy = "projects.manage")]
+    public async Task<IActionResult> RemoveMember(
+        Guid id,
+        Guid projectId,
+        Guid memberId)
+    {
+        await projectMemberService.RemoveMemberAsync(
+            id, projectId, memberId);
+
+        return NoContent();
+    }
+}

@@ -1,0 +1,341 @@
+/* =========================================================
+   1. DESIGN TOKENS & CONTAINER
+   ========================================================= */
+:host {
+  --pm-surface: #ffffff;
+  --pm-surface-subtle: #f8fafc;
+  --pm-surface-muted: #f1f5f9;
+  --pm-border: #e2e8f0;
+  --pm-border-strong: #cbd5e1;
+
+  --pm-text: #0f172a;
+  --pm-text-secondary: #475569;
+  --pm-text-muted: #64748b;
+
+  --pm-primary: #4f46e5;
+  --pm-primary-hover: #4338ca;
+  --pm-primary-soft: #eef2ff;
+  --pm-primary-border: #c7d2fe;
+
+  --pm-success-bg: #ecfdf5;
+  --pm-success-border: #a7f3d0;
+  --pm-success-text: #047857;
+
+  --pm-error-bg: #fef2f2;
+  --pm-error-border: #fecaca;
+  --pm-error-text: #b91c1c;
+
+  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
+  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+
+  display: block;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+section {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* =========================================================
+   2. ACTIVE ORGANIZATION HEADER BAR
+   ========================================================= */
+.org-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 1px solid var(--pm-border);
+  border-radius: 12px;
+  background: linear-gradient(to right, var(--pm-surface), var(--pm-surface-subtle));
+  box-shadow: var(--pm-shadow-xs);
+}
+
+.org-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.org-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--pm-primary), #6366f1);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 750;
+  box-shadow: 0 3px 8px rgb(79 70 229 / 0.25);
+}
+
+.org-details {
+  min-width: 0;
+}
+
+.org-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.org-title-row h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pm-text);
+  overflow-wrap: anywhere;
+}
+
+.org-status-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--pm-success-border);
+  border-radius: 999px;
+  background: var(--pm-success-bg);
+  color: var(--pm-success-text);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.org-slug-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  color: var(--pm-text-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.slug-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--pm-border);
+  border-radius: 6px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.projects-wrapper {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--pm-border);
+}
+
+/* =========================================================
+   3. OPEN / CREATE ORGANIZATION CARD
+   ========================================================= */
+.org-picker-card {
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: 8px auto;
+  padding: clamp(22px, 4vw, 32px);
+  border: 1px solid var(--pm-border);
+  border-radius: 14px;
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.picker-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.picker-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 10px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+.picker-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pm-text);
+  overflow-wrap: anywhere;
+}
+
+.picker-subtitle {
+  margin: 0;
+  color: var(--pm-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* =========================================================
+   4. FORMS, INPUTS & BUTTONS
+   ========================================================= */
+form {
+  display: grid;
+  gap: 16px;
+}
+
+.field-group[hidden] {
+  display: none;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pm-text-secondary);
+}
+
+input,
+button {
+  box-sizing: border-box;
+  min-height: 42px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.925rem;
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--pm-border-strong);
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  box-shadow: var(--pm-shadow-xs);
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+input:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--pm-border);
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  font-weight: 600;
+  box-shadow: var(--pm-shadow-xs);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--pm-surface-muted);
+  border-color: var(--pm-border-strong);
+}
+
+button[type='submit'] {
+  width: 100%;
+  border-color: transparent;
+  background: var(--pm-primary);
+  color: #ffffff;
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background: var(--pm-primary-hover);
+  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  transform: translateY(-1px);
+}
+
+button[type='submit']:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-switch {
+  min-height: 38px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  color: var(--pm-text-secondary);
+}
+
+.btn-switch:hover:not(:disabled) {
+  color: var(--pm-text);
+}
+
+.mode-divider {
+  position: relative;
+  margin: 18px 0 14px;
+  text-align: center;
+}
+
+.mode-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--pm-border);
+}
+
+.mode-divider span {
+  position: relative;
+  padding: 0 10px;
+  background: var(--pm-surface);
+  color: var(--pm-text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.btn-mode-toggle {
+  width: 100%;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: none;
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft);
+}
+
+[role='alert'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pm-error-border);
+  border-radius: 8px;
+  background: var(--pm-error-bg);
+  color: var(--pm-error-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+[role='alert'] svg {
+  flex-shrink: 0;
+}

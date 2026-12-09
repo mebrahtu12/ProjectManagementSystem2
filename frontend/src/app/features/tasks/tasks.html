@@ -1,0 +1,671 @@
+<section aria-labelledby="tasks-heading">
+  <header class="panel-header">
+    <div class="header-title-group">
+      <div class="header-icon" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="tasks-heading">Tasks</h3>
+        <p class="header-subtitle">Track deliverables, priorities, and sprint workflow</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      @if (loaded() && !setupNeeded() && !showForm() && !showPriorityForm()) {
+        <button
+          type="button"
+          class="btn-secondary-action"
+          [disabled]="busy()"
+          (click)="error.set(''); notice.set(''); showPriorityForm.set(true)"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+            <line x1="4" y1="22" x2="4" y2="15" />
+          </svg>
+          <span>New priority</span>
+        </button>
+      }
+
+      @if (loaded() && !setupNeeded() && !showForm() && !showPriorityForm() && !showStatusForm()) {
+        <button
+          type="button"
+          class="btn-secondary-action"
+          [disabled]="busy()"
+          (click)="error.set(''); notice.set(''); showStatusForm.set(true)"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="18" rx="1" />
+            <rect x="14" y="3" width="7" height="12" rx="1" />
+          </svg>
+          <span>New status</span>
+        </button>
+      }
+
+      @if (loaded() && !showForm()) {
+        @if (setupNeeded()) {
+          <button class="primary" type="button" [disabled]="busy()" (click)="setup()">
+            {{ busy() ? 'Setting up…' : 'Set up tasks' }}
+          </button>
+        } @else {
+          <button class="primary" type="button" [disabled]="busy()" (click)="startCreate()">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>New task</span>
+          </button>
+        }
+      }
+    </div>
+  </header>
+
+  @if (loaded() && !setupNeeded() && !showForm() && showPriorityForm()) {
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <h4>Create Priority Level</h4>
+        <p>Add a custom urgency tag for categorizing project tasks.</p>
+      </div>
+      <form
+        #priorityForm
+        class="inline-config-form"
+        (submit)="createPriority($event, priorityForm)"
+      >
+        <label>
+          Priority name
+          <input name="name" required minlength="2" maxlength="50" placeholder="Critical" />
+        </label>
+
+        <label class="color-field">
+          Color
+          <input name="color" type="color" value="#b42318" />
+        </label>
+
+        <div class="actions">
+          <button class="primary" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Saving…' : 'Create priority' }}
+          </button>
+
+          <button
+            type="button"
+            [disabled]="busy()"
+            (click)="showPriorityForm.set(false); error.set('')"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (loaded() && !setupNeeded() && !showForm() && !showPriorityForm() && showStatusForm()) {
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <h4>Create Workflow Status</h4>
+        <p>Add a new stage column to your project board.</p>
+      </div>
+      <form #statusForm class="inline-config-form" (submit)="createStatus($event, statusForm)">
+        <label>
+          Status name
+          <input name="name" required minlength="2" maxlength="50" placeholder="In progress" />
+        </label>
+
+        <label>
+          Category
+          <select name="category" required>
+            <option value="InProgress">In progress</option>
+            <option value="ToDo">To do</option>
+            <option value="Done">Done</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </label>
+
+        <label>
+          Sort order
+          <input name="sortOrder" type="number" min="0" max="1000" step="1" value="1" required />
+        </label>
+
+        <div class="actions">
+          <button class="primary" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Saving…' : 'Create status' }}
+          </button>
+
+          <button
+            type="button"
+            [disabled]="busy()"
+            (click)="showStatusForm.set(false); error.set('')"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (notice()) {
+    <p class="notice" role="status">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <span>{{ notice() }}</span>
+    </p>
+  }
+
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading tasks…</p>
+    </div>
+  } @else if (!loaded()) {
+    <div class="state-box">
+      <p>Unable to load project tasks.</p>
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else {
+    @if (showForm()) {
+      <div class="drawer-card task-editor-card">
+        <div class="drawer-header">
+          <h4>{{ editingTask() ? 'Edit task' : 'New task' }}</h4>
+          <p>
+            {{
+              editingTask()
+                ? 'Update task details, status, or target due date.'
+                : 'Assign a priority and due date within the project schedule.'
+            }}
+          </p>
+        </div>
+
+        <form #taskForm class="task-editor-form" (submit)="saveTask($event, taskForm)">
+          <label class="span-full">
+            Task title
+            <input
+              name="title"
+              required
+              minlength="2"
+              maxlength="200"
+              placeholder="e.g., Finalize API authentication endpoints"
+              [value]="editingTask()?.title ?? ''"
+            />
+          </label>
+
+          <label class="span-full">
+            Description
+            <textarea
+              name="description"
+              rows="3"
+              maxlength="5000"
+              placeholder="Add acceptance criteria, context, or links…"
+              [value]="editingTask()?.description ?? ''"
+            ></textarea>
+          </label>
+
+          <label class="form-field">
+            Priority
+            <select name="priorityId" required>
+              @for (priority of priorityOptions(); track priority.id; let first = $first) {
+                <option
+                  [value]="priority.id"
+                  [selected]="editingTask() ? editingTask()?.priorityId === priority.id : first"
+                >
+                  {{ priority.name }}
+                </option>
+              }
+            </select>
+          </label>
+
+          @if (editingTask(); as task) {
+            <label class="form-field">
+              Task status
+              <select name="statusId" required>
+                @for (status of filterStatuses(); track status.id) {
+                  <option [value]="status.id" [selected]="status.id === task.statusId">
+                    {{ status.name }}
+                  </option>
+                }
+              </select>
+            </label>
+
+            <label class="form-field">
+              Due date
+              <input
+                type="date"
+                name="dueDate"
+                required
+                [value]="task.dueDate"
+                [min]="task.startDate"
+                [attr.max]="editingDueDateLimit() || null"
+              />
+            </label>
+          }
+
+          @if (!editingTask()) {
+            <label class="form-field">
+              Milestone
+              <select
+                #taskMilestone
+                required
+                (change)="newTaskMilestoneId.set(taskMilestone.value)"
+              >
+                @for (milestone of availableMilestones(); track milestone.id) {
+                  <option
+                    [value]="milestone.id"
+                    [selected]="milestone.id === newTaskMilestone()?.id"
+                  >
+                    {{ milestone.name }} · Due {{ milestone.dueDate }}
+                  </option>
+                }
+              </select>
+            </label>
+
+            @for (milestone of [newTaskMilestone()]; track milestone?.id) {
+              @if (newTaskDates(); as dates) {
+                <label class="form-field due-date-field">
+                  Due date
+                  <input
+                    type="date"
+                    name="dueDate"
+                    required
+                    [value]="dates.dueDate"
+                    [min]="dates.startDate"
+                    [max]="dates.dueDate"
+                  />
+                  <small class="date-window-hint">
+                    Allowed: {{ dates.startDate }} &ndash; {{ dates.dueDate }}
+                  </small>
+                </label>
+              }
+            }
+          }
+
+          <div class="actions span-full form-footer-actions">
+            <button class="primary" type="submit" [disabled]="busy()">
+              {{ busy() ? 'Saving…' : editingTask() ? 'Save changes' : 'Create task' }}
+            </button>
+
+            <button type="button" [disabled]="busy()" (click)="cancelForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    }
+
+    @if (taskProgress(); as progress) {
+      <section class="task-summary" aria-labelledby="task-summary-heading">
+        <div class="summary-top">
+          <h4 id="task-summary-heading">Project progress</h4>
+          <label class="completion-label" for="task-completion">
+            <span>Completion</span>
+            <strong>{{ progress.percent }}%</strong>
+          </label>
+        </div>
+
+        <progress id="task-completion" max="100" [value]="progress.percent">
+          {{ progress.percent }}%
+        </progress>
+
+        <dl class="task-metrics">
+          <div class="metric-card">
+            <dt>Total tasks</dt>
+            <dd>{{ progress.total }}</dd>
+          </div>
+          <div class="metric-card metric-open">
+            <dt>Open</dt>
+            <dd>{{ progress.open }}</dd>
+          </div>
+          <div class="metric-card metric-done">
+            <dt>Completed</dt>
+            <dd>{{ progress.completed }}</dd>
+          </div>
+          <div class="metric-card metric-cancelled">
+            <dt>Cancelled</dt>
+            <dd>{{ progress.cancelled }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+
+    @if (tasks().length) {
+      <div class="toolbar-bar">
+        <div class="task-filters">
+          <label class="search-field">
+            Search tasks
+            <input
+              #searchInput
+              type="search"
+              placeholder="Filter by title or description…"
+              [value]="searchText()"
+              (input)="searchText.set(searchInput.value)"
+            />
+          </label>
+
+          <label>
+            Status
+            <select
+              #statusSelect
+              [value]="statusFilter()"
+              (change)="statusFilter.set(statusSelect.value)"
+            >
+              <option value="">All statuses</option>
+
+              @for (status of filterStatuses(); track status.id) {
+                <option [value]="status.id">{{ status.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Sort by
+            <select #taskSort [value]="sortOrder()" (change)="setSortOrder(taskSort.value)">
+              <option value="default">Default order</option>
+              <option value="dueDate">Due date: earliest first</option>
+              <option value="title">Title: A to Z</option>
+            </select>
+          </label>
+
+          <label class="overdue-filter">
+            <input
+              #overdueCheckbox
+              type="checkbox"
+              [checked]="overdueOnly()"
+              (change)="overdueOnly.set(overdueCheckbox.checked)"
+            />
+            <span>Overdue only</span>
+          </label>
+
+          @if (searchText() || statusFilter() || overdueOnly()) {
+            <button type="button" class="btn-clear" (click)="clearFilters()">Clear filters</button>
+          }
+        </div>
+
+        <div class="actions view-switch" role="group" aria-label="Task view">
+          <button
+            type="button"
+            [attr.aria-pressed]="viewMode() === 'list'"
+            (click)="viewMode.set('list')"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span>List</span>
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="viewMode() === 'board'"
+            (click)="viewMode.set('board')"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="18" rx="1.5" />
+              <rect x="14" y="3" width="7" height="11" rx="1.5" />
+            </svg>
+            <span>Board</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="task-groups" [class.board]="viewMode() === 'board'">
+        @for (group of taskGroups(); track group.id) {
+          <div
+            class="task-group"
+            [class.accepting-drop]="
+              viewMode() === 'board' && draggedTaskId() !== null && group.id !== 'unknown'
+            "
+            (dragover)="allowTaskDrop($event, group.id)"
+            (drop)="dropTask($event, group.id)"
+          >
+            @if (viewMode() === 'board') {
+              <div class="column-header">
+                <h4>
+                  <span class="column-dot" aria-hidden="true"></span>
+                  <span>{{ group.name }}</span>
+                </h4>
+                <span class="column-count">{{ group.tasks.length }}</span>
+              </div>
+            }
+
+            <ul class="task-list">
+              @for (task of group.tasks; track task.id) {
+                <li
+                  class="task-item"
+                  [class.is-overdue]="isOverdue(task)"
+                  [class.is-selected]="assigneeTaskId() === task.id"
+                  [attr.draggable]="viewMode() === 'board' && canDragTasks() ? 'true' : null"
+                  [class.dragging]="draggedTaskId() === task.id"
+                  (dragstart)="startTaskDrag($event, task)"
+                  (dragend)="draggedTaskId.set(null)"
+                >
+                  <div class="task-main">
+                    <div class="task-title-row">
+                      <strong class="task-title">{{ task.title }}</strong>
+                      @if (isOverdue(task)) {
+                        <span class="overdue-badge">Overdue</span>
+                      }
+                    </div>
+
+                    @if (task.description) {
+                      <p class="task-desc">{{ task.description }}</p>
+                    }
+
+                    <div class="task-meta-pills">
+                      <span class="meta-pill priority-pill">
+                        {{ priorityName(task.priorityId) }}
+                      </span>
+                      <span class="meta-pill date-pill">
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                          <line x1="16" y1="2" x2="16" y2="6" />
+                          <line x1="8" y1="2" x2="8" y2="6" />
+                          <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                        <span>Due {{ task.dueDate }}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="actions task-card-actions">
+                    @if (viewMode() === 'board') {
+                      <label class="move-select-label">
+                        <span class="sr-label">Move to status</span>
+                        <select
+                          #moveStatus
+                          [attr.aria-label]="'Move ' + task.title + ' to status'"
+                          [disabled]="
+                            busy() || showForm() || showPriorityForm() || showStatusForm()
+                          "
+                          (change)="moveTask(task, moveStatus)"
+                        >
+                          @for (status of filterStatuses(); track status.id) {
+                            <option [value]="status.id" [selected]="status.id === task.statusId">
+                              {{ status.name }}
+                            </option>
+                          }
+                        </select>
+                      </label>
+                    }
+
+                    <div class="task-btn-row">
+                      <button
+                        type="button"
+                        class="btn-sm btn-assignees"
+                        [class.is-active]="assigneeTaskId() === task.id"
+                        [disabled]="busy() || showForm()"
+                        (click)="assigneeTaskId.set(task.id)"
+                      >
+                        Assignees
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-sm"
+                        [disabled]="busy() || showForm()"
+                        [attr.aria-label]="'Edit ' + task.title"
+                        (click)="startEdit(task)"
+                      >
+                        Edit
+                      </button>
+
+                      @if (doneStatus(); as done) {
+                        @if (task.statusId !== done.id) {
+                          <button
+                            type="button"
+                            class="btn-sm btn-done"
+                            [disabled]="busy()"
+                            (click)="markDone(task)"
+                          >
+                            Mark Done
+                          </button>
+                        }
+                      }
+
+                      <button
+                        type="button"
+                        class="btn-sm danger"
+                        [disabled]="busy() || showForm()"
+                        [attr.aria-label]="'Delete ' + task.title"
+                        (click)="deleteTask(task)"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+      @for (task of tasks(); track task.id) {
+        @if (assigneeTaskId() === task.id) {
+          <div class="assignee-panel">
+            <div class="actions">
+              <h4>Assignees for {{ task.title }}</h4>
+              <button type="button" (click)="assigneeTaskId.set(null)">
+                Close
+              </button>
+            </div>
+
+            <app-task-assignees
+              [organizationId]="organizationId()"
+              [projectId]="projectId()"
+              [taskId]="task.id"
+              [accessToken]="accessToken()">
+            </app-task-assignees>
+          </div>
+        }
+      }
+    }
+    
+    @else {
+      <div class="state-box empty-state">
+        <p class="empty-title">No tasks in this project yet.</p>
+        <p class="empty-sub">Click "New task" above to add your first deliverable.</p>
+      </div>
+    }
+  }
+</section>
