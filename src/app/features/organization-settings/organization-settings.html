@@ -1,0 +1,119 @@
+<section class="settings-panel" aria-labelledby="settings-title">
+  <div class="settings-heading">
+    <div>
+      <span class="eyebrow">WORKSPACE PREFERENCES</span>
+      <h2 id="settings-title">organization Profile</h2>
+      <p>Review your account details and manage your organization profile.</p>
+    </div>
+    <button type="button" (click)="closeSettings()" class="cancel-btn">close</button>
+  </div>
+  @if (loading()) {
+    <div class="loading-state">
+      <span class="spinner"></span>
+      <p>Loading settings…</p>
+    </div>
+  } @else {
+    @if (error()) {
+      <p class="feedback error" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="feedback success" role="status">{{ notice() }}</p>
+    }
+    @if (profile(); as user) {
+      <article class="profile-card">
+        <div class="profile-card-flex">
+          <div class="profile-avatar">{{ user.fullName.charAt(0).toUpperCase() }}</div>
+          <div class="profile-main">
+            <span class="card-kicker">SIGNED-IN ACCOUNT</span>
+            <h3>{{ user.fullName }}</h3>
+            <p>{{ user.email }}</p>
+          </div>
+        </div>
+
+        <div class="profile-meta">
+          <span>{{ user.status }}</span>
+          <span>{{ user.timezone || 'Timezone not set' }}</span>
+        </div>
+      </article>
+    }
+    @if (organization(); as org) {
+      <div class="organization-heading">
+        <div>
+          <h3>Organization profile</h3>
+          <p>These details are shared with members of this workspace.</p>
+        </div>
+        <button class="edit-btn" type="button" (click)="editing.set(!editing())">
+          {{ editing() ? 'Cancel editing' : 'Edit organization' }}
+        </button>
+      </div>
+      @if (editing()) {
+        <form
+          class="settings-form"
+          #organizationForm
+          (submit)="saveOrganization($event, organizationForm)"
+        >
+          <label
+            >Organization name<input
+              name="name"
+              required
+              minlength="2"
+              maxlength="100"
+              [value]="org.name"
+          /></label>
+          <label
+            >Organization slug<input
+              name="slug"
+              required
+              minlength="2"
+              maxlength="50"
+              pattern="[a-z0-9-]+"
+              [value]="org.slug"
+            /><small>Lowercase letters, numbers, and hyphens only.</small></label
+          >
+          <label>Plan<input name="plan" required maxlength="30" [value]="org.plan" /></label>
+          <label
+            >Status<select name="status" [value]="org.status">
+              <option>Active</option>
+              <option>Inactive</option>
+            </select></label
+          >
+          <div class="form-actions">
+            <button class="cancel-btn" type="button" (click)="editing.set(false)">Cancel</button
+            ><button class="save-btn" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="organization-details">
+          <div>
+            <span>Organization name</span><strong>{{ org.name }}</strong>
+          </div>
+          <div>
+            <span>Slug</span><strong>{{ org.slug }}</strong>
+          </div>
+          <div>
+            <span>Plan</span><strong>{{ org.plan }}</strong>
+          </div>
+          <div>
+            <span>Status</span
+            ><strong class="status-pill" [class.inactive]="org.status !== 'Active'">{{
+              org.status
+            }}</strong>
+          </div>
+        </div>
+      }
+    }
+    <div class="session-note">
+      <span class="session-mark">✓</span>
+      <div>
+        <strong>Session protection</strong>
+        <p>
+          Requests are authenticated with your current access token. If the API returns 401, sign in
+          again. Your existing authentication component restores valid sessions when the app
+          reloads.
+        </p>
+      </div>
+    </div>
+  }
+</section>

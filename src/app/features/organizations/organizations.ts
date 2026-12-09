@@ -2,6 +2,11 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { Component, inject, input, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Projects } from '../projects/projects';
+import { People } from '../people/people';
+import { ProjectAccess } from '../project-access/project-access';
+import { OrganizationSettings } from '../organization-settings/organization-settings';
+import { OrganizationAdmin } from '../organization-admin/organization-admin';
+
 interface Organization {
   id: string;
   name: string;
@@ -12,7 +17,7 @@ interface Organization {
   selector: 'app-organizations',
   templateUrl: './organizations.html',
   styleUrl: './organizations.css',
-    imports: [Projects],
+  imports: [Projects, People, ProjectAccess, OrganizationSettings, OrganizationAdmin],
 })
 export class Organizations {
   private readonly http = inject(HttpClient);
@@ -22,10 +27,18 @@ export class Organizations {
   readonly mode = signal<'create' | 'open'>('create');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly showOrganizationSettings = signal(false);
 
   changeMode(mode: 'create' | 'open'): void {
     this.mode.set(mode);
     this.error.set('');
+  }
+  openOrganizationSettings(): void {
+    this.showOrganizationSettings.set(true);
+  }
+
+  closeOrganizationSettings(): void {
+    this.showOrganizationSettings.set(false);
   }
 
   async submit(event: Event, name: string, slug: string): Promise<void> {
@@ -57,21 +70,24 @@ export class Organizations {
     try {
       if (creating) {
         const created = await firstValueFrom(
-          this.http.post<Organization>(url, {
-            name: organizationName,
-            slug: organizationSlug,
-            plan: 'Free',
-            status: 'Active',
-          }, { headers }),
+          this.http.post<Organization>(
+            url,
+            {
+              name: organizationName,
+              slug: organizationSlug,
+              plan: 'Free',
+              status: 'Active',
+            },
+            { headers },
+          ),
         );
 
         this.organization.set(created);
       } else {
         const found = await firstValueFrom(
-          this.http.get<Organization>(
-            `${url}/slug/${encodeURIComponent(organizationSlug)}`,
-            { headers },
-          ),
+          this.http.get<Organization>(`${url}/slug/${encodeURIComponent(organizationSlug)}`, {
+            headers,
+          }),
         );
 
         // The lookup gives us the ID. This endpoint checks organization access.

@@ -1,0 +1,63 @@
+<section class="access-panel" aria-labelledby="access-title">
+  <div class="panel-heading">
+    <div><span class="eyebrow">WORKSPACE CONTROL</span><h2 id="access-title">Project access</h2><p>Manage project membership and permissions for individual resources.</p></div>
+    <span class="heading-icon" aria-hidden="true">♧</span>
+  </div>
+
+  @if (loading()) { <div class="state-card"><span class="spinner"></span><p>Loading access settings…</p></div> }
+  @else {
+    @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="feedback success" role="status">{{ notice() }}</p> }
+
+    <div class="project-picker">
+      <label for="access-project">Choose project</label>
+      <select id="access-project" [value]="selectedProjectId()" (change)="selectProject($any($event.target).value)">
+        @for (project of projects(); track project.id) { <option [value]="project.id">{{ project.name }} · {{ project.key }}</option> }
+      </select>
+      @if (!projects().length) { <p class="hint">Create a project before managing project access.</p> }
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Access management">
+      <button type="button" role="tab" [class.active]="activeTab() === 'members'" [attr.aria-selected]="activeTab() === 'members'" (click)="activeTab.set('members')">Project members <span>{{ members().length }}</span></button>
+      <button type="button" role="tab" [class.active]="activeTab() === 'permissions'" [attr.aria-selected]="activeTab() === 'permissions'" (click)="activeTab.set('permissions')">Resource permissions <span>{{ permissions().length }}</span></button>
+    </div>
+
+    @if (activeTab() === 'members') {
+      <div class="section-toolbar"><div><h3>People on this project</h3><p>Only active organization members can be added.</p></div><button class="primary-btn" type="button" [disabled]="!selectedProjectId()" (click)="showAddMember.set(!showAddMember())">＋ Add member</button></div>
+      @if (showAddMember()) {
+        <form class="inline-form" #memberForm (submit)="addProjectMember($event, memberForm)">
+          <label>Email address<input name="email" type="email" required placeholder="person@company.com"></label>
+          <label>Project role<select name="role"><option>Member</option><option>Manager</option><option>Viewer</option></select></label>
+          <div class="form-actions"><button class="secondary-btn" type="button" (click)="showAddMember.set(false)">Cancel</button><button class="primary-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Adding…' : 'Add to project' }}</button></div>
+        </form>
+      }
+      @if (members().length) {
+        <div class="member-list">
+          @for (member of members(); track member.id) {
+            <article class="member-row"><div class="avatar">{{ member.fullName.charAt(0).toUpperCase() }}</div><div class="member-info"><strong>{{ member.fullName }}</strong><small>{{ member.email }}</small></div><span class="joined">Joined {{ member.joinedAt | date:'mediumDate' }}</span><select aria-label="Project member role" [value]="member.role" [disabled]="saving()" (change)="updateMemberRole(member, $any($event.target).value)"><option>Member</option><option>Manager</option><option>Viewer</option><option>Lead</option></select><button class="remove-btn" type="button" [disabled]="saving()" (click)="removeMember(member)" aria-label="Remove member">×</button></article>
+          }
+        </div>
+      } @else { <div class="empty-state"><span>♙</span><h3>No project members yet</h3><p>Add people from your organization to collaborate on this project.</p></div> }
+    } @else {
+      <div class="section-toolbar"><div><h3>Resource permissions</h3><p>Grant Read, Write, or Admin access to a user and team for a resource.</p></div><button class="primary-btn" type="button" (click)="showAddPermission.set(!showAddPermission())">＋ Add permission</button></div>
+      @if (showAddPermission()) {
+        <form class="permission-form" #permissionForm (submit)="addPermission($event, permissionForm)">
+          <label>Resource type<select name="resourceType"><option>Project</option><option>Team</option><option>Task</option><option>Board</option><option>Sprint</option><option>Goal</option></select></label>
+          <label>Resource ID<input name="resourceId" required placeholder="Paste the resource GUID"></label>
+          <label>User<select name="userId" required><option value="">Select organization member</option>@for (member of organizationMembers(); track member.userId) { <option [value]="member.userId">{{ member.fullName }} · {{ member.email }}</option> }</select></label>
+          <label>Team<select name="teamId" required><option value="">Select team</option>@for (team of teams(); track team.id) { <option [value]="team.id">{{ team.name }}</option> }</select></label>
+          <label>Access level<select name="accessLevel"><option>Read</option><option>Write</option><option>Admin</option></select></label>
+          <div class="form-actions"><button class="secondary-btn" type="button" (click)="showAddPermission.set(false)">Cancel</button><button class="primary-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Create permission' }}</button></div>
+          <p class="form-note">Your API requires both a user and a team for each resource permission. Resource ID must be the GUID of the selected resource.</p>
+        </form>
+      }
+      @if (permissions().length) {
+        <div class="permission-grid">
+          @for (permission of permissions(); track permission.id) {
+            <article class="permission-card"><div class="permission-top"><span class="resource-tag">{{ permission.resourceType }}</span><span class="access-tag" [class.admin]="permission.accessLevel === 'Admin'">{{ permission.accessLevel }}</span></div><code>{{ permission.resourceId }}</code><p><strong>User:</strong> {{ memberName(permission.userId) }}</p><p><strong>Team:</strong> {{ teamName(permission.teamId) }}</p><div class="permission-actions"><label>Change access<select [value]="permission.accessLevel" [disabled]="saving()" (change)="updatePermission(permission, $any($event.target).value)"><option>Read</option><option>Write</option><option>Admin</option></select></label><button class="text-danger" type="button" [disabled]="saving()" (click)="deletePermission(permission)">Delete</button></div></article>
+          }
+        </div>
+      } @else { <div class="empty-state"><span>⌑</span><h3>No resource permissions</h3><p>Create a permission to control access to a specific project resource.</p></div> }
+    }
+  }
+</section>
