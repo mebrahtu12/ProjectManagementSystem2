@@ -1,13 +1,13 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, OnInit, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { Tasks } from '../tasks/tasks';
-import { Phases } from '../phases/phases';
-import { Milestones } from '../milestones/milestones';
-import { Sprints } from '../sprints/sprints';
-import { Goals } from '../goals/goals';
-import { Baselines } from '../baselines/baselines';
-import { Retrospectives } from '../retrospectives/retrospectives';
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
+import { Component, inject, input, OnInit, signal } from "@angular/core";
+import { firstValueFrom } from "rxjs";
+import { Tasks } from "./tasks/tasks";
+import { Phases } from "../phases/phases";
+import { Milestones } from "../milestones/milestones";
+import { Sprints } from "./sprints/sprints";
+import { Goals } from "../goals/goals";
+import { Baselines } from "../baselines/baselines";
+import { Retrospectives } from "../retrospectives/retrospectives";
 interface ProjectFields {
   name: string;
   key: string;
@@ -22,10 +22,18 @@ interface Project extends ProjectFields {
 }
 
 @Component({
-  selector: 'app-projects',
-  templateUrl: './projects.html',
-  styleUrl: './projects.css',
-  imports: [Tasks, Phases, Milestones, Sprints, Goals, Retrospectives, Baselines],
+  selector: "app-projects",
+  templateUrl: "./projects.html",
+  styleUrl: "./projects.css",
+  imports: [
+    Tasks,
+    Phases,
+    Milestones,
+    Sprints,
+    Goals,
+    Retrospectives,
+    Baselines,
+  ],
 })
 export class Projects implements OnInit {
   private readonly http = inject(HttpClient);
@@ -39,8 +47,8 @@ export class Projects implements OnInit {
   readonly saving = signal(false);
   readonly showForm = signal(false);
   readonly editingProject = signal<Project | null>(null);
-  readonly error = signal('');
-  readonly notice = signal('');
+  readonly error = signal("");
+  readonly notice = signal("");
 
   private get url(): string {
     return `/api/organizations/${this.organizationId()}/projects`;
@@ -59,14 +67,16 @@ export class Projects implements OnInit {
   async loadProjects(): Promise<void> {
     this.loading.set(true);
     this.loadFailed.set(false);
-    this.error.set('');
+    this.error.set("");
 
     try {
-      const projects = await firstValueFrom(this.http.get<Project[]>(this.url, this.options));
+      const projects = await firstValueFrom(
+        this.http.get<Project[]>(this.url, this.options),
+      );
       this.projects.set(projects);
     } catch (error) {
       this.loadFailed.set(true);
-      this.error.set(this.requestError(error, 'Could not load projects.'));
+      this.error.set(this.requestError(error, "Could not load projects."));
     } finally {
       this.loading.set(false);
     }
@@ -76,24 +86,24 @@ export class Projects implements OnInit {
     event.preventDefault();
     if (this.saving()) return;
 
-    this.error.set('');
-    this.notice.set('');
+    this.error.set("");
+    this.notice.set("");
 
     const editing = this.editingProject();
     const fields = new FormData(form);
     const project: ProjectFields = {
-      name: String(fields.get('name') ?? '').trim(),
-      key: String(fields.get('key') ?? '')
+      name: String(fields.get("name") ?? "").trim(),
+      key: String(fields.get("key") ?? "")
         .trim()
         .toUpperCase(),
-      startDate: String(fields.get('startDate') ?? ''),
-      dueDate: String(fields.get('dueDate') ?? ''),
-      endDate: String(fields.get('endDate') ?? ''),
+      startDate: String(fields.get("startDate") ?? ""),
+      dueDate: String(fields.get("dueDate") ?? ""),
+      endDate: String(fields.get("endDate") ?? ""),
     };
-    const status = String(fields.get('status') ?? '');
+    const status = String(fields.get("status") ?? "");
 
     if (project.name.length < 3 || !/^[A-Z0-9_-]{2,20}$/.test(project.key)) {
-      this.error.set('Enter a project name and a valid project key.');
+      this.error.set("Enter a project name and a valid project key.");
       return;
     }
 
@@ -104,12 +114,14 @@ export class Projects implements OnInit {
       project.dueDate < project.startDate ||
       project.endDate < project.startDate
     ) {
-      this.error.set('The due date and end date must be on or after the start date.');
+      this.error.set(
+        "The due date and end date must be on or after the start date.",
+      );
       return;
     }
 
-    if (editing && !['Active', 'OnHold', 'Completed'].includes(status)) {
-      this.error.set('Select a valid project status.');
+    if (editing && !["Active", "OnHold", "Completed"].includes(status)) {
+      this.error.set("Select a valid project status.");
       return;
     }
 
@@ -118,7 +130,11 @@ export class Projects implements OnInit {
     try {
       if (editing) {
         const updated = await firstValueFrom(
-          this.http.put<Project>(`${this.url}/${editing.id}`, { ...project, status }, this.options),
+          this.http.put<Project>(
+            `${this.url}/${editing.id}`,
+            { ...project, status },
+            this.options,
+          ),
         );
 
         this.projects.update((projects) =>
@@ -141,7 +157,9 @@ export class Projects implements OnInit {
 
       this.closeProjectForm();
     } catch (error) {
-      const message = editing ? 'Could not update the project.' : 'Could not create the project.';
+      const message = editing
+        ? "Could not update the project."
+        : "Could not create the project.";
       this.error.set(this.requestError(error, message));
     } finally {
       this.saving.set(false);
@@ -149,24 +167,26 @@ export class Projects implements OnInit {
   }
   openProjectForm(project: Project | null = null): void {
     this.editingProject.set(project);
-    this.error.set('');
-    this.notice.set('');
+    this.error.set("");
+    this.notice.set("");
     this.showForm.set(true);
   }
 
   closeProjectForm(): void {
     this.showForm.set(false);
     this.editingProject.set(null);
-    this.error.set('');
+    this.error.set("");
   }
 
   private requestError(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 401) return 'Please sign out and sign in again.';
-      if (error.status === 403) return 'Your account lacks permission for this action.';
-      if (error.status === 409) return 'That project key is already in use.';
-      if (typeof error.error?.message === 'string') return error.error.message;
-      if (error.status) return `${fallback} The API returned HTTP ${error.status}.`;
+      if (error.status === 401) return "Please sign out and sign in again.";
+      if (error.status === 403)
+        return "Your account lacks permission for this action.";
+      if (error.status === 409) return "That project key is already in use.";
+      if (typeof error.error?.message === "string") return error.error.message;
+      if (error.status)
+        return `${fallback} The API returned HTTP ${error.status}.`;
     }
 
     return fallback;
