@@ -1,1 +1,6 @@
-{"/api/**":{"target":"https://localhost:7058","secure":false}} 
+{
+  "/api/**": {
+    "target": "http://localhost:5088",
+    "secure": false
+  }
+}

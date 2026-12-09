@@ -93,11 +93,7 @@
       }
     }
   },
-  "cli": {
-<<<<<<< HEAD:angular.json
-    "analytics": "162c7346-79dc-4a14-9808-9051afa22094"
-=======
-    "analytics": "cf02b8f9-9004-4248-8b33-09c9dcba3e1c"
->>>>>>> 875e64529566bc602429eac11538e23a217ccdf5:frontend/angular.json
-  }
+"cli": {
+  "analytics": "162c7346-79dc-4a14-9808-9051afa22094"
+}
 }

@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProjectManagement.Application.Interfaces.Services;
 
+using ProjectManagement.Application.Interfaces.Services;
+using ProjectManagement.Application.Constants;
 namespace ProjectManagement.Api.Controllers;
 
 [ApiController]
@@ -17,7 +18,7 @@ public class AuditLogsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "MembersRead")]
+    [Authorize(Policy = PermissionCodes.MembersRead)]
     public async Task<IActionResult> GetAll(
         Guid organizationId,
         [FromQuery] Guid? actorId,
@@ -36,7 +37,7 @@ public class AuditLogsController : ControllerBase
     }
 
     [HttpGet("{auditLogId:guid}")]
-    [Authorize(Policy = "MembersRead")]
+    [Authorize(Policy = PermissionCodes.MembersRead)]
     public async Task<IActionResult> GetById(
         Guid organizationId,
         Guid auditLogId)
