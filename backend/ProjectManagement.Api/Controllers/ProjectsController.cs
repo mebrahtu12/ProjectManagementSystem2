@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.Projects;
 using ProjectManagement.Application.Interfaces;
 
@@ -14,7 +15,7 @@ public class ProjectsController(
     IProjectService projectService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid id,
         [FromBody] CreateProjectDto dto)
@@ -30,7 +31,7 @@ public class ProjectsController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(Guid id)
     {
         var result = await projectService.GetAllAsync(id);
@@ -39,7 +40,7 @@ public class ProjectsController(
     }
 
     [HttpGet("{projectId:guid}")]
-    [Authorize(Policy = "projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId)
@@ -51,7 +52,7 @@ public class ProjectsController(
     }
 
     [HttpPut("{projectId:guid}")]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -64,7 +65,7 @@ public class ProjectsController(
     }
 
     [HttpDelete("{projectId:guid}")]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Archive(
         Guid id,
         Guid projectId)

@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.ProjectPhases;
 using ProjectManagement.Application.Interfaces;
 
@@ -19,7 +20,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid organizationId,
         Guid projectId,
@@ -35,7 +36,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid organizationId,
         Guid projectId)
@@ -47,7 +48,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpGet("{phaseId:guid}")]
-    [Authorize(Policy = "projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetById(
         Guid organizationId,
         Guid projectId,
@@ -60,7 +61,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpPut("{phaseId:guid}")]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid organizationId,
         Guid projectId,
@@ -74,7 +75,7 @@ public class ProjectPhasesController : ControllerBase
     }
 
     [HttpDelete("{phaseId:guid}")]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Delete(
         Guid organizationId,
         Guid projectId,

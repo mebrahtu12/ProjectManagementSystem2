@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.BoardTasks;
 using ProjectManagement.Application.Interfaces;
 
@@ -13,7 +14,7 @@ public class BoardTasksController(
     IBoardTaskService boardTaskService) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId,
@@ -26,7 +27,7 @@ public class BoardTasksController(
     }
 
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Add(
         Guid id,
         Guid projectId,
@@ -40,7 +41,7 @@ public class BoardTasksController(
     }
 
     [HttpPut("{taskId:guid}/move")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Move(
         Guid id,
         Guid projectId,
@@ -55,7 +56,7 @@ public class BoardTasksController(
     }
 
     [HttpDelete("{taskId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Remove(
         Guid id,
         Guid projectId,

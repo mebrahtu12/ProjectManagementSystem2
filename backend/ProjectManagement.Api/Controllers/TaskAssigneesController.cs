@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.TaskAssignees;
 using ProjectManagement.Application.Interfaces;
 
@@ -12,7 +13,7 @@ public class TaskAssigneesController(
     ITaskAssigneeService assigneeService) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId,
@@ -27,7 +28,7 @@ public class TaskAssigneesController(
     }
 
     [HttpPost]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Add(
         Guid id,
         Guid projectId,
@@ -44,7 +45,7 @@ public class TaskAssigneesController(
     }
 
     [HttpDelete("{assigneeId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Remove(
         Guid id,
         Guid projectId,

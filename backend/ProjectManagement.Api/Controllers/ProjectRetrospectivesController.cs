@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.ProjectRetrospectives;
 using ProjectManagement.Application.Interfaces;
 
@@ -13,7 +14,7 @@ public class ProjectRetrospectivesController(
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -36,7 +37,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -49,7 +50,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpGet("{retrospectiveId:guid}")]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -64,7 +65,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpPut("{retrospectiveId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -81,7 +82,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpDelete("{retrospectiveId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

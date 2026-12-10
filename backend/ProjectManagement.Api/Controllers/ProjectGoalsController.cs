@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.ProjectGoals;
 using ProjectManagement.Application.Interfaces;
 
@@ -12,7 +13,7 @@ public class ProjectGoalsController(
     IProjectGoalService goalService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -32,7 +33,7 @@ public class ProjectGoalsController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -43,7 +44,7 @@ public class ProjectGoalsController(
     }
 
     [HttpGet("{goalId:guid}")]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -58,7 +59,7 @@ public class ProjectGoalsController(
     }
 
     [HttpPut("{goalId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -75,7 +76,7 @@ public class ProjectGoalsController(
     }
 
     [HttpDelete("{goalId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.ApiKeys;
 using ProjectManagement.Application.Interfaces;
 
@@ -28,7 +29,7 @@ public class ApiKeysController(
     }
 
     [HttpPost]
-    [Authorize(Policy = "MembersManage")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
     public async Task<IActionResult> Create(
         Guid id,
         [FromBody] CreateApiKeyDto dto)
@@ -42,7 +43,7 @@ public class ApiKeysController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "MembersRead")]
+    [Authorize(Policy = PermissionCodes.MembersRead)]
     public async Task<IActionResult> GetAll(Guid id)
     {
         var result = await apiKeyService.GetAllAsync(id);
@@ -51,7 +52,7 @@ public class ApiKeysController(
     }
 
     [HttpGet("{apiKeyId:guid}")]
-    [Authorize(Policy = "MembersRead")]
+    [Authorize(Policy = PermissionCodes.MembersRead)]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid apiKeyId)
@@ -64,7 +65,7 @@ public class ApiKeysController(
     }
 
     [HttpDelete("{apiKeyId:guid}")]
-    [Authorize(Policy = "MembersManage")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid apiKeyId)

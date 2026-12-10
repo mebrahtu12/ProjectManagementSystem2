@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.Interfaces;
 
 namespace ProjectManagement.Api.Controllers;
@@ -12,7 +13,7 @@ public class TaskLabelsController(
     ITaskLabelService taskLabelService) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetByTask(
         Guid id,
         Guid projectId,
@@ -25,7 +26,7 @@ public class TaskLabelsController(
     }
 
     [HttpPost("{labelId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Assign(
         Guid id,
         Guid projectId,
@@ -39,7 +40,7 @@ public class TaskLabelsController(
     }
 
     [HttpDelete("{labelId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Remove(
         Guid id,
         Guid projectId,

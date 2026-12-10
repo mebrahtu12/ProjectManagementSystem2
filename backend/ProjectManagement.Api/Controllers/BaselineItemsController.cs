@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.Interfaces;
 
 namespace ProjectManagement.Api.Controllers;
@@ -12,7 +13,7 @@ public class BaselineItemsController(
     IProjectBaselineService baselineService) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetItems(
         Guid id,
         Guid projectId,

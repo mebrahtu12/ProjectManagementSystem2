@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.ResourcePermissions;
 using ProjectManagement.Application.Interfaces;
 
@@ -13,7 +14,7 @@ public class ResourcePermissionsController(
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "MembersManage")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
     public async Task<IActionResult> Create(
         Guid id,
         [FromBody] CreateResourcePermissionDto dto)
@@ -24,7 +25,7 @@ public class ResourcePermissionsController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "MembersRead")]
+    [Authorize(Policy = PermissionCodes.MembersRead)]
     public async Task<IActionResult> GetAll(Guid id)
     {
         var result = await permissionService.GetAllAsync(id);
@@ -33,7 +34,7 @@ public class ResourcePermissionsController(
     }
 
     [HttpGet("{permissionId:guid}")]
-    [Authorize(Policy = "MembersRead")]
+    [Authorize(Policy = PermissionCodes.MembersRead)]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid permissionId)
@@ -46,7 +47,7 @@ public class ResourcePermissionsController(
     }
 
     [HttpPut("{permissionId:guid}")]
-    [Authorize(Policy = "MembersManage")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid permissionId,
@@ -61,7 +62,7 @@ public class ResourcePermissionsController(
     }
 
     [HttpDelete("{permissionId:guid}")]
-    [Authorize(Policy = "MembersManage")]
+    [Authorize(Policy = PermissionCodes.MembersManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid permissionId)

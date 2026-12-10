@@ -1,0 +1,125 @@
+
+<section class="watchers-panel">
+
+  @if (error()) {
+    <div class="watchers-error" role="alert">
+      <span>⚠</span>
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="watchers-state" role="status">
+      <span class="watchers-spinner"></span>
+      <p>Loading task watchers...</p>
+    </div>
+  } @else if (!loaded()) {
+    <div class="watchers-empty">
+      <strong>Unable to load watchers</strong>
+      <p>We couldn't retrieve the task watchers.</p>
+      <button class="watchers-retry" type="button" (click)="load()">
+        Try again
+      </button>
+    </div>
+  } @else {
+
+    <header class="watchers-heading">
+      <div>
+        <h3>Task watchers</h3>
+        <p>People following this task's progress</p>
+      </div>
+      <span class="watchers-count">
+        {{ watchers().length }}
+        {{ watchers().length === 1 ? 'watcher' : 'watchers' }}
+      </span>
+    </header>
+
+    <section class="watchers-section">
+      <div class="watchers-section-heading">
+        <h4>Watching this task</h4>
+        <span>{{ watchers().length }}</span>
+      </div>
+
+      @if (watchers().length) {
+        <div class="watchers-list">
+          @for (watcher of watchers(); track watcher.id) {
+            <article class="watcher-card">
+              <div class="watcher-avatar">
+                {{ memberInitials(memberName(watcher.userId)) }}
+              </div>
+
+              <div class="watcher-info">
+                <span class="watcher-name">
+                  {{ memberName(watcher.userId) }}
+                </span>
+                <span class="watcher-description">
+                  Following this task
+                </span>
+              </div>
+
+              <button
+                class="watcher-remove"
+                type="button"
+                [disabled]="saving()"
+                (click)="remove(watcher)">
+                {{ saving() ? 'Saving...' : 'Remove' }}
+              </button>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="watchers-empty">
+          <span class="watchers-empty-icon">◎</span>
+          <strong>No watchers yet</strong>
+          <p>Add team members below to follow this task.</p>
+        </div>
+      }
+    </section>
+
+    <section class="watchers-section">
+      <div class="watchers-section-heading">
+        <h4>Available project members</h4>
+        <span>{{ availableMembers().length }}</span>
+      </div>
+
+      @if (availableMembers().length) {
+        <div class="watchers-list">
+          @for (member of availableMembers(); track member.userId) {
+            <article class="watcher-card">
+              <div class="watcher-avatar">
+                {{ memberInitials(member.fullName || member.email) }}
+              </div>
+
+              <div class="watcher-info">
+                <span class="watcher-name">
+                  {{ member.fullName || member.email }}
+                </span>
+                <span class="watcher-description">
+                  {{ member.email }}
+                </span>
+              </div>
+
+              <button
+                class="watcher-add"
+                type="button"
+                [disabled]="saving()"
+                (click)="add(member.userId)">
+                {{ saving() ? 'Saving...' : '+ Add' }}
+              </button>
+            </article>
+          }
+        </div>
+      } @else if (!members().length) {
+        <div class="watchers-empty">
+          <strong>No project members available</strong>
+          <p>Add members to this project before assigning watchers.</p>
+        </div>
+      } @else {
+        <div class="watchers-empty">
+          <strong>Everyone is already watching</strong>
+          <p>All project members are following this task.</p>
+        </div>
+      }
+    </section>
+  }
+</section>
