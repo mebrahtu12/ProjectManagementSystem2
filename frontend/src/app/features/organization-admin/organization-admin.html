@@ -1,0 +1,290 @@
+<section class="admin-panel" aria-labelledby="admin-heading">
+  <header class="admin-header">
+    <div class="admin-heading">
+      <div class="admin-icon" aria-hidden="true">⚙</div>
+      <div>
+        <p class="eyebrow">WORKSPACE CONTROL</p>
+        <h2 id="admin-heading">Administration</h2>
+        <p class="subtitle">Manage integrations, access credentials, and organization activity.</p>
+      </div>
+    </div>
+    <span class="secure-label"><span class="secure-dot"></span> Organization admin</span>
+  </header>
+
+  <nav class="admin-tabs" aria-label="Administration sections">
+    <button type="button" [class.active]="activeTab() === 'api-keys'" (click)="selectTab('api-keys')">
+      <span aria-hidden="true">⌘</span> API keys
+    </button>
+    <button type="button" [class.active]="activeTab() === 'sso'" (click)="selectTab('sso')">
+      <span aria-hidden="true">◈</span> Single sign-on
+    </button>
+    <button type="button" [class.active]="activeTab() === 'audit'" (click)="selectTab('audit')">
+      <span aria-hidden="true">◷</span> Audit logs
+    </button>
+  </nav>
+
+  @if (error()) {
+    <div class="feedback error" role="alert">{{ error() }}</div>
+  }
+  @if (notice()) {
+    <div class="feedback success" role="status">{{ notice() }}</div>
+  }
+
+  @if (activeTab() === 'api-keys') {
+    <div class="section-intro">
+      <div>
+        <h3>API keys</h3>
+        <p>Create credentials for trusted integrations. Revoke keys that are no longer needed.</p>
+      </div>
+      <span class="count-pill">{{ apiKeys().length }} active records</span>
+    </div>
+
+    @if (createdKey(); as created) {
+      <div class="secret-card">
+        <div class="secret-heading">
+          <span class="secret-symbol">✓</span>
+          <div>
+            <h4>{{ created.name }} is ready</h4>
+            <p>This secret is displayed only once. Copy it and store it securely.</p>
+          </div>
+        </div>
+        <div class="secret-value">
+          <code>{{ created.apiKey }}</code>
+          <button type="button" class="secondary-button" (click)="copyCreatedKey()">Copy key</button>
+        </div>
+        <button type="button" class="text-button" (click)="createdKey.set(null)">Dismiss secret</button>
+      </div>
+    }
+
+    <div class="admin-grid">
+      <article class="admin-card create-card">
+        <div class="card-heading">
+          <div>
+            <h4>Create API key</h4>
+            <p>Give each integration its own limited credential.</p>
+          </div>
+          <span class="card-icon">＋</span>
+        </div>
+
+        <form (submit)="createApiKey($event, apiKeyForm)" #apiKeyForm>
+          <label for="api-key-name">Key name</label>
+          <input id="api-key-name" name="name" required minlength="2" maxlength="100"
+                 placeholder="CI deployment integration">
+
+          <label for="api-key-scopes">Scopes</label>
+          <input id="api-key-scopes" name="scopes" required
+                 placeholder="projects:read, tasks:read">
+          <small>Enter comma-separated scope names supported by your integration.</small>
+
+          <label for="api-key-expiry">Expires at</label>
+          <input id="api-key-expiry" name="expiresAt" type="datetime-local" required>
+
+          <button class="primary-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Creating…' : 'Generate API key' }}
+          </button>
+        </form>
+      </article>
+
+      <article class="admin-card keys-card">
+        <div class="card-heading">
+          <div>
+            <h4>Existing keys</h4>
+            <p>Secrets are never returned after creation.</p>
+          </div>
+          <span class="card-icon">⌘</span>
+        </div>
+
+        @if (loading()) {
+          <div class="empty-state"><span class="loader"></span> Loading API keys…</div>
+        } @else if (apiKeys().length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">⌘</span>
+            <strong>No API keys yet</strong>
+            <span>Create a key when an integration needs access.</span>
+          </div>
+        } @else {
+          <div class="record-list">
+            @for (key of apiKeys(); track key.id) {
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-title">
+                    <strong>{{ key.name }}</strong>
+                    <span class="status-chip">
+                      Expires {{ key.expiresAt | date:'mediumDate' }}
+                    </span>
+                  </div>
+                  <p>{{ key.scopes.join(', ') }}</p>
+                  <small>Last used: {{ key.lastUsedAt ? (key.lastUsedAt | date:'medium') : 'Never' }}</small>
+                </div>
+                @if (confirmDeleteKeyId() === key.id) {
+                  <div class="confirm-actions">
+                    <span>Revoke this key?</span>
+                    <button type="button" class="danger-button" [disabled]="saving()"
+                            (click)="revokeApiKey(key.id)">Confirm</button>
+                    <button type="button" class="quiet-button"
+                            (click)="confirmDeleteKeyId.set(null)">Cancel</button>
+                  </div>
+                } @else {
+                  <button type="button" class="revoke-button"
+                          (click)="confirmDeleteKeyId.set(key.id)">Revoke</button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'sso') {
+    <div class="section-intro">
+      <div>
+        <h3>Single sign-on</h3>
+        <p>Configure an identity provider for your organization using OIDC or SAML.</p>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <article class="admin-card create-card">
+        <div class="card-heading">
+          <div>
+            <h4>Add identity provider</h4>
+            <p>Enter your provider domain and its JSON configuration.</p>
+          </div>
+          <span class="card-icon">◈</span>
+        </div>
+
+        <form (submit)="createSsoConnection($event, ssoForm)" #ssoForm>
+          <label for="sso-protocol">Protocol</label>
+          <select id="sso-protocol" name="protocol" required>
+            <option value="OIDC">OpenID Connect (OIDC)</option>
+            <option value="SAML">SAML 2.0</option>
+          </select>
+
+          <label for="sso-domain">Email domain</label>
+          <input id="sso-domain" name="domain" required maxlength="255"
+                 placeholder="company.com">
+
+          <label for="sso-config">Provider configuration (JSON)</label>
+          <textarea id="sso-config" name="config" rows="8" required
+                    placeholder='{"issuer":"https://identity.example.com","clientId":"your-client-id"}'></textarea>
+          <small>Configuration must be a valid JSON object. Keep client secrets private.</small>
+
+          <button class="primary-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Add SSO connection' }}
+          </button>
+        </form>
+      </article>
+
+      <article class="admin-card keys-card">
+        <div class="card-heading">
+          <div>
+            <h4>Connected providers</h4>
+            <p>Enable or disable an existing connection.</p>
+          </div>
+          <span class="card-icon">◈</span>
+        </div>
+
+        @if (loading()) {
+          <div class="empty-state"><span class="loader"></span> Loading connections…</div>
+        } @else if (ssoConnections().length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">◈</span>
+            <strong>No SSO providers configured</strong>
+            <span>Your identity providers will appear here.</span>
+          </div>
+        } @else {
+          <div class="record-list">
+            @for (connection of ssoConnections(); track connection.id) {
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-title">
+                    <strong>{{ connection.domain }}</strong>
+                    <span class="status-chip" [class.inactive]="!connection.isActive">
+                      {{ connection.isActive ? 'Enabled' : 'Disabled' }}
+                    </span>
+                  </div>
+                  <p>{{ connection.protocol }} · {{ connection.id }}</p>
+                </div>
+                <button type="button" class="secondary-button" [disabled]="saving()"
+                        (click)="toggleSso(connection)">
+                  {{ connection.isActive ? 'Disable' : 'Enable' }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'audit') {
+    <div class="section-intro audit-intro">
+      <div>
+        <h3>Audit activity</h3>
+        <p>Review recent recorded actions across this organization.</p>
+      </div>
+      <button type="button" class="secondary-button" (click)="loadAuditLogs()" [disabled]="loading()">
+        Refresh activity
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <label>
+        <span>Action</span>
+        <input [value]="auditAction()" (input)="auditAction.set($any($event.target).value)"
+               placeholder="e.g. MemberAdded">
+      </label>
+      <label>
+        <span>Target type</span>
+        <input [value]="auditTargetType()" (input)="auditTargetType.set($any($event.target).value)"
+               placeholder="e.g. Project">
+      </label>
+      <label>
+        <span>Actor user ID</span>
+        <input [value]="auditActorId()" (input)="auditActorId.set($any($event.target).value)"
+               placeholder="Optional user GUID">
+      </label>
+      <label>
+        <span>Maximum records</span>
+        <select [value]="auditLimit()" (change)="auditLimit.set(+$any($event.target).value)">
+          <option [value]="50">50</option><option [value]="100">100</option>
+          <option [value]="250">250</option><option [value]="500">500</option>
+        </select>
+      </label>
+      <button class="primary-button filter-button" type="button"
+              (click)="loadAuditLogs()" [disabled]="loading()">Apply filters</button>
+    </div>
+
+    @if (loading()) {
+      <div class="empty-state"><span class="loader"></span> Loading audit activity…</div>
+    } @else if (auditLogs().length === 0) {
+      <div class="empty-state audit-empty">
+        <span class="empty-icon">◷</span>
+        <strong>No audit records found</strong>
+        <span>Try changing the filters or check again after organization activity.</span>
+      </div>
+    } @else {
+      <div class="audit-list">
+        @for (log of auditLogs(); track log.id) {
+          <article class="audit-item">
+            <div class="audit-marker"></div>
+            <div class="audit-content">
+              <div class="audit-topline">
+                <strong>{{ log.action }}</strong>
+                <time>{{ log.createdAt | date:'medium' }}</time>
+              </div>
+              <p><span>{{ log.targetType }}</span> · Target ID: <code>{{ log.targetId }}</code></p>
+              <small>Actor ID: {{ log.actorId }}</small>
+              <details>
+                <summary>View metadata</summary>
+                <pre>{{ metadataPreview(log.metadata) }}</pre>
+              </details>
+            </div>
+          </article>
+        }
+      </div>
+      <p class="list-footnote">Showing up to {{ auditLogs().length }} matching records (maximum {{ auditLimit() }}).</p>
+    }
+  }
+</section>

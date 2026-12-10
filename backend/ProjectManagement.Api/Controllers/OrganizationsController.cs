@@ -4,8 +4,8 @@ using ProjectManagement.Application.DTOs.Organizations;
 using ProjectManagement.Application.Interfaces;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-namespace ProjectManagement.Api.Controllers;
 using ProjectManagement.Application.Constants;
+namespace ProjectManagement.Api.Controllers;
 using ProjectManagement.Application.DTOs.OrganizationMembers;
 [Authorize]
 [ApiController]

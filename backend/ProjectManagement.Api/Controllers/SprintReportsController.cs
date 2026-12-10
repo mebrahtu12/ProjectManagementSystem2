@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.Interfaces;
 
 namespace ProjectManagement.Api.Controllers;
@@ -12,7 +13,7 @@ public class SprintReportsController(
     ISprintReportService reportService) : ControllerBase
 {
     [HttpPost("generate")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Generate(
         Guid id,
         Guid projectId,
@@ -27,7 +28,7 @@ public class SprintReportsController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId,
@@ -42,7 +43,7 @@ public class SprintReportsController(
     }
 
     [HttpGet("latest")]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetLatest(
         Guid id,
         Guid projectId,

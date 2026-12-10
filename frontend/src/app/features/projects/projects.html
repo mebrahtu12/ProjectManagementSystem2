@@ -90,90 +90,83 @@
   @if (showForm()) {
     <div class="form-container">
       <div class="form-banner">
-        <h3>Create a new project</h3>
-        <p>Define a unique project key and schedule window for your team.</p>
+        <h3>{{ editingProject() ? 'Edit project' : 'Create a new project' }}</h3>
+        <p>
+          {{
+            editingProject()
+              ? 'Update project details, timeline dates, or current lifecycle status.'
+              : 'Define a unique project key and schedule window for your team.'
+          }}
+        </p>
       </div>
 
-      <div class="form-container">
-        <div class="form-banner">
-          <h3>{{ editingProject() ? 'Edit project' : 'Create a new project' }}</h3>
-          <p>
-            {{
-              editingProject()
-                ? 'Update project details, timeline dates, or current lifecycle status.'
-                : 'Define a unique project key and schedule window for your team.'
-            }}
-          </p>
+      <form #projectForm class="project-form" (submit)="saveProject($event, projectForm)">
+        <label class="span-wide">
+          Project name
+          <input
+            name="name"
+            required
+            minlength="3"
+            maxlength="150"
+            placeholder="Q4 Platform Migration"
+            [value]="editingProject()?.name ?? ''"
+          />
+        </label>
+
+        <label>
+          Project key
+          <input
+            name="key"
+            required
+            minlength="2"
+            maxlength="20"
+            placeholder="OPS"
+            [value]="editingProject()?.key ?? ''"
+          />
+          <small>Use letters, numbers, underscores, or hyphens.</small>
+        </label>
+
+        @if (editingProject(); as project) {
+          <label>
+            Status
+            <select name="status" required>
+              <option value="Active" [selected]="project.status === 'Active'">Active</option>
+              <option value="OnHold" [selected]="project.status === 'OnHold'">On hold</option>
+              <option value="Completed" [selected]="project.status === 'Completed'">
+                Completed
+              </option>
+            </select>
+          </label>
+        }
+
+        <label>
+          Start date
+          <input
+            name="startDate"
+            type="date"
+            required
+            [value]="editingProject()?.startDate ?? ''"
+          />
+        </label>
+
+        <label>
+          Due date
+          <input name="dueDate" type="date" required [value]="editingProject()?.dueDate ?? ''" />
+        </label>
+
+        <label>
+          End date
+          <input name="endDate" type="date" required [value]="editingProject()?.endDate ?? ''" />
+        </label>
+
+        <div class="form-actions">
+          <button class="primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingProject() ? 'Save changes' : 'Create project' }}
+          </button>
+
+          <button type="button" [disabled]="saving()" (click)="closeProjectForm()">Cancel</button>
         </div>
-
-        <form #projectForm class="project-form" (submit)="saveProject($event, projectForm)">
-          <label class="span-wide">
-            Project name
-            <input
-              name="name"
-              required
-              minlength="3"
-              maxlength="150"
-              placeholder="Q4 Platform Migration"
-              [value]="editingProject()?.name ?? ''"
-            />
-          </label>
-
-          <label>
-            Project key
-            <input
-              name="key"
-              required
-              minlength="2"
-              maxlength="20"
-              placeholder="OPS"
-              [value]="editingProject()?.key ?? ''"
-            />
-            <small>Use letters, numbers, underscores, or hyphens.</small>
-          </label>
-
-          @if (editingProject(); as project) {
-            <label>
-              Status
-              <select name="status" required>
-                <option value="Active" [selected]="project.status === 'Active'">Active</option>
-                <option value="OnHold" [selected]="project.status === 'OnHold'">On hold</option>
-                <option value="Completed" [selected]="project.status === 'Completed'">
-                  Completed
-                </option>
-              </select>
-            </label>
-          }
-
-          <label>
-            Start date
-            <input
-              name="startDate"
-              type="date"
-              required
-              [value]="editingProject()?.startDate ?? ''"
-            />
-          </label>
-
-          <label>
-            Due date
-            <input name="dueDate" type="date" required [value]="editingProject()?.dueDate ?? ''" />
-          </label>
-
-          <label>
-            End date
-            <input name="endDate" type="date" required [value]="editingProject()?.endDate ?? ''" />
-          </label>
-
-          <div class="form-actions">
-            <button class="primary" type="submit" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : editingProject() ? 'Save changes' : 'Create project' }}
-            </button>
-
-            <button type="button" [disabled]="saving()" (click)="closeProjectForm()">Cancel</button>
-          </div>
-        </form>
-      </div>
+      </form>
     </div>
   }
 
@@ -346,14 +339,22 @@
           <span class="key">{{ current.key }}</span>
           <div>
             <h2>{{ current.name }}</h2>
-            <p class="active-project-meta">
-              {{ current.startDate }} &rarr; {{ current.dueDate }}
-            </p>
+            <p class="active-project-meta">{{ current.startDate }} &rarr; {{ current.dueDate }}</p>
           </div>
         </div>
 
         <button type="button" class="btn-close" (click)="selectedProject.set(null)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
@@ -378,38 +379,44 @@
             [projectId]="current.id"
             [projectStartDate]="current.startDate"
             [projectDueDate]="current.dueDate"
-            [accessToken]="accessToken()">
+            [accessToken]="accessToken()"
+          >
           </app-phases>
 
           <app-milestones
             [organizationId]="organizationId()"
             [projectId]="current.id"
-            [accessToken]="accessToken()">
+            [accessToken]="accessToken()"
+          >
           </app-milestones>
         </div>
 
         <app-goals
           [organizationId]="organizationId()"
           [projectId]="current.id"
-          [accessToken]="accessToken()">
+          [accessToken]="accessToken()"
+        >
         </app-goals>
 
         <app-sprints
           [organizationId]="organizationId()"
           [projectId]="current.id"
-          [accessToken]="accessToken()">
+          [accessToken]="accessToken()"
+        >
         </app-sprints>
 
         <app-retrospectives
           [organizationId]="organizationId()"
           [projectId]="current.id"
-          [accessToken]="accessToken()">
+          [accessToken]="accessToken()"
+        >
         </app-retrospectives>
 
         <app-baselines
           [organizationId]="organizationId()"
           [projectId]="current.id"
-          [accessToken]="accessToken()">
+          [accessToken]="accessToken()"
+        >
         </app-baselines>
 
         <app-tasks
@@ -417,7 +424,8 @@
           [projectId]="current.id"
           [projectStartDate]="current.startDate"
           [projectDueDate]="current.dueDate"
-          [accessToken]="accessToken()">
+          [accessToken]="accessToken()"
+        >
         </app-tasks>
       </div>
     </section>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.GoalTaskLinks;
 using ProjectManagement.Application.Interfaces;
 
@@ -13,7 +14,7 @@ public class GoalTaskLinksController(
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -31,7 +32,7 @@ public class GoalTaskLinksController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetByGoal(
         Guid id,
         Guid projectId,
@@ -46,7 +47,7 @@ public class GoalTaskLinksController(
     }
 
     [HttpPut("{linkId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -65,7 +66,7 @@ public class GoalTaskLinksController(
     }
 
     [HttpDelete("{linkId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,

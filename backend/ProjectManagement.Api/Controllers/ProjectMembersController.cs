@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.ProjectMembers;
 using ProjectManagement.Application.Interfaces;
 
@@ -13,7 +14,7 @@ public class ProjectMembersController(
     IProjectMemberService projectMemberService) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = "projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetMembers(
         Guid id,
         Guid projectId)
@@ -25,7 +26,7 @@ public class ProjectMembersController(
     }
 
     [HttpPost]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> AddMember(
         Guid id,
         Guid projectId,
@@ -39,7 +40,7 @@ public class ProjectMembersController(
     }
 
     [HttpPut("{memberId:guid}")]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> UpdateMember(
         Guid id,
         Guid projectId,
@@ -54,7 +55,7 @@ public class ProjectMembersController(
     }
 
     [HttpDelete("{memberId:guid}")]
-    [Authorize(Policy = "projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> RemoveMember(
         Guid id,
         Guid projectId,

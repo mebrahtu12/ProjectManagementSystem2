@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.Interfaces;
 
 namespace ProjectManagement.Api.Controllers;
@@ -12,7 +13,7 @@ public class SprintTasksController(
     ISprintTaskService sprintTaskService) : ControllerBase
 {
     [HttpPost("{taskId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Assign(
         Guid id,
         Guid projectId,
@@ -26,7 +27,7 @@ public class SprintTasksController(
     }
 
     [HttpGet]
-    [Authorize(Policy = "Projects.read")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetTasks(
         Guid id,
         Guid projectId,
@@ -39,7 +40,7 @@ public class SprintTasksController(
     }
 
     [HttpDelete("{taskId:guid}")]
-    [Authorize(Policy = "Projects.manage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Remove(
         Guid id,
         Guid projectId,

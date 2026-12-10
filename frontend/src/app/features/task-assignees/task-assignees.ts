@@ -16,6 +16,7 @@ interface Assignee {
 @Component({
   selector: 'app-task-assignees',
   templateUrl: './task-assignees.html',
+  styleUrl: './task-assignees.css',
 })
 export class TaskAssignees implements OnInit {
   private readonly http = inject(HttpClient);

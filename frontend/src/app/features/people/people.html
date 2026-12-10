@@ -1,0 +1,463 @@
+<section class="people-page" aria-labelledby="people-title">
+  <header class="people-heading">
+    <div>
+      <div class="eyebrow">WORKSPACE MANAGEMENT</div>
+      <h2 id="people-title">Members</h2>
+      <p>Bring the right people together and manage how they work across this organization.</p>
+    </div>
+    <button
+      class="btn btn-primary"
+      type="button"
+      (click)="activeTab() === 'members' ? openMemberForm() : openTeamForm()"
+    >
+      <span class="plus">＋</span>
+      {{ activeTab() === 'members' ? 'Add member' : 'Create team' }}
+    </button>
+  </header>
+
+  <div class="people-stats">
+    <article class="stat-card">
+      <span class="stat-icon violet">♙</span>
+      <div>
+        <span class="stat-label">Total members</span><strong>{{ members().length }}</strong>
+      </div>
+      <small>{{ activeMembersCount }} active</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon blue">♧</span>
+      <div>
+        <span class="stat-label">Teams</span><strong>{{ teams().length }}</strong>
+      </div>
+      <small>{{ activeTeamsCount }} active</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon green">✓</span>
+      <div>
+        <span class="stat-label">Active memberships</span><strong>{{ activeMembersCount }}</strong>
+      </div>
+      <small>Organization access</small>
+    </article>
+  </div>
+  @if (notice()) {
+    <div class="feedback success" role="status">
+      <span>✓</span>{{ notice() }} <button type="button" (click)="notice.set('')">Dismiss</button>
+    </div>
+  }
+
+  <div class="people-toolbar">
+    <div class="tab-switch" role="tablist" aria-label="People management sections">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'members'"
+        [class.active]="activeTab() === 'members'"
+        (click)="activeTab.set('members'); selectedTeam.set(null)"
+      >
+        Members <span>{{ members().length }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'teams'"
+        [class.active]="activeTab() === 'teams'"
+        (click)="activeTab.set('teams')"
+      >
+        Teams <span>{{ teams().length }}</span>
+      </button>
+    </div>
+    @if (activeTab() === 'members') {
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Search people..."
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </label>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <span class="spinner"></span>
+      <p>Loading your organization...</p>
+    </div>
+  } @else if (activeTab() === 'members') {
+    <div class="section-intro">
+      <div>
+        <h3>Organization members</h3>
+        <p>Manage who belongs to this workspace and their access status.</p>
+      </div>
+      <span class="count-pill">{{ filteredMembers.length }} people</span>
+    </div>
+    @if (filteredMembers.length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Joined</th>
+              <th>Status</th>
+              <th class="actions-head">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of filteredMembers; track member.id) {
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <span class="avatar">{{ member.fullName.charAt(0).toUpperCase() }}</span>
+                    <span class="person-copy"
+                      ><strong>{{ member.fullName }}</strong
+                      ><small>{{ member.email }}</small></span
+                    >
+                  </div>
+                </td>
+                <td class="muted">{{ member.joinedAt | date: 'mediumDate' }}</td>
+                <td>
+                  <span class="status" [class.inactive]="member.status === 'Inactive'"
+                    ><i></i>{{ member.status }}</span
+                  >
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-quiet" type="button" (click)="openMemberForm(member)">
+                      Manage
+                    </button>
+                    <button
+                      class="icon-btn danger"
+                      type="button"
+                      title="Remove member"
+                      aria-label="Remove member"
+                      (click)="removeMember(member)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon">♙</span>
+        <h3>No members found</h3>
+        <p>
+          {{
+            search()
+              ? 'Try a different name or email.'
+              : 'Add your first teammate to this organization.'
+          }}
+        </p>
+        @if (!search()) {
+          <button class="btn btn-primary" type="button" (click)="openMemberForm()">
+            Add a member
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    @if (selectedTeam(); as team) {
+      <div class="team-detail">
+        <div class="team-detail-head">
+          <button class="back-link" type="button" (click)="selectedTeam.set(null)">
+            ← All teams
+          </button>
+          <div class="team-detail-title">
+            <span class="team-avatar">♧</span>
+            <div>
+              <h3>{{ team.name }}</h3>
+              <p>{{ team.description || 'No team description' }}</p>
+            </div>
+            <span class="status" [class.inactive]="team.status === 'Inactive'"
+              ><i></i>{{ team.status }}</span
+            >
+          </div>
+          <button
+            class="btn btn-primary"
+            type="button"
+            [disabled]="team.status !== 'Active'"
+            (click)="openTeamMemberForm()"
+          >
+            ＋ Add member
+          </button>
+        </div>
+        <div class="section-intro">
+          <div>
+            <h3>Team members</h3>
+            <p>People assigned to {{ team.name }}.</p>
+          </div>
+          <span class="count-pill">{{ teamMembers().length }} members</span>
+        </div>
+        @if (teamMembers().length) {
+          <div class="team-member-list">
+            @for (member of teamMembers(); track member.id) {
+              <div class="team-member-row">
+                <span class="avatar">{{ memberName(member.userId).charAt(0).toUpperCase() }}</span>
+                <div class="person-copy">
+                  <strong>{{ memberName(member.userId) }}</strong
+                  ><small>{{ memberEmail(member.userId) }}</small>
+                </div>
+                <span class="role-pill" [class.lead]="member.role === 'Lead'">{{
+                  member.role
+                }}</span>
+                <span class="status" [class.inactive]="member.status === 'Inactive'"
+                  ><i></i>{{ member.status }}</span
+                >
+                <div class="row-actions">
+                  <select
+                    aria-label="Change team member role"
+                    [value]="member.role"
+                    (change)="updateTeamMember(member, { role: $any($event.target).value })"
+                  >
+                    <option value="Member">Member</option>
+                    <option value="Lead">Lead</option>
+                  </select>
+                  <button
+                    class="icon-btn danger"
+                    type="button"
+                    title="Remove from team"
+                    (click)="removeTeamMember(member)"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state compact">
+            <span class="empty-icon">♧</span>
+            <h3>No team members yet</h3>
+            <p>Add people who are already members of this organization.</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="section-intro">
+        <div>
+          <h3>Your teams</h3>
+          <p>Create focused groups and organize members around shared work.</p>
+        </div>
+        <span class="count-pill">{{ teams().length }} teams</span>
+      </div>
+      @if (teams().length) {
+        <div class="team-grid">
+          @for (team of teams(); track team.id) {
+            <article class="team-card">
+              <div class="team-card-top">
+                <span class="team-avatar">♧</span>
+                <span class="status" [class.inactive]="team.status === 'Inactive'"
+                  ><i></i>{{ team.status }}</span
+                >
+              </div>
+              <h3>{{ team.name }}</h3>
+              <p>{{ team.description || 'A shared space for this team’s work.' }}</p>
+              <div class="team-card-meta">
+                <span>Created {{ team.createdAt | date: 'mediumDate' }}</span>
+              </div>
+              <div class="team-card-actions">
+                <button class="btn btn-primary" type="button" (click)="loadTeamMembers(team)">
+                  View team
+                </button>
+                <button class="btn btn-quiet" type="button" (click)="openTeamForm(team)">
+                  Edit
+                </button>
+                <button class="btn btn-quiet" type="button" (click)="changeTeamStatus(team)">
+                  {{ team.status === 'Active' ? 'Deactivate' : 'Reactivate' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span class="empty-icon">♧</span>
+          <h3>No teams created yet</h3>
+          <p>Create your first team and start organizing your members.</p>
+          <button class="btn btn-primary" type="button" (click)="openTeamForm()">
+            Create a team
+          </button>
+        </div>
+      }
+    }
+  }
+</section>
+
+@if (showMemberForm()) {
+  <div class="modal-backdrop" (click)="closeMemberForm()">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="member-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <span class="modal-kicker">ORGANIZATION ACCESS</span>
+          <h2 id="member-modal-title">{{ editingMember() ? 'Manage member' : 'Add a member' }}</h2>
+          <p>
+            {{
+              editingMember()
+                ? 'Update this member’s role or membership status.'
+                : 'Add an existing registered account to this organization.'
+            }}
+          </p>
+        </div>
+        <button class="modal-close" type="button" (click)="closeMemberForm()">×</button>
+      </div>
+      <form #memberForm (submit)="saveMember($event, memberForm)">
+        @if (editingMember(); as member) {
+          <div class="selected-person">
+            <span class="avatar">{{ member.fullName.charAt(0).toUpperCase() }}</span>
+            <div>
+              <strong>{{ member.fullName }}</strong
+              ><small>{{ member.email }}</small>
+            </div>
+          </div>
+          <label
+            >Change organization role<select name="roleName">
+              <option value="">Keep current role</option>
+              <option value="Admin">Admin</option>
+              <option value="Member">Member</option></select
+            ><small
+              >The API currently does not include the member’s existing role in its member-list
+              response. Choose a role only when you intend to change it.</small
+            ></label
+          >
+          <label
+            >Membership status<select name="status">
+              <option value="">Keep current status ({{ member.status }})</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select></label
+          >
+        } @else {
+          <label
+            >Email address<input
+              name="email"
+              type="email"
+              required
+              placeholder="teammate@company.com"
+            /><small>The person must already have a registered account.</small></label
+          >
+          <label
+            >Organization role<select name="roleName" required>
+              <option value="Member">Member</option>
+              <option value="Admin">Admin</option>
+            </select></label
+          >
+        }
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" (click)="closeMemberForm()">Cancel</button
+          ><button class="btn btn-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingMember() ? 'Save changes' : 'Add member' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (showTeamForm()) {
+  <div class="modal-backdrop" (click)="closeTeamForm()">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="team-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <span class="modal-kicker">TEAM SETUP</span>
+          <h2 id="team-modal-title">{{ editingTeam() ? 'Edit team' : 'Create a team' }}</h2>
+          <p>Give this group a clear name and purpose.</p>
+        </div>
+        <button class="modal-close" type="button" (click)="closeTeamForm()">×</button>
+      </div>
+      <form #teamForm (submit)="saveTeam($event, teamForm)">
+        <label
+          >Team name<input
+            name="name"
+            required
+            minlength="2"
+            maxlength="100"
+            placeholder="Product design"
+            [value]="editingTeam()?.name ?? ''"
+        /></label>
+        <label
+          >Description<textarea
+            name="description"
+            rows="3"
+            maxlength="500"
+            placeholder="What does this team work on?"
+            >{{ editingTeam()?.description ?? '' }}</textarea
+          >
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" (click)="closeTeamForm()">Cancel</button
+          ><button class="btn btn-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingTeam() ? 'Save changes' : 'Create team' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (showTeamMemberForm()) {
+  <div class="modal-backdrop" (click)="showTeamMemberForm.set(false)">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="team-member-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <span class="modal-kicker">TEAM MEMBERSHIP</span>
+          <h2 id="team-member-modal-title">Add to {{ selectedTeam()?.name }}</h2>
+          <p>Only active organization members can be added to a team.</p>
+          @if (error()) {
+            <div class="feedback error" role="alert">
+              <span>!</span>{{ error() }}
+              <button type="button" (click)="error.set('')">Dismiss</button>
+            </div>
+          }
+        </div>
+        <button class="modal-close" type="button" (click)="showTeamMemberForm.set(false)">×</button>
+      </div>
+      <form #teamMemberForm (submit)="addTeamMember($event, teamMemberForm)">
+        <label
+          >Member email<select name="email" required>
+            <option value="">Choose an organization member</option>
+            @for (member of members(); track member.id) {
+              @if (member.status === 'Active') {
+                <option [value]="member.email">{{ member.fullName }} — {{ member.email }}</option>
+              }
+            }
+          </select></label
+        >
+        <label
+          >Team role<select name="role">
+            <option value="Member">Member</option>
+            <option value="Lead">Team lead</option>
+          </select></label
+        >
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" (click)="showTeamMemberForm.set(false)">
+            Cancel</button
+          ><button class="btn btn-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Adding…' : 'Add to team' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
