@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 
 using ProjectManagement.Application.Interfaces.Services;
-using ProjectManagement.Application.Constants;
 namespace ProjectManagement.Api.Controllers;
 
 [ApiController]

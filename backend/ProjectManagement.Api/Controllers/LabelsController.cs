@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.Labels;
 using ProjectManagement.Application.Interfaces;
 
@@ -12,7 +13,7 @@ namespace ProjectManagement.Api.Controllers;
 public class LabelsController(ILabelService labelService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -27,7 +28,7 @@ public class LabelsController(ILabelService labelService) : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(
         Guid id,
         Guid projectId)
@@ -37,7 +38,7 @@ public class LabelsController(ILabelService labelService) : ControllerBase
     }
 
     [HttpGet("{labelId:guid}")]
-    [Authorize(Policy = "ProjectsRead")]
+    [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetById(
         Guid id,
         Guid projectId,
@@ -50,7 +51,7 @@ public class LabelsController(ILabelService labelService) : ControllerBase
     }
 
     [HttpPut("{labelId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
@@ -64,7 +65,7 @@ public class LabelsController(ILabelService labelService) : ControllerBase
     }
 
     [HttpDelete("{labelId:guid}")]
-    [Authorize(Policy = "ProjectsManage")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,
