@@ -24,6 +24,21 @@ public class MemberRoleRepository(AppDbContext context)
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<MemberRole>>
+        GetByOrganizationMemberIdsAsync(
+            IReadOnlyCollection<Guid> organizationMemberIds)
+    {
+        if (organizationMemberIds.Count == 0)
+            return Array.Empty<MemberRole>();
+
+        return await context.MemberRoles
+            .AsNoTracking()
+            .Where(memberRole =>
+                organizationMemberIds.Contains(
+                    memberRole.OrganizationMemberId))
+            .ToListAsync();
+    }
+
     public async Task RemoveByOrganizationMemberIdAsync(
         Guid organizationMemberId)
     {

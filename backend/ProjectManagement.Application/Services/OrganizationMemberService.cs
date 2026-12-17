@@ -16,32 +16,73 @@ public class OrganizationMemberService(
     IUnitOfWork unitOfWork)
     : IOrganizationMemberService
 {
-    public async Task<IReadOnlyList<OrganizationMemberResponseDto>?>
-        GetMembersAsync(
-            Guid organizationId,
-            Guid requestingUserId)
-    {
-        var isMember = await memberRepository.IsMemberAsync(
-            organizationId,
-            requestingUserId);
+   
+public async Task<IReadOnlyList<OrganizationMemberResponseDto>?>
+    GetMembersAsync(
+        Guid organizationId,
+        Guid requestingUserId)
+{
+    var isMember = await memberRepository.IsMemberAsync(
+        organizationId,
+        requestingUserId);
 
-        if (!isMember)
-            return null;
+    if (!isMember)
+        return null;
 
-        var members = await memberRepository
-            .GetByOrganizationIdAsync(organizationId);
+    var members = await memberRepository
+        .GetByOrganizationIdAsync(organizationId);
 
-        return members.Select(member =>
-            new OrganizationMemberResponseDto
+    if (members.Count == 0)
+        return [];
+
+    // Retrieve all role assignments in one query.
+    var memberIds = members
+        .Select(member => member.Id)
+        .ToList();
+
+    var memberRoles = await memberRoleRepository
+        .GetByOrganizationMemberIdsAsync(memberIds);
+
+    // Retrieve the organization's roles in one query.
+    var roles = await roleRepository
+        .GetByOrganizationIdAsync(organizationId);
+
+    var roleNamesById = roles.ToDictionary(
+        role => role.Id,
+        role => role.Name);
+
+    // Map each membership to its assigned role.
+    var roleNamesByMemberId = memberRoles
+        .GroupBy(memberRole => memberRole.OrganizationMemberId)
+        .ToDictionary(
+            group => group.Key,
+            group =>
             {
-                Id = member.Id,
-                UserId = member.UserId,
-                FullName = member.User.FullName,
-                Email = member.User.Email,
-                Status = member.Status,
-                JoinedAt = member.JoinedAt
-            }).ToList();
-    }
+                var assignment = group.First();
+
+                return roleNamesById.TryGetValue(
+                    assignment.RoleId,
+                    out var roleName)
+                    ? roleName
+                    : string.Empty;
+            });
+
+    return members.Select(member =>
+        new OrganizationMemberResponseDto
+        {
+            Id = member.Id,
+            UserId = member.UserId,
+            FullName = member.User.FullName,
+            Email = member.User.Email,
+            Status = member.Status,
+            JoinedAt = member.JoinedAt,
+            RoleName = roleNamesByMemberId.TryGetValue(
+                member.Id,
+                out var roleName)
+                ? roleName
+                : string.Empty
+        }).ToList();
+}
 
     public async Task<OrganizationMemberResponseDto> AddMemberAsync(
         Guid organizationId,
