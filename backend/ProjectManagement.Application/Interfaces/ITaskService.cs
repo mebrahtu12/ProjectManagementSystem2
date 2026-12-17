@@ -20,14 +20,22 @@ public interface ITaskService
         Guid projectId,
         Guid taskId);
 
-    Task<TaskResponseDto> UpdateAsync(
-        Guid organizationId,
-        Guid projectId,
-        Guid taskId,
-        UpdateTaskDto dto);
+Task<TaskResponseDto> UpdateAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid requesterId,
+    UpdateTaskDto dto);
 
-    Task DeleteAsync(
-        Guid organizationId,
-        Guid projectId,
-        Guid taskId);
+Task<TaskResponseDto> UpdateProgressAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid requesterId,
+    UpdateTaskProgressDto dto);
+Task DeleteAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid requesterId);
 }

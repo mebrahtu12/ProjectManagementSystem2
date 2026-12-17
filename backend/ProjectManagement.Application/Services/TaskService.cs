@@ -1,4 +1,5 @@
 ﻿
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.Tasks;
 using ProjectManagement.Application.Interfaces;
 using ProjectManagementSystem.Domain.Entities;
@@ -13,6 +14,9 @@ public class TaskService(
     ITaskStatusRepository statusRepository,
     ITaskPriorityRepository priorityRepository,
     IOrganizationMemberRepository memberRepository,
+    IProjectMemberRepository projectMemberRepository,
+    ITaskAssigneeRepository taskAssigneeRepository,
+    IOrganizationAuthorizationService authorizationService,
     IUnitOfWork unitOfWork) : ITaskService
 {
     public async Task<TaskResponseDto> CreateAsync(
@@ -25,6 +29,10 @@ public class TaskService(
             organizationId,
             projectId);
 
+     await EnsureCanCreateTaskAsync(
+    organizationId,
+    projectId,
+    reporterId);
         // The reporter must be an active member of this organization.
         var reporter = await memberRepository.GetByOrganizationAndUserAsync(
             organizationId,
@@ -121,14 +129,15 @@ public class TaskService(
     }
 
     public async Task<TaskResponseDto> UpdateAsync(
-        Guid organizationId,
-        Guid projectId,
-        Guid taskId,
-        UpdateTaskDto dto)
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid requesterId,
+    UpdateTaskDto dto)
     {
-        await EnsureProjectCanBeModifiedAsync(
-            organizationId,
-            projectId);
+       await EnsureProjectCanBeModifiedAsync(
+    organizationId,
+    projectId);
 
         var task = await taskRepository.GetByIdAndProjectAsync(
             projectId,
@@ -138,6 +147,12 @@ public class TaskService(
         {
             throw new KeyNotFoundException("Task was not found.");
         }
+
+        await EnsureCanUpdateTaskAsync(
+            organizationId,
+            projectId,
+            taskId,
+            requesterId);
 
         await ValidateTaskReferencesAsync(
             projectId,
@@ -168,14 +183,99 @@ public class TaskService(
         return MapToResponse(task);
     }
 
+
+public async Task<TaskResponseDto> UpdateProgressAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid requesterId,
+    UpdateTaskProgressDto dto)
+{
+    await EnsureProjectCanBeModifiedAsync(
+        organizationId,
+        projectId);
+
+    // Verify that the task exists in this project.
+    var task = await taskRepository.GetByIdAndProjectAsync(
+        projectId,
+        taskId);
+
+    if (task is null)
+    {
+        throw new KeyNotFoundException("Task was not found.");
+    }
+
+    // Only project Members can use this restricted operation.
+    var member = await projectMemberRepository
+        .GetByProjectAndUserAsync(projectId, requesterId);
+
+    if (member is null ||
+        NormalizeStoredProjectRole(member.Role) !=
+            ProjectRoleNames.Member)
+    {
+        throw new UnauthorizedAccessException(
+            "Only project Members can use this progress update operation.");
+    }
+
+    // Verify that the Member is assigned to this task.
+    var assignees = await taskAssigneeRepository
+        .GetByTaskIdAsync(taskId);
+
+    var isAssigned = false;
+
+    foreach (var assignee in assignees)
+    {
+        var assignedMember = await projectMemberRepository
+            .GetByIdAndProjectAsync(
+                projectId,
+                assignee.ProjectMemberId);
+
+        if (assignedMember?.UserId == requesterId)
+        {
+            isAssigned = true;
+            break;
+        }
+    }
+
+    if (!isAssigned)
+    {
+        throw new UnauthorizedAccessException(
+            "You can only update the progress of tasks assigned to you.");
+    }
+
+    // Verify that the selected status belongs to this project.
+    var status = await statusRepository.GetByIdAndProjectAsync(
+        projectId,
+        dto.StatusId);
+
+    if (status is null)
+    {
+        throw new InvalidOperationException(
+            "The selected task status does not belong to this project.");
+    }
+
+    // Change only the task status.
+    task.StatusId = dto.StatusId;
+
+    await unitOfWork.SaveChangesAsync();
+
+    return MapToResponse(task);
+}
+
     public async Task DeleteAsync(
-        Guid organizationId,
-        Guid projectId,
-        Guid taskId)
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid requesterId)
     {
         await EnsureProjectCanBeModifiedAsync(
             organizationId,
             projectId);
+ 
+        await EnsureCanDeleteTaskAsync(
+    organizationId,
+    projectId,
+    requesterId);
 
         var task = await taskRepository.GetByIdAndProjectAsync(
             projectId,
@@ -233,6 +333,137 @@ public class TaskService(
 
         return project;
     }
+
+
+private async Task EnsureCanCreateTaskAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid userId)
+{
+    if (await IsOrganizationAdministratorAsync(organizationId, userId))
+        return;
+
+    var member = await projectMemberRepository
+        .GetByProjectAndUserAsync(projectId, userId);
+
+    if (member is null)
+    {
+        throw new UnauthorizedAccessException(
+            "You must be a member of this project to create tasks.");
+    }
+
+    var role = NormalizeStoredProjectRole(member.Role);
+
+    if (role is not (
+        ProjectRoleNames.ProjectManager or
+        ProjectRoleNames.TeamLead or
+        ProjectRoleNames.Member))
+    {
+        throw new UnauthorizedAccessException(
+            "Your project role does not allow task creation.");
+    }
+}
+
+private async Task EnsureCanUpdateTaskAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid taskId,
+    Guid userId)
+{
+    if (await IsOrganizationAdministratorAsync(organizationId, userId))
+        return;
+
+    var member = await projectMemberRepository
+        .GetByProjectAndUserAsync(projectId, userId);
+
+    if (member is null)
+    {
+        throw new UnauthorizedAccessException(
+            "You are not a member of this project.");
+    }
+
+    var role = NormalizeStoredProjectRole(member.Role);
+
+    if (role is ProjectRoleNames.ProjectManager
+        or ProjectRoleNames.TeamLead)
+    {
+        return;
+    }
+
+    if (role != ProjectRoleNames.Member)
+    {
+        throw new UnauthorizedAccessException(
+            "Your project role does not allow task updates.");
+    }
+
+    var assignees = await taskAssigneeRepository
+        .GetByTaskIdAsync(taskId);
+
+    foreach (var assignee in assignees)
+    {
+        var assignedMember = await projectMemberRepository
+            .GetByIdAndProjectAsync(
+                projectId,
+                assignee.ProjectMemberId);
+
+        if (assignedMember?.UserId == userId)
+            return;
+    }
+
+    throw new UnauthorizedAccessException(
+        "You can only update tasks assigned to you.");
+}
+
+private async Task EnsureCanDeleteTaskAsync(
+    Guid organizationId,
+    Guid projectId,
+    Guid userId)
+{
+    if (await IsOrganizationAdministratorAsync(organizationId, userId))
+        return;
+
+    var member = await projectMemberRepository
+        .GetByProjectAndUserAsync(projectId, userId);
+
+    if (member is null ||
+        NormalizeStoredProjectRole(member.Role) !=
+            ProjectRoleNames.ProjectManager)
+    {
+        throw new UnauthorizedAccessException(
+            "Only Project Managers can delete tasks.");
+    }
+}
+
+private async Task<bool> IsOrganizationAdministratorAsync(
+    Guid organizationId,
+    Guid userId)
+{
+    return await authorizationService.HasOrganizationRoleAsync(
+        organizationId,
+        userId,
+        RoleNames.Owner,
+        RoleNames.Admin);
+}
+
+private static string NormalizeStoredProjectRole(string? role)
+{
+    if (string.IsNullOrWhiteSpace(role))
+        return string.Empty;
+
+    return role.Trim().ToUpperInvariant() switch
+    {
+        "PROJECTMANAGER" or "MANAGER" =>
+            ProjectRoleNames.ProjectManager,
+
+        "TEAMLEAD" =>
+            ProjectRoleNames.TeamLead,
+
+        "MEMBER" or "VIEWER" =>
+            ProjectRoleNames.Member,
+
+        _ => string.Empty
+    };
+}
 
     private async Task ValidateTaskReferencesAsync(
         Guid projectId,
