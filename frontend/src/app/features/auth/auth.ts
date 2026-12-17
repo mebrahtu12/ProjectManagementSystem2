@@ -6,10 +6,10 @@ interface AuthResponse {
   accessToken: string;
   expiresAt: string;
   user: {
+    id: string;
     fullName: string;
   };
 }
-
 const sessionKey = 'project-management-session';
 
 @Component({
@@ -35,8 +35,12 @@ export class Auth {
         if (saved) {
           const session = JSON.parse(saved) as AuthResponse;
 
-          if (session.accessToken && session.user?.fullName &&
-              Date.parse(session.expiresAt) > Date.now()) {
+       if (
+              session.accessToken &&
+              session.user?.id &&
+              session.user?.fullName &&
+              Date.parse(session.expiresAt) > Date.now()
+            ) {
             this.session.set(session);
           } else {
             sessionStorage.removeItem(sessionKey);

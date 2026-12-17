@@ -1,0 +1,457 @@
+
+<section class="overview">
+  <header class="overview-heading">
+    <div>
+      <p class="eyebrow">ORGANIZATION COMMAND CENTER</p>
+      <h2>Overview</h2>
+      <p class="heading-description">
+        Your organization's projects, people, and overall workload.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      [disabled]="loading()"
+      (click)="loadDashboard()"
+    >
+      <span aria-hidden="true">↻</span>
+      {{ loading() ? 'Refreshing…' : 'Refresh data' }}
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel" role="status">
+      <span class="loader"></span>
+      <p>Loading organization statistics…</p>
+    </div>
+  } @else if (error()) {
+    <div class="state-panel error-panel" role="alert">
+      <h3>Unable to load overview</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="refresh-button" (click)="loadDashboard()">
+        Try again
+      </button>
+    </div>
+  } @else {
+    @if (warning()) {
+      <div class="warning-banner" role="status">
+        {{ warning() }}
+      </div>
+    }
+
+    <!-- Main statistics -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h3>Organization at a glance</h3>
+          <p>Key numbers across your organization</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total projects</span>
+            <span class="stat-icon purple">▦</span>
+          </div>
+          <strong class="stat-value">{{ totalProjects }}</strong>
+          <span class="stat-detail">
+            {{ activeProjects }} currently active
+          </span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Active members</span>
+            <span class="stat-icon blue">♙</span>
+          </div>
+          <strong class="stat-value">{{ activeMembers }}</strong>
+          <span class="stat-detail">Across this organization</span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total tasks</span>
+            <span class="stat-icon green">☷</span>
+          </div>
+          <strong class="stat-value">{{ totalTasks }}</strong>
+          <span class="stat-detail">
+            {{ completedTasks }} completed
+          </span>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Completion rate</span>
+            <span class="stat-icon teal">✓</span>
+          </div>
+          <strong class="stat-value">{{ taskCompletionPercentage }}%</strong>
+          <span class="stat-detail">
+            Completed tasks, excluding cancelled
+          </span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Analytics -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h3>Project and task analytics</h3>
+          <p>Understand how work is distributed and progressing</p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Project donut chart -->
+        <article class="chart-card">
+          <div class="chart-heading">
+            <div>
+              <h3>Project status</h3>
+              <p>Distribution across all projects</p>
+            </div>
+            <span class="chart-total">{{ totalProjects }} total</span>
+          </div>
+
+          @if (totalProjects === 0) {
+            <p class="empty-chart">
+              No projects have been created yet.
+            </p>
+          } @else {
+            <div class="donut-layout">
+              <div
+                class="donut-chart"
+                [style.background]="projectDonutBackground"
+                role="img"
+                [attr.aria-label]="
+                  'Project status distribution across ' +
+                  totalProjects + ' projects'
+                "
+              >
+                <div class="donut-hole">
+                  <strong>{{ totalProjects }}</strong>
+                  <span>Projects</span>
+                </div>
+              </div>
+
+              <div class="donut-legend">
+                @for (item of projectStatusRows; track item.label) {
+                  <div class="legend-row">
+                    <span
+                      class="legend-dot"
+                      [style.background]="item.color"
+                    ></span>
+                    <span class="legend-label">{{ item.label }}</span>
+                    <strong>{{ item.count }}</strong>
+                    <span class="legend-percentage">
+                      {{ item.percentage | number:'1.0-0' }}%
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </article>
+
+        <!-- Task status bars -->
+        <article class="chart-card">
+          <div class="chart-heading">
+            <div>
+              <h3>Task status</h3>
+              <p>Top-level task breakdown</p>
+            </div>
+            <span class="chart-total">{{ totalTasks }} tasks</span>
+          </div>
+
+          @if (totalTasks === 0) {
+            <p class="empty-chart">
+              No top-level tasks are available yet.
+            </p>
+          } @else {
+            <div class="bar-list">
+              @for (item of taskStatusRows; track item.label) {
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <span class="bar-label-name">
+                      <span
+                        class="legend-dot"
+                        [style.background]="item.color"
+                      ></span>
+                      {{ item.label }}
+                    </span>
+                    <strong>{{ item.count }}</strong>
+                  </div>
+
+                  <div
+                    class="bar-track"
+                    role="progressbar"
+                    [attr.aria-valuenow]="item.percentage"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-label]="item.label + ' tasks'"
+                  >
+                    <div
+                      class="bar-fill"
+                      [class]="item.colorClass"
+                      [style.width.%]="item.percentage"
+                    ></div>
+                  </div>
+
+                  <span class="bar-percentage">
+                    {{ item.percentage | number:'1.0-0' }}%
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      </div>
+    </section>
+
+    <!-- Needs attention -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h3>Needs attention</h3>
+          <p>Issues that may need your intervention</p>
+        </div>
+      </div>
+
+      <div class="attention-grid">
+        <!-- Overdue tasks -->
+        <article class="attention-card overdue-card">
+          <div class="attention-heading">
+            <div class="attention-title">
+              <span class="attention-icon danger-icon">!</span>
+              <div>
+                <h3>Overdue tasks</h3>
+                <p>Unfinished tasks past their deadline</p>
+              </div>
+            </div>
+            <span class="attention-count danger-count">
+              {{ overdueTasks }}
+            </span>
+          </div>
+
+          @if (overdueTasks === 0) {
+            <div class="attention-empty">
+              <span class="empty-check">✓</span>
+              <p>No overdue tasks. Everything is on track.</p>
+            </div>
+          } @else {
+            <div class="attention-list">
+              @for (item of overdueTaskItems.slice(0, 5); track item.task.id) {
+                <div class="attention-item">
+                  <div class="attention-item-main">
+                    <strong>{{ item.task.title }}</strong>
+                    <span>{{ item.project.name }}</span>
+                    <small>
+                      Due {{ formatDate(item.task.dueDate) }}
+                    </small>
+                  </div>
+                  <span class="overdue-duration">
+                    {{ item.daysOverdue }}d overdue
+                  </span>
+                </div>
+              }
+            </div>
+
+            @if (overdueTasks > 5) {
+              <p class="more-items">
+                Showing 5 of {{ overdueTasks }} overdue tasks.
+              </p>
+            }
+          }
+        </article>
+
+        <!-- At-risk projects -->
+        <article class="attention-card risk-card">
+          <div class="attention-heading">
+            <div class="attention-title">
+              <span class="attention-icon warning-icon">!</span>
+              <div>
+                <h3>At-risk projects</h3>
+                <p>Active or on-hold projects with deadline issues</p>
+              </div>
+            </div>
+            <span class="attention-count warning-count">
+              {{ atRiskProjects }}
+            </span>
+          </div>
+
+          @if (atRiskProjects === 0) {
+            <div class="attention-empty">
+              <span class="empty-check">✓</span>
+              <p>No at-risk projects identified.</p>
+            </div>
+          } @else {
+            <div class="attention-list">
+              @for (
+                item of atRiskProjectItems.slice(0, 5);
+                track item.project.id
+              ) {
+                <div class="attention-item">
+                  <div class="attention-item-main">
+                    <strong>{{ item.project.name }}</strong>
+                    <span>{{ item.reason }}</span>
+                    <small>
+                      {{ item.progress }}% task completion
+                    </small>
+                  </div>
+                  <span class="risk-status">
+                    {{ item.project.status }}
+                  </span>
+                </div>
+              }
+            </div>
+
+            @if (atRiskProjects > 5) {
+              <p class="more-items">
+                Showing 5 of {{ atRiskProjects }} at-risk projects.
+              </p>
+            }
+          }
+        </article>
+      </div>
+    </section>
+
+    <!-- Project overview -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h3>Project overview</h3>
+          <p>Progress and upcoming deadlines across your projects</p>
+        </div>
+        <span class="section-count">
+          {{ totalProjects }} projects
+        </span>
+      </div>
+
+      @if (projectOverviewRows.length === 0) {
+        <div class="empty-section">
+          <span class="empty-section-icon">▦</span>
+          <h3>No projects yet</h3>
+          <p>Your organization's projects will appear here.</p>
+        </div>
+      } @else {
+        <div class="project-table-wrap">
+          <table class="project-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Tasks</th>
+                <th>Deadline</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of projectOverviewRows; track item.project.id) {
+                <tr>
+                  <td>
+                    <div class="project-name-cell">
+                      <strong>{{ item.project.name }}</strong>
+                      <span>{{ item.project.key }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      class="status-pill"
+                      [class.status-active]="
+                        item.project.status.toLowerCase() === 'active'
+                      "
+                      [class.status-hold]="
+                        item.project.status.toLowerCase() === 'onhold'
+                      "
+                      [class.status-completed]="
+                        item.project.status.toLowerCase() === 'completed'
+                      "
+                      [class.status-archived]="
+                        item.project.status.toLowerCase() === 'archived'
+                      "
+                    >
+                      {{ item.project.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="table-progress">
+                      <div class="table-progress-track">
+                        <div
+                          class="table-progress-fill"
+                          [style.width.%]="item.progress"
+                        ></div>
+                      </div>
+                      <strong>{{ item.progress }}%</strong>
+                    </div>
+                  </td>
+                  <td class="task-count-cell">{{ item.taskCount }}</td>
+                  <td class="deadline-cell">
+                    {{ formatDate(item.project.dueDate) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Recently started projects -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h3>Recently started projects</h3>
+          <p>Projects with the latest start dates</p>
+        </div>
+      </div>
+
+      @if (recentlyStartedProjects.length === 0) {
+        <div class="empty-section compact-empty">
+          <p>No project start dates are available yet.</p>
+        </div>
+      } @else {
+        <div class="recent-projects-grid">
+          @for (project of recentlyStartedProjects; track project.id) {
+            <article class="recent-project-card">
+              <div class="recent-project-top">
+                <span class="recent-project-key">{{ project.key }}</span>
+                <span
+                  class="status-pill"
+                  [class.status-active]="
+                    project.status.toLowerCase() === 'active'
+                  "
+                  [class.status-hold]="
+                    project.status.toLowerCase() === 'onhold'
+                  "
+                  [class.status-completed]="
+                    project.status.toLowerCase() === 'completed'
+                  "
+                  [class.status-archived]="
+                    project.status.toLowerCase() === 'archived'
+                  "
+                >
+                  {{ project.status }}
+                </span>
+              </div>
+
+              <h4>{{ project.name }}</h4>
+
+              <div class="recent-project-footer">
+                <span>Started {{ formatDate(project.startDate) }}</span>
+                <strong>{{ getProjectProgress(project.id) }}% complete</strong>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <p class="calculation-note">
+      Completion rate excludes cancelled tasks. Project progress is calculated
+      from top-level tasks only. Overdue tasks are unfinished tasks with a
+      deadline before today. At-risk projects are active or on-hold projects
+      with a past-due project deadline or overdue unfinished tasks.
+    </p>
+  }
+</section>

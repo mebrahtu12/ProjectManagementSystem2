@@ -54,43 +54,21 @@
       </div>
     </header>
 
-    <div class="workspace-body">
-      <nav class="workspace-nav" aria-label="Workspace navigation">
-        <span class="nav-section-label">Workspace</span>
-        <a href="#organizations" class="nav-item active">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-          </svg>
-          <span>Organizations</span>
-        </a>
-      </nav>
 
-      <section id="organizations" class="workspace-content" aria-labelledby="workspace-title">
-        <div class="content-header">
-          <div>
-            <p class="content-eyebrow">Management Console</p>
-            <h1 id="workspace-title">Organizations</h1>
-          </div>
-        </div>
+<div class="workspace-body">
+  <section
+    id="organizations"
+    class="workspace-content"
+    aria-label="Organizations"
+  >
+    <app-organizations
+      [accessToken]="account.accessToken"
+      [userId]="account.user.id"
+      [userFullName]="account.user.fullName"
+    ></app-organizations>
+  </section>
+</div>
 
-        <div class="content-surface">
-          <app-organizations [accessToken]="account.accessToken"></app-organizations>
-        </div>
-      </section>
-    </div>
   } @else {
     <div class="auth-header">
       <div class="auth-logo" aria-hidden="true">

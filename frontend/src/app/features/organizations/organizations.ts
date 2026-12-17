@@ -1,11 +1,14 @@
+
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+
 import { Projects } from '../projects/projects';
 import { People } from '../people/people';
 import { ProjectAccess } from '../project-access/project-access';
 import { OrganizationSettings } from '../organization-settings/organization-settings';
 import { OrganizationAdmin } from '../organization-admin/organization-admin';
+import { OwnerOverview } from '../owner-overview/owner-overview';
 
 interface Organization {
   id: string;
@@ -13,32 +16,152 @@ interface Organization {
   slug: string;
 }
 
+interface OrganizationMember {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  status: string;
+  joinedAt: string;
+  roleName: string;
+}
+
+type WorkspaceSection =
+  | 'overview'
+  | 'projects'
+  | 'people'
+  | 'access'
+  | 'administration'
+  | 'settings';
+
 @Component({
   selector: 'app-organizations',
   templateUrl: './organizations.html',
   styleUrl: './organizations.css',
-  imports: [Projects, People, ProjectAccess, OrganizationSettings, OrganizationAdmin],
+  imports: [
+    Projects,
+    People,
+    ProjectAccess,
+    OrganizationSettings,
+    OrganizationAdmin,
+    OwnerOverview,
+  ],
 })
 export class Organizations {
   private readonly http = inject(HttpClient);
 
   readonly accessToken = input.required<string>();
+readonly userId = input.required<string>();
+readonly userFullName = input.required<string>();
+
   readonly organization = signal<Organization | null>(null);
+  readonly currentUserRole = signal<'Owner' | 'Admin' | 'Member' | null>(null);
+
+  readonly roleLoading = signal(false);
+  readonly roleError = signal('');
+  readonly activeSection = signal<WorkspaceSection>('overview');
+
   readonly mode = signal<'create' | 'open'>('create');
   readonly busy = signal(false);
   readonly error = signal('');
-  readonly showOrganizationSettings = signal(false);
+
+  get currentUserRoleLabel(): string {
+    const role = this.currentUserRole();
+
+    if (role === 'Owner') return 'Owner';
+    if (role === 'Admin') return 'Organization Admin';
+    if (role === 'Member') return 'Member';
+
+    return 'Unknown';
+  }
+
+  get canManageOrganization(): boolean {
+    return this.currentUserRole() === 'Owner' ||
+      this.currentUserRole() === 'Admin';
+  }
 
   changeMode(mode: 'create' | 'open'): void {
     this.mode.set(mode);
     this.error.set('');
   }
-  openOrganizationSettings(): void {
-    this.showOrganizationSettings.set(true);
+
+  selectSection(section: WorkspaceSection): void {
+    const role = this.currentUserRole();
+
+    // Owner-only overview.
+    if (section === 'overview' && role !== 'Owner') {
+      this.activeSection.set('projects');
+      return;
+    }
+
+    // Organization management sections are not shown to regular members.
+    if (
+      (section === 'access' ||
+        section === 'administration' ||
+        section === 'settings') &&
+      role !== 'Owner' &&
+      role !== 'Admin'
+    ) {
+      this.activeSection.set('projects');
+      return;
+    }
+
+    this.activeSection.set(section);
   }
 
-  closeOrganizationSettings(): void {
-    this.showOrganizationSettings.set(false);
+  switchOrganization(): void {
+    this.organization.set(null);
+    this.currentUserRole.set(null);
+    this.roleError.set('');
+    this.roleLoading.set(false);
+    this.activeSection.set('overview');
+    this.changeMode('open');
+  }
+
+  async loadCurrentUserRole(organizationId: string): Promise<void> {
+    this.currentUserRole.set(null);
+    this.roleError.set('');
+    this.roleLoading.set(true);
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.accessToken()}`,
+    });
+
+    try {
+      const members = await firstValueFrom(
+        this.http.get<OrganizationMember[]>(
+          `/api/organizations/${organizationId}/members`,
+          { headers },
+        ),
+      );
+
+      const currentMember = members.find(
+        member =>
+          member.userId.toLowerCase() === this.userId().toLowerCase(),
+      );
+
+      if (!currentMember) {
+        this.roleError.set('Your membership could not be found.');
+        return;
+      }
+
+      const role = currentMember.roleName;
+
+      if (role === 'Owner' || role === 'Admin' || role === 'Member') {
+        this.currentUserRole.set(role);
+        this.activeSection.set(role === 'Owner' ? 'overview' : 'projects');
+      } else {
+        this.roleError.set('Your organization role is not recognized.');
+      }
+    } catch (error) {
+      this.roleError.set(
+        error instanceof HttpErrorResponse && error.status === 403
+          ? 'You do not have permission to view organization members.'
+          : 'Could not determine your organization role.',
+      );
+    } finally {
+      this.roleLoading.set(false);
+    }
   }
 
   async submit(event: Event, name: string, slug: string): Promise<void> {
@@ -46,17 +169,22 @@ export class Organizations {
     if (this.busy()) return;
 
     this.error.set('');
+
     const creating = this.mode() === 'create';
     const organizationName = name.trim();
     const organizationSlug = slug.trim().toLowerCase();
 
     if (!/^[a-z0-9-]{2,50}$/.test(organizationSlug)) {
-      this.error.set('Use 2–50 lowercase letters, numbers, or hyphens for the slug.');
+      this.error.set(
+        'Use 2–50 lowercase letters, numbers, or hyphens for the slug.',
+      );
       return;
     }
 
     if (creating && organizationName.length < 2) {
-      this.error.set('Enter an organization name with at least two characters.');
+      this.error.set(
+        'Enter an organization name with at least two characters.',
+      );
       return;
     }
 
@@ -83,19 +211,21 @@ export class Organizations {
         );
 
         this.organization.set(created);
+        await this.loadCurrentUserRole(created.id);
       } else {
         const found = await firstValueFrom(
-          this.http.get<Organization>(`${url}/slug/${encodeURIComponent(organizationSlug)}`, {
-            headers,
-          }),
+          this.http.get<Organization>(
+            `${url}/slug/${encodeURIComponent(organizationSlug)}`,
+            { headers },
+          ),
         );
 
-        // The lookup gives us the ID. This endpoint checks organization access.
         const accessible = await firstValueFrom(
           this.http.get<Organization>(`${url}/${found.id}`, { headers }),
         );
 
         this.organization.set(accessible);
+        await this.loadCurrentUserRole(accessible.id);
       }
     } catch (error) {
       const status = error instanceof HttpErrorResponse ? error.status : 0;
@@ -105,7 +235,9 @@ export class Organizations {
           this.error.set('Please sign out and sign in again.');
           break;
         case 403:
-          this.error.set('Your account does not have access to this organization.');
+          this.error.set(
+            'Your account does not have access to this organization.',
+          );
           break;
         case 404:
           this.error.set('No organization was found with that slug.');
@@ -114,7 +246,9 @@ export class Organizations {
           this.error.set('That slug is already in use. Choose another.');
           break;
         default:
-          this.error.set('The organization request failed. Check the form and try again.');
+          this.error.set(
+            'The organization request failed. Check the form and try again.',
+          );
       }
     } finally {
       this.busy.set(false);
