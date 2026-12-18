@@ -1,4 +1,3 @@
-
 <section aria-labelledby="tasks-heading">
   <header class="panel-header">
     <div class="header-title-group">
@@ -75,19 +74,28 @@
       }
 
       @if (loaded() && !setupNeeded()) {
-        <button type="button" class="btn-secondary-action"
+        <button
+          type="button"
+          class="btn-secondary-action"
           [disabled]="busy()"
-          (click)="showWorkflowForm.set(!showWorkflowForm())">
+          (click)="showWorkflowForm.set(!showWorkflowForm())"
+        >
           Workflow
         </button>
-        <button type="button" class="btn-secondary-action"
+        <button
+          type="button"
+          class="btn-secondary-action"
           [disabled]="busy()"
-          (click)="showBoardForm.set(!showBoardForm())">
+          (click)="showBoardForm.set(!showBoardForm())"
+        >
           Boards
         </button>
-        <button type="button" class="btn-secondary-action"
+        <button
+          type="button"
+          class="btn-secondary-action"
           [disabled]="busy()"
-          (click)="showSavedViewForm.set(!showSavedViewForm())">
+          (click)="showSavedViewForm.set(!showSavedViewForm())"
+        >
           Saved views
         </button>
       }
@@ -215,13 +223,17 @@
           <label>From
             <select name="fromStatusId" required>
               <option value="" disabled selected>Select status</option>
-              @for (status of filterStatuses(); track status.id) { <option [value]="status.id">{{ status.name }}</option> }
+              @for (status of filterStatuses(); track status.id) {
+                <option [value]="status.id">{{ status.name }}</option>
+              }
             </select>
           </label>
           <label>To
             <select name="toStatusId" required>
               <option value="" disabled selected>Select status</option>
-              @for (status of filterStatuses(); track status.id) { <option [value]="status.id">{{ status.name }}</option> }
+              @for (status of filterStatuses(); track status.id) {
+                <option [value]="status.id">{{ status.name }}</option>
+              }
             </select>
           </label>
           <label class="span-full">Conditions
@@ -242,11 +254,17 @@
           }
           <h5>Statuses</h5>
           @for (status of filterStatuses(); track status.id) {
-            <div class="settings-row"><span>{{ status.name }}</span><button type="button" class="danger" (click)="deleteStatus(status)">Delete</button></div>
+            <div class="settings-row">
+              <span>{{ status.name }}</span>
+              <button type="button" class="danger" (click)="deleteStatus(status)">Delete</button>
+            </div>
           }
           <h5>Priorities</h5>
           @for (priority of priorityOptions(); track priority.id) {
-            <div class="settings-row"><span>{{ priority.name }}</span><button type="button" class="danger" (click)="deletePriority(priority)">Delete</button></div>
+            <div class="settings-row">
+              <span>{{ priority.name }}</span>
+              <button type="button" class="danger" (click)="deletePriority(priority)">Delete</button>
+            </div>
           }
         </div>
       </div>
@@ -255,18 +273,25 @@
 
   @if (showBoardForm()) {
     <div class="drawer-card">
-      <div class="drawer-header"><h4>Boards</h4><p>Create boards and columns, then add or move task cards.</p></div>
+      <div class="drawer-header">
+        <h4>Boards</h4>
+        <p>Create boards and columns, then add or move task cards.</p>
+      </div>
       <div class="settings-grid">
         <form class="inline-config-form" #boardForm (submit)="createBoard($event, boardForm)">
           <label>Board name<input name="name" required minlength="2" placeholder="Release board" /></label>
           <label>Board type<select name="boardType"><option>Kanban</option><option>Scrum</option></select></label>
-          <div class="actions span-full"><button class="primary" type="submit" [disabled]="busy()">Create board</button></div>
+          <div class="actions span-full">
+            <button class="primary" type="submit" [disabled]="busy()">Create board</button>
+          </div>
         </form>
         <div>
           <label>Selected board
             <select #boardSelect [value]="selectedBoardId()" (change)="loadBoard(boardSelect.value)">
               <option value="">Select a board</option>
-              @for (board of boards(); track board.id) { <option [value]="board.id">{{ board.name }}</option> }
+              @for (board of boards(); track board.id) {
+                <option [value]="board.id">{{ board.name }}</option>
+              }
             </select>
           </label>
           @if (selectedBoardId(); as boardId) {
@@ -279,13 +304,23 @@
           @if (selectedBoardId()) {
             <form class="inline-config-form" #boardColumnForm (submit)="createBoardColumn($event, boardColumnForm)">
               <label>Column name<input name="name" required minlength="2" /></label>
-              <label>Status<select name="statusId" required>@for (status of filterStatuses(); track status.id) { <option [value]="status.id">{{ status.name }}</option> }</select></label>
+              <label>Status
+                <select name="statusId" required>
+                  @for (status of filterStatuses(); track status.id) {
+                    <option [value]="status.id">{{ status.name }}</option>
+                  }
+                </select>
+              </label>
               <label>Sort<input name="sortOrder" type="number" min="0" value="0" /></label>
               <label>WIP limit<input name="wipLimit" type="number" min="0" value="0" /></label>
-              <div class="actions span-full"><button type="submit" [disabled]="busy()">Add column</button></div>
+              <div class="actions span-full">
+                <button type="submit" [disabled]="busy()">Add column</button>
+              </div>
             </form>
             @for (column of boardColumns(); track column.id) {
-              <div class="settings-row"><span>{{ column.name }} ({{ column.taskCount }})</span></div>
+              <div class="settings-row">
+                <span>{{ column.name }} ({{ column.taskCount }})</span>
+              </div>
             }
             <h5>Add or move cards</h5>
             @for (column of boardColumns(); track column.id) {
@@ -293,7 +328,9 @@
                 <label>{{ column.name }} task
                   <select #cardTask>
                     <option value="" disabled selected>Select task</option>
-                    @for (task of tasks(); track task.id) { <option [value]="task.id">{{ task.title }}</option> }
+                    @for (task of tasks(); track task.id) {
+                      <option [value]="task.id">{{ task.title }}</option>
+                    }
                   </select>
                 </label>
                 <button type="button" (click)="addBoardTask(cardTask.value, column.id)">Add</button>
@@ -315,12 +352,17 @@
 
   @if (showSavedViewForm()) {
     <div class="drawer-card">
-      <div class="drawer-header"><h4>Saved views</h4><p>Save current search, status, and sorting filters.</p></div>
+      <div class="drawer-header">
+        <h4>Saved views</h4>
+        <p>Save current search, status, and sorting filters.</p>
+      </div>
       <form class="inline-config-form" #viewForm (submit)="saveView($event, viewForm)">
         <label>View name<input name="name" required minlength="2" placeholder="My overdue tasks" /></label>
         <label>View type<select name="viewType"><option>List</option><option>Board</option></select></label>
         <label><input name="isShared" type="checkbox" /> Shared with project members</label>
-        <div class="actions span-full"><button class="primary" type="submit" [disabled]="busy()">Save current view</button></div>
+        <div class="actions span-full">
+          <button class="primary" type="submit" [disabled]="busy()">Save current view</button>
+        </div>
       </form>
       @for (view of savedViews(); track view.id) {
         <div class="settings-row">
@@ -844,9 +886,20 @@
         @if (collaborationTaskId() === task.id) {
           <div class="assignees-drawer">
             <div class="panel-header">
-              <div><h4>Task collaboration</h4><p class="panel-subtitle">Manage {{ task.title }}</p></div>
-              <button type="button" class="panel-close-btn" aria-label="Close collaboration panel" (click)="collaborationTaskId.set(null)">×</button>
+              <div>
+                <h4>Task collaboration</h4>
+                <p class="panel-subtitle">Manage {{ task.title }}</p>
+              </div>
+
+              <button
+                type="button"
+                class="panel-close-btn panel-close-label"
+                (click)="collaborationTaskId.set(null)"
+              >
+                Close
+              </button>
             </div>
+
             <div class="actions" role="tablist">
               <button type="button" [attr.aria-selected]="collaborationTab() === 'labels'" (click)="collaborationTab.set('labels')">Labels</button>
               <button type="button" [attr.aria-selected]="collaborationTab() === 'dependencies'" (click)="collaborationTab.set('dependencies')">Dependencies</button>
@@ -861,10 +914,12 @@
               </form>
               <div class="label-list">
                 @for (label of labels(); track label.id) {
-                  <button type="button"
+                  <button
+                    type="button"
                     class="meta-pill"
                     [class.is-active]="isLabelAssigned(label.id)"
-                    (click)="toggleTaskLabel(task.id, label.id)">
+                    (click)="toggleTaskLabel(task.id, label.id)"
+                  >
                     {{ label.name }}
                   </button>
                 }
@@ -876,18 +931,24 @@
                 <label>Predecessor
                   <select name="predecessorTaskId" required>
                     <option value="" disabled selected>Select task</option>
-                    @for (item of tasks(); track item.id) { <option [value]="item.id">{{ item.title }}</option> }
+                    @for (item of tasks(); track item.id) {
+                      <option [value]="item.id">{{ item.title }}</option>
+                    }
                   </select>
                 </label>
                 <label>Successor
                   <select name="successorTaskId" required [value]="task.id">
-                    @for (item of tasks(); track item.id) { <option [value]="item.id">{{ item.title }}</option> }
+                    @for (item of tasks(); track item.id) {
+                      <option [value]="item.id">{{ item.title }}</option>
+                    }
                   </select>
                 </label>
                 <label>Type
                   <select name="type">
-                    <option>FinishToStart</option><option>StartToStart</option>
-                    <option>FinishToFinish</option><option>StartToFinish</option>
+                    <option>FinishToStart</option>
+                    <option>StartToStart</option>
+                    <option>FinishToFinish</option>
+                    <option>StartToFinish</option>
                   </select>
                 </label>
                 <label>Lag (minutes)<input name="lagMinutes" type="number" min="0" value="0" /></label>
@@ -907,14 +968,21 @@
               <form class="inline-config-form" #customFieldForm (submit)="createCustomField($event, customFieldForm)">
                 <label>Field name<input name="name" required minlength="2" placeholder="Client" /></label>
                 <label>Field type
-                  <select name="fieldType"><option>Text</option><option>Number</option><option>Date</option><option>Checkbox</option><option>Dropdown</option></select>
+                  <select name="fieldType">
+                    <option>Text</option>
+                    <option>Number</option>
+                    <option>Date</option>
+                    <option>Checkbox</option>
+                    <option>Dropdown</option>
+                  </select>
                 </label>
                 <label>Options (JSON)<input name="options" value="[]" /></label>
                 <label><input name="isRequired" type="checkbox" /> Required</label>
                 <button class="primary" type="submit" [disabled]="busy()">Create field</button>
               </form>
               @for (field of customFields(); track field.id) {
-                <label> {{ field.name }}
+                <label>
+                  {{ field.name }}
                   <input
                     [value]="customFieldValue(field.id)"
                     (change)="setCustomField(task.id, field.id, $any($event.target).value)"
@@ -959,14 +1027,10 @@
 
               <button
                 type="button"
-                class="panel-close-btn"
-                aria-label="Close assignees panel"
-                title="Close"
+                class="panel-close-btn panel-close-label"
                 (click)="assigneeTaskId.set(null)"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                Close
               </button>
             </div>
 
@@ -975,6 +1039,7 @@
               [projectId]="projectId()"
               [taskId]="task.id"
               [accessToken]="accessToken()"
+              (closed)="assigneeTaskId.set(null)"
             />
           </div>
         }
@@ -1012,14 +1077,10 @@
 
               <button
                 type="button"
-                class="panel-close-btn"
-                aria-label="Close watchers panel"
-                title="Close"
-                (click)="closeWatchers()"
+                class="panel-close-btn panel-close-label"
+                (click)="watcherTaskId.set(null)"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                Close
               </button>
             </div>
 
@@ -1028,6 +1089,7 @@
               [projectId]="projectId()"
               [taskId]="task.id"
               [accessToken]="accessToken()"
+              (closed)="watcherTaskId.set(null)"
             />
           </div>
         }

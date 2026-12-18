@@ -1,49 +1,57 @@
+
 /* =========================================================
    1. DESIGN TOKENS & HOST
    ========================================================= */
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-surface: #111827;
+  --pm-surface-subtle: #172033;
+  --pm-surface-muted: #1e293b;
+  --pm-surface-elevated: #202c40;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #2a374b;
+  --pm-border-strong: #3a4960;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #f1f5f9;
+  --pm-text-secondary: #cbd5e1;
+  --pm-text-muted: #94a3b8;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #818cf8;
+  --pm-primary-hover: #6366f1;
+  --pm-primary-soft: rgb(99 102 241 / 0.14);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.10);
+  --pm-success-border: rgb(16 185 129 / 0.30);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.10);
+  --pm-error-border: rgb(248 113 113 / 0.30);
+  --pm-error-text: #fca5a5;
+
+  --pm-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.18);
+  --pm-shadow-sm: 0 4px 14px rgb(0 0 0 / 0.18);
+  --pm-shadow-md: 0 10px 25px rgb(0 0 0 / 0.24);
 
   display: block;
   margin-top: 20px;
+  color: var(--pm-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* =========================================================
+   2. MAIN PANEL
+   ========================================================= */
 .baseline-panel {
   box-sizing: border-box;
   padding: clamp(18px, 3vw, 24px);
   border: 1px solid var(--pm-border);
   border-radius: 14px;
   background: var(--pm-surface);
-  box-shadow: var(--pm-shadow-xs);
+  box-shadow: var(--pm-shadow-sm);
 }
 
 /* =========================================================
-   2. PANEL HEADER
+   3. PANEL HEADER
    ========================================================= */
 .baseline-header,
 .actions {
@@ -70,10 +78,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: 1px solid var(--pm-primary-border);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--pm-primary-soft);
   color: var(--pm-primary);
 }
@@ -91,22 +99,23 @@ h3 {
 }
 
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS & NOTICES
    ========================================================= */
 .error,
 .notice {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin: 16px 0 0;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-radius: 9px;
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -129,7 +138,7 @@ h3 {
 }
 
 /* =========================================================
-   4. CAPTURE BASELINE DRAWER FORM
+   5. CREATE / RENAME BASELINE FORM
    ========================================================= */
 .drawer-card {
   margin-top: 18px;
@@ -140,7 +149,7 @@ h3 {
 }
 
 .drawer-header {
-  margin-bottom: 16px;
+  margin-bottom: 17px;
 }
 
 .drawer-header h4 {
@@ -149,9 +158,10 @@ h3 {
 }
 
 .drawer-header p {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
+  margin: 5px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 form.baseline-form {
@@ -173,10 +183,10 @@ form.baseline-form {
 label {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 7px;
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
 
 input,
@@ -186,11 +196,15 @@ button {
   padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.89rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 input {
@@ -198,14 +212,16 @@ input {
   max-width: 100%;
   min-width: 0;
   box-shadow: var(--pm-shadow-xs);
+  color-scheme: dark;
 }
 
 input::placeholder {
-  color: #94a3b8;
+  color: #718096;
 }
 
 input:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: #64748b;
+  background: var(--pm-surface-elevated);
 }
 
 input:focus-visible,
@@ -220,26 +236,29 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: var(--pm-border);
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
-  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-elevated);
+  border-color: #64748b;
+  color: var(--pm-text);
 }
 
 button.primary {
   border-color: transparent;
-  background: var(--pm-primary);
+  background: var(--pm-primary-hover);
   color: #ffffff;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  background: #4f46e5;
+  box-shadow: 0 4px 14px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -248,27 +267,27 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 0.55;
+  cursor: not-allowed;
   transform: none;
 }
 
 .actions {
-  padding-top: 8px;
+  padding-top: 15px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING & RETRY STATES
+   6. LOADING & RETRY STATES
    ========================================================= */
 .state-box {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 18px;
-  padding: 32px 20px;
+  padding: 34px 20px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 12px;
   background: var(--pm-surface-subtle);
@@ -278,11 +297,12 @@ button:disabled {
 .state-box p {
   margin: 0;
   color: var(--pm-text-secondary);
+  font-size: 0.9rem;
 }
 
 .spinner {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   border: 3px solid var(--pm-primary-soft);
   border-top-color: var(--pm-primary);
   border-radius: 50%;
@@ -296,7 +316,7 @@ button:disabled {
 }
 
 /* =========================================================
-   6. BASELINE CARDS LIST
+   7. BASELINE CARDS
    ========================================================= */
 .baseline-list {
   display: grid;
@@ -311,24 +331,33 @@ button:disabled {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 16px 18px;
-  border: 1.5px solid var(--pm-border-strong);
-  border-left: 4px solid var(--pm-primary);
-  border-radius: 12px;
-  background: var(--pm-surface);
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.05);
+  min-width: 0;
+  padding: 17px 18px;
+  border: 1px solid var(--pm-border);
+  border-left: 3px solid var(--pm-primary);
+  border-radius: 11px;
+  background: var(--pm-surface-subtle);
+  box-shadow: var(--pm-shadow-xs);
   overflow-wrap: anywhere;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 .baseline-item:hover {
-  border-color: #94a3b8;
+  border-color: var(--pm-border-strong);
   border-left-color: var(--pm-primary);
-  box-shadow: 0 6px 14px rgb(15 23 42 / 0.08);
+  background: var(--pm-surface-elevated);
+  box-shadow: var(--pm-shadow-sm);
+  transform: translateY(-2px);
 }
 
 .baseline-item.is-selected {
   border-color: var(--pm-primary);
+  border-left-color: var(--pm-primary);
+  background: var(--pm-surface-elevated);
   box-shadow: 0 0 0 3px var(--pm-primary-soft), var(--pm-shadow-sm);
 }
 
@@ -340,12 +369,12 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
 }
 
 .snapshot-badge {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
   background: var(--pm-primary-soft);
@@ -360,27 +389,36 @@ button:disabled {
   color: var(--pm-text);
   font-size: 1rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
+/* =========================================================
+   8. BASELINE CARD FOOTER
+   ========================================================= */
 .baseline-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 13px;
   border-top: 1px solid var(--pm-border);
 }
 
 .baseline-captured {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   color: var(--pm-text-muted);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+.baseline-captured svg {
+  flex-shrink: 0;
+  color: var(--pm-text-muted);
 }
 
 .baseline-item-actions {
@@ -395,51 +433,69 @@ button:disabled {
 .btn-edit,
 .btn-delete {
   min-height: 34px;
-  padding: 5px 12px;
+  padding: 5px 11px;
   font-size: 0.82rem;
   white-space: nowrap;
 }
 
-.btn-edit {
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-}
-
-.btn-edit:hover:not(:disabled) {
-  color: var(--pm-text);
-}
-
-button.danger {
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-}
-
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
-}
-
-.btn-view-items:hover:not(:disabled) {
-  border-color: var(--pm-primary);
+.btn-view-items {
+  border-color: var(--pm-primary-border);
   background: var(--pm-primary-soft);
   color: var(--pm-primary);
 }
 
+.btn-view-items:hover:not(:disabled) {
+  border-color: var(--pm-primary);
+  background: rgb(99 102 241 / 0.22);
+  color: #a5b4fc;
+}
+
 .btn-view-items.is-active {
   border-color: var(--pm-primary);
-  background: var(--pm-primary);
+  background: var(--pm-primary-hover);
   color: #ffffff;
 }
 
+.btn-view-items.is-active:hover:not(:disabled) {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.btn-edit {
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+.btn-edit:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+button.danger {
+  border-color: rgb(248 113 113 / 0.3);
+  background: rgb(239 68 68 / 0.08);
+  color: #fca5a5;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.17);
+  color: #fecaca;
+}
+
+/* =========================================================
+   9. EMPTY BASELINE STATE
+   ========================================================= */
 .empty-baseline {
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 32px 20px;
+  gap: 9px;
+  padding: 36px 20px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 12px;
   background: var(--pm-surface-subtle);
@@ -450,29 +506,31 @@ button.danger:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--pm-border);
-  border-radius: 10px;
-  background: var(--pm-surface);
+  border-radius: 11px;
+  background: var(--pm-surface-muted);
   color: var(--pm-text-muted);
 }
 
 .empty-title {
   margin: 0;
-  font-weight: 650;
   color: var(--pm-text);
+  font-size: 0.92rem;
+  font-weight: 650;
 }
 
 .empty-sub {
-  margin: 0;
   max-width: 420px;
-  font-size: 0.84rem;
+  margin: 0;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
 }
 
 /* =========================================================
-   7. SAVED ITEMS DRAWER & DATA TABLE
+   10. SAVED ITEMS DRAWER
    ========================================================= */
 .items-drawer {
   margin-top: 22px;
@@ -480,6 +538,7 @@ button.danger:hover:not(:disabled) {
   border: 1px solid var(--pm-primary-border);
   border-radius: 12px;
   background: var(--pm-surface-subtle);
+  box-shadow: var(--pm-shadow-xs);
 }
 
 .items-header {
@@ -496,6 +555,7 @@ button.danger:hover:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .items-icon {
@@ -503,49 +563,59 @@ button.danger:hover:not(:disabled) {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--pm-primary-border);
-  border-radius: 8px;
-  background: var(--pm-surface);
+  border-radius: 9px;
+  background: var(--pm-primary-soft);
   color: var(--pm-primary);
 }
 
 .items-header h4 {
-  font-size: 1.02rem;
+  color: var(--pm-text);
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .drawer-baseline-pill {
   display: inline-block;
   margin-left: 4px;
-  padding: 2px 10px;
+  padding: 3px 9px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 7px;
-  background: var(--pm-surface);
+  background: var(--pm-primary-soft);
   color: var(--pm-primary);
+  font-size: 0.88rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .items-sub {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 .btn-close-drawer {
   min-height: 34px;
   padding: 5px 12px;
-  background: var(--pm-surface);
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
   color: var(--pm-text-secondary);
   font-size: 0.82rem;
 }
 
 .btn-close-drawer:hover:not(:disabled) {
   border-color: var(--pm-border-strong);
+  background: var(--pm-surface-elevated);
   color: var(--pm-text);
 }
 
+/* =========================================================
+   11. SAVED ITEMS TABLE
+   ========================================================= */
 .table-scroll {
   margin-top: 16px;
   overflow-x: auto;
@@ -564,7 +634,7 @@ table.baseline-table {
 
 .baseline-table th,
 .baseline-table td {
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--pm-border);
   white-space: nowrap;
 }
@@ -578,19 +648,27 @@ table.baseline-table {
   text-transform: uppercase;
 }
 
+.baseline-table tbody td {
+  color: var(--pm-text-secondary);
+}
+
+.baseline-table tbody tr {
+  transition: background 0.15s ease;
+}
+
 .baseline-table tbody tr:last-child td {
   border-bottom: none;
 }
 
 .baseline-table tbody tr:hover {
-  background: var(--pm-surface-subtle);
+  background: var(--pm-surface-elevated);
 }
 
 .cell-id code {
-  padding: 2px 7px;
+  padding: 3px 7px;
   border: 1px solid var(--pm-border);
   border-radius: 5px;
-  background: var(--pm-surface-subtle);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.8rem;
@@ -598,7 +676,7 @@ table.baseline-table {
 
 .effort-pill {
   display: inline-block;
-  padding: 2px 9px;
+  padding: 3px 9px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 999px;
   background: var(--pm-primary-soft);
@@ -609,11 +687,91 @@ table.baseline-table {
 
 .empty-items-note {
   margin: 16px 0 0;
-  padding: 22px 16px;
+  padding: 24px 16px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 10px;
   background: var(--pm-surface);
   color: var(--pm-text-muted);
   font-size: 0.86rem;
   text-align: center;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   12. RESPONSIVE LAYOUT
+   ========================================================= */
+@media (max-width: 650px) {
+  .baseline-panel {
+    padding: 15px;
+  }
+
+  .baseline-header {
+    align-items: flex-start;
+  }
+
+  .header-title-group {
+    align-items: flex-start;
+  }
+
+  .baseline-header > button {
+    width: 100%;
+  }
+
+  .baseline-list {
+    grid-template-columns: 1fr;
+  }
+
+  .baseline-footer {
+    align-items: flex-start;
+  }
+
+  .baseline-item-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .baseline-item-actions button {
+    flex: 1;
+  }
+
+  .items-header {
+    align-items: flex-start;
+  }
+
+  .items-title-group {
+    align-items: flex-start;
+  }
+
+  .btn-close-drawer {
+    width: 100%;
+  }
+
+  .table-scroll {
+    margin-top: 14px;
+  }
+
+  .baseline-table th,
+  .baseline-table td {
+    padding: 10px 12px;
+  }
+
+  .actions {
+    align-items: stretch;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baseline-item,
+  button,
+  input {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 1.5s;
+  }
 }

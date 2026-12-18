@@ -1,37 +1,48 @@
+
 /* =========================================================
-   1. DESIGN TOKENS & HOST
+   1. DARK COMMAND CENTER DESIGN TOKENS
    ========================================================= */
+
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-bg: #0b1120;
+  --pm-surface: #111a2e;
+  --pm-surface-raised: #172238;
+  --pm-surface-subtle: #151f34;
+  --pm-surface-muted: #1e2a42;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #26344d;
+  --pm-border-strong: #354663;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #f1f5f9;
+  --pm-text-secondary: #c0ccdc;
+  --pm-text-muted: #8796ad;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #818cf8;
+  --pm-primary-hover: #6366f1;
+  --pm-primary-soft: rgb(99 102 241 / 0.13);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.12);
+  --pm-success-border: rgb(16 185 129 / 0.3);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
-  --pm-shadow-md: 0 10px 20px -5px rgb(15 23 42 / 0.08), 0 4px 8px -2px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.12);
+  --pm-error-border: rgb(248 113 113 / 0.3);
+  --pm-error-text: #fca5a5;
+
+  --pm-shadow-xs: 0 1px 3px rgb(0 0 0 / 0.2);
+  --pm-shadow-sm: 0 6px 18px rgb(0 0 0 / 0.2);
+  --pm-shadow-md: 0 12px 30px rgb(0 0 0 / 0.3);
+  --pm-shadow-glow: 0 0 20px rgb(99 102 241 / 0.12);
 
   display: block;
+  color: var(--pm-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* =========================================================
+   2. PROJECT SECTIONS
+   ========================================================= */
 
 section {
   box-sizing: border-box;
@@ -39,12 +50,36 @@ section {
   border: 1px solid var(--pm-border);
   border-radius: 14px;
   background: var(--pm-surface);
+  color: var(--pm-text);
   box-shadow: var(--pm-shadow-xs);
 }
 
+h2,
+h3 {
+  margin: 0;
+  color: var(--pm-text);
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+p {
+  color: var(--pm-text-secondary);
+}
+
+small {
+  color: var(--pm-text-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
 /* =========================================================
-   2. PANEL HEADER & TITLES
+   3. PANEL HEADER
    ========================================================= */
+
 .panel-header,
 .form-actions {
   display: flex;
@@ -55,7 +90,7 @@ section {
 
 .panel-header {
   justify-content: space-between;
-  padding-bottom: 16px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--pm-border);
 }
 
@@ -70,54 +105,32 @@ section {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--pm-primary-border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--pm-primary-soft);
   color: var(--pm-primary);
 }
 
-h2,
-h3 {
-  margin: 0;
-  color: var(--pm-text);
-  letter-spacing: -0.02em;
-}
-
-h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: var(--pm-text-muted);
-  font-size: 0.85rem;
-}
-
-p,
-small {
-  color: var(--pm-text-secondary);
-}
-
-small {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--pm-text-muted);
+  font-size: 0.84rem;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS & NOTICES
    ========================================================= */
+
 .error,
 .notice {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 16px 0 0;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-radius: 9px;
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -140,18 +153,20 @@ small {
 }
 
 /* =========================================================
-   4. CREATE PROJECT DRAWER / FORM
+   5. PROJECT FORM
    ========================================================= */
+
 .form-container {
   margin-top: 20px;
   padding: clamp(16px, 3vw, 24px);
   border: 1px solid var(--pm-primary-border);
-  border-radius: 12px;
+  border-radius: 13px;
   background: var(--pm-surface-subtle);
+  box-shadow: var(--pm-shadow-xs);
 }
 
 .form-banner {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .form-banner h3 {
@@ -160,9 +175,9 @@ small {
 }
 
 .form-banner p {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
+  margin: 5px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.85rem;
 }
 
 .project-form {
@@ -179,42 +194,53 @@ small {
 label {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 7px;
+  color: var(--pm-text-secondary);
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
 
 input,
+select,
 button {
   box-sizing: border-box;
   min-height: 42px;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-raised);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.9rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
-input {
+input,
+select {
   width: 100%;
-  box-shadow: var(--pm-shadow-xs);
+  color-scheme: dark;
 }
 
 input::placeholder {
-  color: #94a3b8;
+  color: #687993;
 }
 
-input:hover:not(:disabled) {
-  border-color: #94a3b8;
+input:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: var(--pm-primary);
 }
 
 input[name='key'] {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   text-transform: uppercase;
+}
+
+label small {
+  font-size: 0.76rem;
 }
 
 button {
@@ -223,25 +249,28 @@ button {
   justify-content: center;
   gap: 8px;
   border-color: var(--pm-border);
+  background: var(--pm-surface-raised);
+  color: var(--pm-text-secondary);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
   border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text);
 }
 
 button.primary {
   border-color: transparent;
-  background: var(--pm-primary);
+  background: var(--pm-primary-hover);
   color: #ffffff;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  background: #4f46e5;
+  box-shadow: 0 5px 16px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -250,12 +279,12 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-  transform: none;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 input:focus-visible,
+select:focus-visible,
 button:focus-visible {
   outline: none;
   border-color: var(--pm-primary);
@@ -264,21 +293,22 @@ button:focus-visible {
 
 .form-actions {
   grid-column: 1 / -1;
-  padding-top: 8px;
+  padding-top: 14px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING, ERROR & EMPTY STATES
+   6. LOADING, ERROR & EMPTY STATES
    ========================================================= */
+
 .state-box {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 20px;
-  padding: 40px 20px;
+  padding: 42px 20px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 12px;
   background: var(--pm-surface-subtle);
@@ -287,33 +317,38 @@ button:focus-visible {
 
 .state-box p {
   margin: 0;
+  color: var(--pm-text-secondary);
 }
 
 .empty-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--pm-surface);
+  width: 48px;
+  height: 48px;
   border: 1px solid var(--pm-border);
-  color: var(--pm-text-muted);
+  border-radius: 13px;
+  background: var(--pm-surface-raised);
+  color: var(--pm-primary);
 }
 
 .empty-title {
-  font-weight: 650;
   color: var(--pm-text);
+  font-weight: 650;
 }
 
 .empty-sub {
-  font-size: 0.875rem;
   color: var(--pm-text-muted);
+  font-size: 0.875rem;
+}
+
+.state-error {
+  border-color: var(--pm-error-border);
 }
 
 .spinner {
-  width: 26px;
-  height: 26px;
+  width: 27px;
+  height: 27px;
   border: 3px solid var(--pm-primary-soft);
   border-top-color: var(--pm-primary);
   border-radius: 50%;
@@ -327,14 +362,15 @@ button:focus-visible {
 }
 
 /* =========================================================
-   6. PROJECT CARDS GRID
+   7. PROJECT CARDS
    ========================================================= */
+
 .project-grid {
   display: grid;
-  gap: 16px;
+  gap: 17px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   list-style: none;
-  margin: 20px 0 0;
+  margin: 22px 0 0;
   padding: 0;
 }
 
@@ -342,26 +378,40 @@ button:focus-visible {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 18px;
-  border: 1px solid var(--pm-border);
-  border-top: 3px solid var(--pm-primary);
-  border-radius: 12px;
-  background: var(--pm-surface);
-  box-shadow: var(--pm-shadow-xs);
+  min-width: 0;
+  padding: 19px;
   overflow-wrap: anywhere;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  border: 1px solid var(--pm-border);
+  border-top: 3px solid var(--pm-primary-hover);
+  border-radius: 12px;
+  background: linear-gradient(
+    145deg,
+    var(--pm-surface-raised),
+    var(--pm-surface)
+  );
+  box-shadow: var(--pm-shadow-xs);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .project-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--pm-shadow-md);
+  transform: translateY(-3px);
   border-color: var(--pm-border-strong);
   border-top-color: var(--pm-primary);
+  box-shadow: var(--pm-shadow-md);
 }
 
 .project-card.is-selected {
   border-color: var(--pm-primary);
-  background: var(--pm-primary-soft);
+  border-top-color: var(--pm-primary);
+  background: linear-gradient(
+    145deg,
+    rgb(99 102 241 / 0.12),
+    var(--pm-surface)
+  );
+  box-shadow: var(--pm-shadow-glow);
 }
 
 .card-top {
@@ -369,13 +419,13 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
 }
 
 .key {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
   background: var(--pm-primary-soft);
@@ -387,7 +437,7 @@ button:focus-visible {
 }
 
 .status-badge {
-  padding: 2px 8px;
+  padding: 3px 9px;
   border: 1px solid var(--pm-border);
   border-radius: 999px;
   background: var(--pm-surface-muted);
@@ -398,104 +448,172 @@ button:focus-visible {
 }
 
 .card-title {
-  margin: 0 0 8px;
+  margin: 0 0 9px;
+  color: var(--pm-text);
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--pm-text);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: 7px;
+  margin-bottom: 17px;
   color: var(--pm-text-muted);
   font-size: 0.83rem;
   font-weight: 500;
 }
 
-.card-footer {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--pm-border);
-}
-
-.btn-open {
-  width: 100%;
-  min-height: 38px;
-  padding: 7px 12px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-primary);
-  border-color: var(--pm-border);
-  font-size: 0.86rem;
-}
-
-.btn-open:hover:not(:disabled) {
-  background: var(--pm-primary);
-  border-color: var(--pm-primary);
-  color: #ffffff;
+.card-meta svg,
+.project-dates svg {
+  flex-shrink: 0;
+  color: var(--pm-text-muted);
 }
 
 /* =========================================================
-   7. SELECTED PROJECT & TASK WORKSPACE
+   8. PROJECT CARD FOOTER & ACTIONS
    ========================================================= */
-.active-project-panel {
-  margin-top: 24px;
+
+.project-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--pm-border);
+}
+
+.project-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pm-text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.project-item-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.project-item-actions button {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.btn-open-project {
   border-color: var(--pm-primary-border);
-  box-shadow: var(--pm-shadow-sm);
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+.btn-open-project:hover:not(:disabled),
+.btn-open-project.is-active {
+  border-color: var(--pm-primary);
+  background: var(--pm-primary-hover);
+  color: #ffffff;
+}
+
+.btn-edit {
+  background: var(--pm-surface-raised);
+  color: var(--pm-text-secondary);
+}
+
+button.danger {
+  border-color: rgb(248 113 113 / 0.25);
+  background: rgb(239 68 68 / 0.08);
+  color: #fca5a5;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.5);
+  background: rgb(239 68 68 / 0.17);
+  color: #fecaca;
+}
+
+/* =========================================================
+   9. ACTIVE PROJECT WORKSPACE
+   ========================================================= */
+
+.active-project-panel {
+  margin-top: 26px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--pm-border-strong);
+  border-top: 3px solid var(--pm-primary-hover);
+  border-radius: 15px;
+  background: var(--pm-bg);
+  box-shadow: var(--pm-shadow-md);
 }
 
 .active-project-header {
-  margin-bottom: 20px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--pm-border);
 }
 
 .active-project-info {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
+}
+
+.active-project-info h2 {
+  font-size: 1.35rem;
+  font-weight: 750;
 }
 
 .active-project-meta {
-  margin: 3px 0 0;
-  font-size: 0.82rem;
+  margin: 5px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.82rem;
+}
+
+.project-role-label {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 9px 0 0;
+  padding: 4px 10px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 6px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+  font-size: 0.76rem;
+  font-weight: 650;
 }
 
 .btn-close {
-  min-height: 38px;
-  padding: 7px 14px;
-  font-size: 0.85rem;
+  min-height: 37px;
+  padding: 7px 13px;
+  border-color: var(--pm-border);
+  background: var(--pm-surface-raised);
   color: var(--pm-text-secondary);
+  font-size: 0.83rem;
 }
 
 .btn-close:hover:not(:disabled) {
-  color: var(--pm-error-text);
   border-color: var(--pm-error-border);
   background: var(--pm-error-bg);
-}
-.project-workspace-stack {
-  display: grid;
-  gap: 24px;
+  color: var(--pm-error-text);
 }
 
-.planning-split-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  align-items: start;
-  gap: 20px;
-}
-
-.planning-split-grid app-phases,
-.planning-split-grid app-milestones,
-.project-workspace-stack app-goals,
-.project-workspace-stack app-sprints {
-  margin-top: 0;
-}
 /* =========================================================
-   PROJECT SECTION JUMP NAVIGATION
+   10. PROJECT SECTION NAVIGATION
    ========================================================= */
+
 .project-nav {
   position: sticky;
   top: 12px;
@@ -503,30 +621,33 @@ button:focus-visible {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding: 10px 14px;
+  gap: 7px;
+  margin-bottom: 23px;
+  padding: 11px 13px;
   border: 1px solid var(--pm-border);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.94);
-  backdrop-filter: blur(8px);
+  border-radius: 11px;
+  background: rgb(17 26 46 / 0.94);
+  backdrop-filter: blur(14px);
   box-shadow: var(--pm-shadow-sm);
 }
 
 .project-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 5px 12px;
-  border: 1px solid var(--pm-border);
-  border-radius: 999px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-  font-size: 0.82rem;
+  min-height: 33px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pm-text-muted);
+  font-size: 0.81rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .project-nav a:hover {
@@ -542,11 +663,13 @@ button:focus-visible {
 }
 
 /* =========================================================
-   WORKSPACE STACK SPACING
+   11. WORKSPACE CONTENT LAYOUT
    ========================================================= */
+
 .project-workspace-stack {
   display: grid;
-  gap: 24px;
+  gap: 22px;
+  min-width: 0;
 }
 
 .planning-split-grid {
@@ -554,6 +677,7 @@ button:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   align-items: start;
   gap: 20px;
+  min-width: 0;
 }
 
 .planning-split-grid app-phases,
@@ -562,50 +686,84 @@ button:focus-visible {
 .project-workspace-stack app-sprints,
 .project-workspace-stack app-retrospectives,
 .project-workspace-stack app-baselines {
+  display: block;
+  min-width: 0;
   margin-top: 0;
 }
-.project-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--pm-border);
+
+/* =========================================================
+   12. RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (max-width: 760px) {
+  .active-project-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .btn-close {
+    align-self: flex-end;
+  }
+
+  .project-nav {
+    position: relative;
+    top: auto;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+
+  .project-nav a {
+    flex-shrink: 0;
+  }
+
+  .project-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .project-item-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .project-item-actions button {
+    flex: 1;
+  }
+
+  .planning-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.project-dates {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--pm-text-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
+@media (max-width: 480px) {
+  section {
+    padding: 15px;
+  }
 
-.project-item-actions {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
+  .project-card {
+    padding: 15px;
+  }
 
-.project-item-actions button {
-  min-height: 34px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
+  .project-item-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-button.danger {
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-}
+  .project-item-actions .btn-open-project {
+    grid-column: 1 / -1;
+  }
 
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
+  .active-project-info h2 {
+    font-size: 1.15rem;
+  }
+
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
 }

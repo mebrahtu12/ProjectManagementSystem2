@@ -14,7 +14,6 @@ namespace ProjectManagement.Api.Controllers;
 public class TasksController(ITaskService taskService) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -74,33 +73,76 @@ public class TasksController(ITaskService taskService) : ControllerBase
     }
 
     [HttpPut("{taskId:guid}")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,
         Guid taskId,
         [FromBody] UpdateTaskDto dto)
     {
+        var userIdValue = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdValue, out var requesterId))
+        {
+            return Unauthorized("Invalid authenticated user.");
+        }
+
         var result = await taskService.UpdateAsync(
             id,
             projectId,
             taskId,
+            requesterId,
             dto);
 
         return Ok(result);
     }
 
+
+[HttpPatch("{taskId:guid}/progress")]
+public async Task<IActionResult> UpdateProgress(
+    Guid id,
+    Guid projectId,
+    Guid taskId,
+    [FromBody] UpdateTaskProgressDto dto)
+{
+    var userIdValue = User.FindFirstValue(
+        ClaimTypes.NameIdentifier);
+
+    if (!Guid.TryParse(userIdValue, out var requesterId))
+    {
+        return Unauthorized("Invalid authenticated user.");
+    }
+
+    var result = await taskService.UpdateProgressAsync(
+        id,
+        projectId,
+        taskId,
+        requesterId,
+        dto);
+
+    return Ok(result);
+}
+
+
     [HttpDelete("{taskId:guid}")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
     public async Task<IActionResult> Delete(
         Guid id,
         Guid projectId,
         Guid taskId)
     {
+        var userIdValue = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdValue, out var requesterId))
+        {
+            return Unauthorized("Invalid authenticated user.");
+        }
+
         await taskService.DeleteAsync(
             id,
             projectId,
-            taskId);
+            taskId,
+            requesterId);
 
         return NoContent();
     }

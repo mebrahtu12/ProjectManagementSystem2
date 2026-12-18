@@ -1,37 +1,51 @@
+
 /* =========================================================
-   1. DESIGN TOKENS & HOST
+   1. DARK PROFESSIONAL DESIGN TOKENS
    ========================================================= */
+
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-surface: #111a2e;
+  --pm-surface-subtle: #0d1729;
+  --pm-surface-muted: #1a2740;
+  --pm-surface-hover: #202e49;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #26344e;
+  --pm-border-strong: #354563;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #e8edf7;
+  --pm-text-secondary: #b3bfd3;
+  --pm-text-muted: #8290a8;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #7775ff;
+  --pm-primary-hover: #625ff0;
+  --pm-primary-soft: rgb(99 102 241 / 0.13);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.10);
+  --pm-success-border: rgb(16 185 129 / 0.30);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.10);
+  --pm-error-border: rgb(248 113 113 / 0.30);
+  --pm-error-text: #fca5a5;
+
+  --pm-danger: #f87171;
+  --pm-danger-bg: rgb(239 68 68 / 0.10);
+  --pm-danger-border: rgb(248 113 113 / 0.30);
+
+  --pm-shadow-xs: 0 1px 3px rgb(0 0 0 / 0.15);
+  --pm-shadow-sm: 0 5px 16px rgb(0 0 0 / 0.20);
 
   display: block;
   margin-top: 20px;
+  min-width: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--pm-text);
 }
+
+/* =========================================================
+   2. MAIN PANEL
+   ========================================================= */
 
 .phase-panel {
   box-sizing: border-box;
@@ -43,8 +57,9 @@
 }
 
 /* =========================================================
-   2. PANEL HEADER
+   3. PANEL HEADER
    ========================================================= */
+
 .phase-header,
 .phase-actions {
   display: flex;
@@ -91,14 +106,15 @@ h3 {
 }
 
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.84rem;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS & NOTICES
    ========================================================= */
+
 .error,
 .notice {
   display: flex;
@@ -129,8 +145,9 @@ h3 {
 }
 
 /* =========================================================
-   4. CREATE / EDIT PHASE DRAWER FORM
+   5. CREATE / EDIT PHASE FORM
    ========================================================= */
+
 .drawer-card {
   margin-top: 18px;
   padding: clamp(16px, 3vw, 22px);
@@ -150,8 +167,8 @@ h3 {
 
 .drawer-header p {
   margin: 4px 0 0;
-  font-size: 0.84rem;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
 }
 
 form.phase-form {
@@ -168,10 +185,14 @@ form.phase-form {
 label {
   display: grid;
   gap: 6px;
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
+
+/* =========================================================
+   6. INPUTS & BUTTONS
+   ========================================================= */
 
 input,
 button {
@@ -180,11 +201,15 @@ button {
   padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.89rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 input {
@@ -193,11 +218,11 @@ input {
 }
 
 input::placeholder {
-  color: #94a3b8;
+  color: var(--pm-text-muted);
 }
 
 input:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: #687897;
 }
 
 input:focus-visible,
@@ -212,15 +237,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: var(--pm-border);
+  border-color: var(--pm-border-strong);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
-  border-color: var(--pm-border-strong);
+  border-color: #526483;
+  background: var(--pm-surface-hover);
 }
 
 button.primary {
@@ -231,7 +256,7 @@ button.primary {
 
 button.primary:hover:not(:disabled) {
   background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  box-shadow: 0 4px 12px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -240,19 +265,20 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: default;
+  opacity: 0.55;
+  cursor: not-allowed;
   transform: none;
 }
 
 .phase-actions {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING, ERROR & EMPTY STATES
+   7. LOADING, ERROR & EMPTY STATES
    ========================================================= */
+
 .state-box {
   display: flex;
   flex-direction: column;
@@ -276,23 +302,24 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--pm-border);
-  border-radius: 10px;
-  background: var(--pm-surface);
-  color: var(--pm-text-muted);
+  border-radius: 11px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-primary);
 }
 
 .empty-title {
-  font-weight: 650;
   color: var(--pm-text) !important;
+  font-weight: 650;
 }
 
 .empty-sub {
   max-width: 420px;
-  font-size: 0.84rem;
   color: var(--pm-text-muted) !important;
+  font-size: 0.84rem;
+  line-height: 1.6;
 }
 
 .spinner {
@@ -311,14 +338,15 @@ button:disabled {
 }
 
 /* =========================================================
-   6. PHASE ROADMAP CARDS LIST
+   8. PHASE ROADMAP
    ========================================================= */
+
 .phase-list {
   display: grid;
   gap: 10px;
-  list-style: none;
-  padding: 0;
   margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .phase-item {
@@ -331,20 +359,25 @@ button:disabled {
   border: 1px solid var(--pm-border);
   border-left: 3px solid var(--pm-primary);
   border-radius: 10px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-subtle);
   box-shadow: var(--pm-shadow-xs);
   overflow-wrap: anywhere;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .phase-item:hover {
   border-color: var(--pm-border-strong);
   border-left-color: var(--pm-primary);
+  background: var(--pm-surface-muted);
   box-shadow: var(--pm-shadow-sm);
 }
 
 .phase-info {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
@@ -352,11 +385,12 @@ button:disabled {
 }
 
 .phase-step-badge {
-  padding: 3px 9px;
+  flex-shrink: 0;
+  padding: 4px 9px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #a5b4fc;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -379,6 +413,7 @@ button:disabled {
 .phase-dates {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   color: var(--pm-text-muted);
@@ -386,44 +421,79 @@ button:disabled {
   font-weight: 500;
 }
 
-.btn-edit {
-  min-height: 34px;
-  padding: 6px 12px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-  font-size: 0.82rem;
-}
-
-.btn-edit:hover:not(:disabled) {
-  color: var(--pm-text);
-}
-.phase-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.phase-info {
-  flex: 1 1 auto;
-  min-width: 0;
-}
+/* =========================================================
+   9. PHASE ACTIONS
+   ========================================================= */
 
 .phase-item-actions {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+  flex-shrink: 0;
   gap: 8px;
   margin-left: auto;
-  flex-shrink: 0;
 }
 
-.phase-item-actions button {
+.phase-item-actions button,
+.phase-item > button {
   flex: 0 0 auto;
   width: auto;
-  margin: 0;
   min-height: 36px;
-  padding: 6px 14px;
+  margin: 0;
+  padding: 6px 12px;
   font-size: 0.82rem;
+}
+
+.btn-edit {
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+.btn-edit:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  color: #c7d2fe;
+}
+
+.btn-delete {
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
+}
+
+.btn-delete:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
+}
+
+/* =========================================================
+   10. RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .phase-panel {
+    padding: 16px;
+  }
+
+  .phase-header {
+    align-items: flex-start;
+  }
+
+  .phase-item {
+    align-items: flex-start;
+  }
+
+  .phase-info {
+    width: 100%;
+  }
+
+  .phase-item-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .phase-actions button {
+    flex: 1 1 auto;
+  }
 }

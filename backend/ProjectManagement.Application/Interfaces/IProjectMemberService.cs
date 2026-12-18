@@ -18,10 +18,12 @@ public interface IProjectMemberService
         Guid organizationId,
         Guid projectId,
         Guid memberId,
+        Guid requesterId,
         UpdateProjectMemberDto dto);
 
     Task RemoveMemberAsync(
         Guid organizationId,
         Guid projectId,
-        Guid memberId);
+        Guid memberId,
+        Guid requesterId);
 }

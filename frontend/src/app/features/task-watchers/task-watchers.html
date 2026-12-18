@@ -23,16 +23,26 @@
     </div>
   } @else {
 
-    <header class="watchers-heading">
-      <div>
-        <h3>Task watchers</h3>
-        <p>People following this task's progress</p>
-      </div>
-      <span class="watchers-count">
-        {{ watchers().length }}
-        {{ watchers().length === 1 ? 'watcher' : 'watchers' }}
-      </span>
-    </header>
+   <header class="watchers-heading">
+  <div>
+    <h3>Task watchers</h3>
+    <p>People following this task's progress</p>
+  </div>
+
+  <div class="watchers-heading-actions">
+    <span class="watchers-count">
+      {{ watchers().length }}
+      {{ watchers().length === 1 ? 'watcher' : 'watchers' }}
+    </span>
+
+   <button
+  type="button"
+  class="watchers-cancel"
+  (click)="closed.emit()">
+  Cancel
+</button>
+  </div>
+</header>
 
     <section class="watchers-section">
       <div class="watchers-section-heading">

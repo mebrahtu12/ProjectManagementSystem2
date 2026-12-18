@@ -378,11 +378,22 @@ main.workspace {
 }
 
 /* Sidebar + Main Canvas Grid */
+
 .workspace-body {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(100dvh - 59px);
 }
+
+.workspace-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
 
 .workspace-nav {
   display: flex;
@@ -489,4 +500,67 @@ main.workspace {
   .workspace-nav a.nav-item {
     width: fit-content;
   }
+}
+
+
+/* Dark authenticated application shell */
+:host:has(.workspace) {
+  --pm-bg: #0b1120;
+  --pm-surface: #101827;
+  --pm-surface-subtle: #151f30;
+  --pm-border: #263449;
+  --pm-border-strong: #34445b;
+  --pm-text: #f1f5f9;
+  --pm-text-secondary: #cbd5e1;
+  --pm-text-muted: #94a3b8;
+  --pm-primary-soft: #242c50;
+  --pm-primary-border: #3a4169;
+  background: #0b1120;
+}
+
+main.workspace {
+  background: #0b1120;
+}
+
+.workspace-header {
+  border-color: #263449;
+  background: #101827;
+}
+
+.brand-name,
+.account-name,
+.workspace-content h1 {
+  color: #f1f5f9;
+}
+
+.account-pill,
+.content-surface {
+  border-color: #263449;
+  background: #101827;
+}
+
+.workspace-nav {
+  border-color: #263449;
+  background: #101827;
+}
+
+.workspace-nav a.nav-item {
+  background: transparent;
+  color: #aab7c9;
+}
+
+.workspace-nav a.nav-item:hover,
+.workspace-nav a.nav-item.active {
+  background: #242c50;
+  color: #a5b4fc;
+}
+
+.workspace-content {
+  max-width: none;
+  padding: 16px;
+}
+
+.content-surface {
+  padding: 16px;
+  box-shadow: none;
 }

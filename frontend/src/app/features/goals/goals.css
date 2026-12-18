@@ -1,40 +1,55 @@
+
 /* =========================================================
-   1. DESIGN TOKENS & HOST
+   1. DARK PROFESSIONAL DESIGN TOKENS
    ========================================================= */
+
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-surface: #111a2e;
+  --pm-surface-subtle: #0d1729;
+  --pm-surface-muted: #1a2740;
+  --pm-surface-hover: #202e49;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #26344e;
+  --pm-border-strong: #354563;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #e8edf7;
+  --pm-text-secondary: #b3bfd3;
+  --pm-text-muted: #8290a8;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #7775ff;
+  --pm-primary-hover: #625ff0;
+  --pm-primary-soft: rgb(99 102 241 / 0.13);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.10);
+  --pm-success-border: rgb(16 185 129 / 0.30);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.10);
+  --pm-error-border: rgb(248 113 113 / 0.30);
+  --pm-error-text: #fca5a5;
+
+  --pm-danger: #f87171;
+  --pm-danger-bg: rgb(239 68 68 / 0.10);
+  --pm-danger-border: rgb(248 113 113 / 0.30);
+
+  --pm-shadow-xs: 0 1px 3px rgb(0 0 0 / 0.15);
+  --pm-shadow-sm: 0 5px 16px rgb(0 0 0 / 0.20);
 
   display: block;
+  min-width: 0;
   margin-top: 20px;
+  color: var(--pm-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* =========================================================
+   2. MAIN PANEL
+   ========================================================= */
+
 .goal-panel {
   box-sizing: border-box;
+  min-width: 0;
   padding: clamp(18px, 3vw, 24px);
   border: 1px solid var(--pm-border);
   border-radius: 14px;
@@ -43,8 +58,9 @@
 }
 
 /* =========================================================
-   2. PANEL HEADER
+   3. PANEL HEADER
    ========================================================= */
+
 .goal-header,
 .actions {
   display: flex;
@@ -91,14 +107,15 @@ h3 {
 }
 
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.84rem;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS
    ========================================================= */
+
 .error,
 .notice {
   display: flex;
@@ -129,8 +146,9 @@ h3 {
 }
 
 /* =========================================================
-   4. CREATE GOAL DRAWER FORM
+   5. CREATE / EDIT GOAL FORM
    ========================================================= */
+
 .drawer-card {
   margin-top: 18px;
   padding: clamp(16px, 3vw, 22px);
@@ -150,66 +168,72 @@ h3 {
 
 .drawer-header p {
   margin: 4px 0 0;
-  font-size: 0.84rem;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
-form.goal-form {
+.goal-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 16px 18px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
   margin: 0;
-}
-
-.goal-form .form-field {
-  min-width: 0;
-  width: 100%;
 }
 
 .span-full {
   grid-column: 1 / -1;
 }
 
+.form-field,
 label {
   display: grid;
   align-content: start;
   gap: 6px;
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
 
+/* =========================================================
+   6. INPUTS AND BUTTONS
+   ========================================================= */
+
 input,
+select,
 button {
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.89rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
-input {
+input,
+select {
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
   box-shadow: var(--pm-shadow-xs);
 }
 
 input::placeholder {
-  color: #94a3b8;
+  color: var(--pm-text-muted);
 }
 
-input:hover:not(:disabled) {
-  border-color: #94a3b8;
+input:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: #687897;
 }
 
 input:focus-visible,
+select:focus-visible,
 button:focus-visible {
   outline: none;
   border-color: var(--pm-primary);
@@ -221,15 +245,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: var(--pm-border);
+  border-color: var(--pm-border-strong);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
-  border-color: var(--pm-border-strong);
+  border-color: #526483;
+  background: var(--pm-surface-hover);
 }
 
 button.primary {
@@ -240,7 +264,7 @@ button.primary {
 
 button.primary:hover:not(:disabled) {
   background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  box-shadow: 0 4px 12px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -249,19 +273,20 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 0.55;
+  cursor: not-allowed;
   transform: none;
 }
 
 .actions {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING & RETRY STATES
+   7. LOADING AND EMPTY STATES
    ========================================================= */
+
 .state-box {
   display: flex;
   flex-direction: column;
@@ -297,185 +322,215 @@ button:disabled {
 }
 
 /* =========================================================
-   6. GOAL CARDS LIST & PROGRESS BARS
+   8. GOAL CARDS
    ========================================================= */
+
 .goal-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 16px;
-  list-style: none;
-  padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
   margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .goal-item {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 16px 18px;
-  border: 1.5px solid var(--pm-border-strong);
-  border-left: 4px solid var(--pm-primary);
-  border-radius: 12px;
-  background: var(--pm-surface);
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.05);
-  overflow-wrap: anywhere;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 0;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--pm-border);
+  border-left: 3px solid var(--pm-primary);
+  border-radius: 10px;
+  background: var(--pm-surface-subtle);
+  box-shadow: var(--pm-shadow-xs);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .goal-item:hover {
-  border-color: #94a3b8;
+  border-color: var(--pm-border-strong);
   border-left-color: var(--pm-primary);
-  box-shadow: 0 6px 14px rgb(15 23 42 / 0.08);
+  background: var(--pm-surface-muted);
+  box-shadow: var(--pm-shadow-sm);
 }
 
 .goal-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 14px;
 }
 
 .goal-title {
+  min-width: 0;
   color: var(--pm-text);
-  font-size: 0.98rem;
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .status {
   flex-shrink: 0;
-  padding: 3px 10px;
-  border: 1px solid var(--pm-primary-border);
+  padding: 4px 10px;
+  border: 1px solid var(--pm-border);
   border-radius: 999px;
-  background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
   font-size: 0.74rem;
   font-weight: 650;
   text-transform: capitalize;
 }
 
+/* =========================================================
+   9. GOAL PROGRESS
+   ========================================================= */
+
 .goal-progress-block {
-  margin-bottom: 14px;
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--pm-border);
+  border-radius: 9px;
+  background: var(--pm-surface);
 }
 
 .goal-metric-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 12px;
 }
 
 .goal-metric {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
-  font-size: 0.85rem;
   color: var(--pm-text-muted);
+  font-size: 0.82rem;
 }
 
 .goal-metric strong {
   color: var(--pm-text);
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 750;
-  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 .goal-percent {
-  color: var(--pm-primary);
-  font-size: 0.8rem;
-  font-weight: 700;
+  color: #a5b4fc;
+  font-size: 0.9rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-track {
   width: 100%;
   height: 8px;
-  border-radius: 999px;
-  background: var(--pm-surface-muted);
   overflow: hidden;
+  border: 1px solid var(--pm-border);
+  border-radius: 999px;
+  background: #202b40;
 }
 
 .progress-fill {
   height: 100%;
+  min-width: 0;
   max-width: 100%;
-  border-radius: 999px;
-  background: var(--pm-primary);
-  transition: width 0.25s ease;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #8b85ff);
+  box-shadow: 0 0 10px rgb(99 102 241 / 0.25);
+  transition: width 0.35s ease;
 }
+
+/* =========================================================
+   10. GOAL FOOTER AND ACTIONS
+   ========================================================= */
 
 .goal-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: auto;
+  gap: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--pm-border);
 }
-.btn-linked-tasks,
-.btn-edit,
-.btn-delete {
-  min-height: 34px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-button.danger {
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-}
 
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
-}
-.btn-linked-tasks {
-  border-color: var(--pm-border-strong);
-  background: var(--pm-surface);
-  color: var(--pm-text);
-}
-
-.btn-linked-tasks:hover:not(:disabled) {
-  border-color: var(--pm-primary);
-  background: var(--pm-primary-soft);
-  color: var(--pm-primary);
-}
-.goal-item-actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
-.btn-edit {
-  min-height: 34px;
-  padding: 5px 12px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-  font-size: 0.82rem;
-}
-
-.btn-edit:hover:not(:disabled) {
-  color: var(--pm-text);
-}
 .goal-due {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--pm-text-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.78rem;
 }
 
+.goal-item-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.goal-item-actions button {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.btn-linked-tasks {
+  border-color: var(--pm-primary-border);
+  background: var(--pm-primary-soft);
+  color: #c7d2fe;
+}
+
+.btn-linked-tasks:hover:not(:disabled) {
+  border-color: var(--pm-primary);
+  background: rgb(99 102 241 / 0.22);
+}
+
+.btn-edit {
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+.btn-edit:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  color: #c7d2fe;
+}
+
+.btn-delete.danger {
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
+}
+
+.btn-delete.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
+}
+
+/* =========================================================
+   11. EMPTY GOAL STATE
+   ========================================================= */
+
 .empty-goal {
-  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  grid-column: 1 / -1;
+  gap: 9px;
   padding: 32px 20px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 12px;
@@ -487,58 +542,35 @@ button.danger:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--pm-border);
-  border-radius: 10px;
-  background: var(--pm-surface);
-  color: var(--pm-text-muted);
+  border-radius: 11px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-primary);
 }
 
 .empty-title {
   margin: 0;
-  font-weight: 650;
   color: var(--pm-text);
+  font-weight: 650;
 }
 
 .empty-sub {
-  margin: 0;
   max-width: 420px;
-  font-size: 0.84rem;
+  margin: 0;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
 }
+
 /* =========================================================
-   7. LINKED TASKS DRAWER
+   12. LINKED TASKS PANEL
    ========================================================= */
-select {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 8px 13px;
-  border: 1px solid var(--pm-border-strong);
-  border-radius: 8px;
-  background: var(--pm-surface);
-  color: var(--pm-text);
-  font: inherit;
-  font-size: 0.89rem;
-  box-shadow: var(--pm-shadow-xs);
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-select:hover:not(:disabled) {
-  border-color: #94a3b8;
-}
-
-select:focus-visible {
-  outline: none;
-  border-color: var(--pm-primary);
-  box-shadow: 0 0 0 3px var(--pm-primary-soft);
-}
 
 .goal-links {
-  margin-top: 22px;
-  padding: clamp(16px, 3vw, 22px);
+  margin-top: 18px;
+  padding: clamp(14px, 2.5vw, 20px);
   border: 1px solid var(--pm-primary-border);
   border-radius: 12px;
   background: var(--pm-surface-subtle);
@@ -558,6 +590,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .goal-links-icon {
@@ -565,61 +598,68 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--pm-primary-border);
-  border-radius: 8px;
-  background: var(--pm-surface);
+  border-radius: 9px;
+  background: var(--pm-primary-soft);
   color: var(--pm-primary);
 }
 
-.goal-links-header h4 {
-  font-size: 1.02rem;
+.goal-links-title h4 {
+  color: var(--pm-text);
+  font-size: 0.96rem;
   font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .drawer-goal-pill {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 2px 10px;
+  display: inline;
+  padding: 2px 7px;
   border: 1px solid var(--pm-primary-border);
-  border-radius: 7px;
-  background: var(--pm-surface);
-  color: var(--pm-primary);
-  font-weight: 700;
+  border-radius: 5px;
+  background: var(--pm-primary-soft);
+  color: #a5b4fc;
+  font-size: 0.85em;
 }
 
 .goal-links-sub {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .goal-count-pill {
-  padding: 3px 10px;
+  flex-shrink: 0;
+  padding: 5px 10px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 999px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #c7d2fe;
   font-size: 0.76rem;
   font-weight: 700;
 }
 
-/* Link Task Form Bar */
+/* =========================================================
+   13. LINK TASK FORM
+   ========================================================= */
+
 .goal-link-bar {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 14px;
   padding: 14px;
   border: 1px solid var(--pm-border);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--pm-surface);
 }
 
 .link-task-field {
-  flex: 1 1 240px;
+  flex: 1 1 220px;
   min-width: 0;
 }
 
@@ -628,27 +668,41 @@ select:focus-visible {
   min-width: 110px;
 }
 
+.link-task-field select,
+.link-weight-field input {
+  width: 100%;
+}
+
 .link-submit-wrap {
+  display: flex;
   flex: 0 0 auto;
+  align-items: center;
+}
+
+.link-submit-wrap button {
+  min-height: 40px;
 }
 
 .all-linked-note {
   margin: 14px 0 0;
-  padding: 10px 14px;
+  padding: 12px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 8px;
   background: var(--pm-surface);
   color: var(--pm-text-muted);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
-/* Linked Tasks List */
+/* =========================================================
+   14. LINKED TASK LIST
+   ========================================================= */
+
 .goal-link-list {
   display: grid;
-  gap: 8px;
-  list-style: none;
-  margin: 16px 0 0;
+  gap: 9px;
+  margin: 14px 0 0;
   padding: 0;
+  list-style: none;
 }
 
 .goal-link-item {
@@ -656,136 +710,173 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 16px;
+  gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--pm-border);
   border-radius: 9px;
   background: var(--pm-surface);
-  box-shadow: var(--pm-shadow-xs);
-  overflow-wrap: anywhere;
-  transition: border-color 0.15s ease;
-}
-
-.goal-link-item:hover {
-  border-color: var(--pm-border-strong);
 }
 
 .link-item-info {
   display: flex;
   align-items: center;
+  flex: 1 1 200px;
   flex-wrap: wrap;
-  gap: 10px;
-  flex: 1 1 220px;
+  gap: 9px;
   min-width: 0;
+}
+
+.link-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pm-primary);
+  box-shadow: 0 0 8px rgb(99 102 241 / 0.35);
+}
+
+.link-task-title {
+  min-width: 0;
+  color: var(--pm-text);
+  font-size: 0.87rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.weight-pill {
+  padding: 3px 8px;
+  border: 1px solid var(--pm-border);
+  border-radius: 999px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
 }
 
 .link-item-controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
   margin-left: auto;
 }
 
 .weight-update-form {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
   margin: 0;
 }
 
 .inline-weight-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--pm-text-secondary);
+  display: grid;
+  gap: 4px;
+  color: var(--pm-text-muted);
+  font-size: 0.73rem;
 }
 
 .inline-weight-label input {
-  width: 84px;
+  width: 100px;
   min-height: 32px;
-  padding: 4px 9px;
-  font-size: 0.84rem;
+  padding: 5px 8px;
+  font-size: 0.8rem;
+}
+
+.btn-save-weight,
+.btn-remove-link {
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 0.77rem;
 }
 
 .btn-save-weight {
-  min-height: 32px;
-  padding: 5px 11px;
   border-color: var(--pm-primary-border);
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
-  font-size: 0.8rem;
-  white-space: nowrap;
+  color: #c7d2fe;
 }
 
 .btn-save-weight:hover:not(:disabled) {
   border-color: var(--pm-primary);
-  background: var(--pm-primary);
-  color: #ffffff;
+  background: rgb(99 102 241 / 0.22);
 }
 
 .btn-remove-link {
-  min-height: 32px;
-  padding: 5px 11px;
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-  font-size: 0.8rem;
-  white-space: nowrap;
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
 }
 
 .btn-remove-link:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
-}
-
-.link-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--pm-primary);
-}
-
-.link-task-title {
-  color: var(--pm-text);
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.weight-pill {
-  padding: 2px 9px;
-  border: 1px solid var(--pm-primary-border);
-  border-radius: 999px;
-  background: var(--pm-primary-soft);
-  color: var(--pm-primary);
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.btn-remove-link {
-  min-height: 32px;
-  padding: 5px 11px;
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-  font-size: 0.8rem;
-}
-
-.btn-remove-link:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
 }
 
 .empty-goal-links {
-  padding: 24px 16px;
+  padding: 18px;
   border: 1px dashed var(--pm-border-strong);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--pm-surface);
   color: var(--pm-text-muted);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   text-align: center;
+}
+
+/* =========================================================
+   15. RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (max-width: 650px) {
+  .goal-panel {
+    padding: 16px;
+  }
+
+  .goal-header {
+    align-items: flex-start;
+  }
+
+  .goal-list {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-footer {
+    align-items: flex-start;
+  }
+
+  .goal-item-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .goal-links-header {
+    align-items: flex-start;
+  }
+
+  .goal-link-bar {
+    align-items: stretch;
+  }
+
+  .link-task-field,
+  .link-weight-field {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .link-submit-wrap,
+  .link-submit-wrap button {
+    width: 100%;
+  }
+
+  .goal-link-item {
+    align-items: flex-start;
+  }
+
+  .link-item-controls {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
 }

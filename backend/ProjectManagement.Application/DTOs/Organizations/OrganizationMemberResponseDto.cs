@@ -13,4 +13,6 @@ public class OrganizationMemberResponseDto
     public string Status { get; set; } = string.Empty;
 
     public DateTimeOffset JoinedAt { get; set; }
+
+      public string RoleName { get; set; } = string.Empty;
 }
