@@ -1,37 +1,51 @@
+
 /* =========================================================
-   1. DESIGN TOKENS & HOST
+   1. DARK PROFESSIONAL DESIGN TOKENS
    ========================================================= */
+
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-surface: #111a2e;
+  --pm-surface-subtle: #0d1729;
+  --pm-surface-muted: #1a2740;
+  --pm-surface-hover: #202e49;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #26344e;
+  --pm-border-strong: #354563;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #e8edf7;
+  --pm-text-secondary: #b3bfd3;
+  --pm-text-muted: #8290a8;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #7775ff;
+  --pm-primary-hover: #625ff0;
+  --pm-primary-soft: rgb(99 102 241 / 0.13);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.10);
+  --pm-success-border: rgb(16 185 129 / 0.30);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.10);
+  --pm-error-border: rgb(248 113 113 / 0.30);
+  --pm-error-text: #fca5a5;
+
+  --pm-danger: #f87171;
+  --pm-danger-bg: rgb(239 68 68 / 0.10);
+  --pm-danger-border: rgb(248 113 113 / 0.30);
+
+  --pm-shadow-xs: 0 1px 3px rgb(0 0 0 / 0.15);
+  --pm-shadow-sm: 0 5px 16px rgb(0 0 0 / 0.20);
 
   display: block;
+  min-width: 0;
   margin-top: 20px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--pm-text);
 }
+
+/* =========================================================
+   2. MAIN PANEL
+   ========================================================= */
 
 .milestone-panel {
   box-sizing: border-box;
@@ -43,8 +57,9 @@
 }
 
 /* =========================================================
-   2. PANEL HEADER
+   3. PANEL HEADER
    ========================================================= */
+
 .milestone-header,
 .milestone-actions {
   display: flex;
@@ -91,14 +106,15 @@ h3 {
 }
 
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.84rem;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS & NOTICES
    ========================================================= */
+
 .error,
 .notice {
   display: flex;
@@ -129,8 +145,9 @@ h3 {
 }
 
 /* =========================================================
-   4. CREATE MILESTONE DRAWER FORM
+   5. CREATE / EDIT MILESTONE FORM
    ========================================================= */
+
 .drawer-card {
   margin-top: 18px;
   padding: clamp(16px, 3vw, 22px);
@@ -150,11 +167,11 @@ h3 {
 
 .drawer-header p {
   margin: 4px 0 0;
-  font-size: 0.84rem;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
 }
 
-form.milestone-form {
+.drawer-card form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 14px;
@@ -169,9 +186,9 @@ label {
   display: grid;
   align-content: start;
   gap: 6px;
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
 
 small {
@@ -188,11 +205,15 @@ button {
   padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.89rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 input,
@@ -202,12 +223,12 @@ select {
 }
 
 input::placeholder {
-  color: #94a3b8;
+  color: var(--pm-text-muted);
 }
 
 input:hover:not(:disabled),
 select:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: #687897;
 }
 
 input:focus-visible,
@@ -223,15 +244,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: var(--pm-border);
+  border-color: var(--pm-border-strong);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
-  border-color: var(--pm-border-strong);
+  border-color: #526483;
+  background: var(--pm-surface-hover);
 }
 
 button.primary {
@@ -242,7 +263,7 @@ button.primary {
 
 button.primary:hover:not(:disabled) {
   background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  box-shadow: 0 4px 12px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -251,19 +272,20 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 0.55;
+  cursor: not-allowed;
   transform: none;
 }
 
 .milestone-actions {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING & RETRY STATES
+   6. LOADING & RETRY STATES
    ========================================================= */
+
 .state-box {
   display: flex;
   flex-direction: column;
@@ -299,14 +321,15 @@ button:disabled {
 }
 
 /* =========================================================
-   6. MILESTONE CARDS LIST & EMPTY STATE
+   7. MILESTONE LIST & CARDS
    ========================================================= */
+
 .milestone-list {
   display: grid;
   gap: 10px;
-  list-style: none;
-  padding: 0;
   margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .milestone-item {
@@ -319,21 +342,26 @@ button:disabled {
   border: 1px solid var(--pm-border);
   border-left: 3px solid var(--pm-primary);
   border-radius: 10px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-subtle);
   box-shadow: var(--pm-shadow-xs);
   overflow-wrap: anywhere;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .milestone-item:hover {
   border-color: var(--pm-border-strong);
   border-left-color: var(--pm-primary);
+  background: var(--pm-surface-muted);
   box-shadow: var(--pm-shadow-sm);
 }
 
 .milestone-info {
   display: flex;
   align-items: center;
+  flex: 1 1 auto;
   gap: 12px;
   min-width: 0;
 }
@@ -371,11 +399,11 @@ button:disabled {
 }
 
 .phase-tag {
-  padding: 2px 8px;
+  padding: 3px 8px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #a5b4fc;
   font-size: 0.75rem;
   font-weight: 650;
 }
@@ -401,6 +429,51 @@ button:disabled {
   text-transform: capitalize;
 }
 
+/* =========================================================
+   8. MILESTONE ACTIONS
+   ========================================================= */
+
+.milestone-item-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.milestone-item-actions button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.btn-edit {
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+.btn-edit:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  color: #c7d2fe;
+}
+
+button.danger {
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
+}
+
+/* =========================================================
+   9. EMPTY MILESTONE STATE
+   ========================================================= */
+
 .empty-milestone {
   display: flex;
   flex-direction: column;
@@ -418,70 +491,38 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--pm-border);
-  border-radius: 10px;
-  background: var(--pm-surface);
-  color: var(--pm-text-muted);
+  border-radius: 11px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-primary);
 }
 
 .empty-title {
   margin: 0;
-  font-weight: 650;
   color: var(--pm-text);
+  font-weight: 650;
 }
 
 .empty-sub {
-  margin: 0;
   max-width: 420px;
-  font-size: 0.84rem;
+  margin: 0;
   color: var(--pm-text-muted);
-}.milestone-item-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;              /* Space between status badge, Edit, and Delete buttons */
-  margin-left: auto;      /* Pushes the action group cleanly to the right */
+  font-size: 0.84rem;
+  line-height: 1.6;
 }
 
-.milestone-item-actions .status {
-  margin-right: 4px;      /* Extra separation between the status pill and action buttons */
-}
-
-.btn-edit,
-.btn-delete {
-  min-height: 36px;
-  padding: 6px 14px;
-  font-size: 0.82rem;
-}
-
-.btn-edit {
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-}
-
-.btn-edit:hover:not(:disabled) {
-  color: var(--pm-text);
-}
-
-button.danger {
-  border-color: #e5b6b6;
-  color: #9f2424;
-}
-
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-}
 /* =========================================================
-   MILESTONE DELIVERABLES BUTTON & INLINE DRAWER
+   10. VIEW DELIVERABLES BUTTON
    ========================================================= */
+
 .btn-view-deliverables {
-  min-height: 34px;
-  padding: 5px 12px;
+  min-height: 36px;
+  padding: 6px 12px;
   border-color: var(--pm-border-strong);
-  background: var(--pm-surface);
-  color: var(--pm-text);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
   font-size: 0.82rem;
   white-space: nowrap;
 }
@@ -489,7 +530,7 @@ button.danger:hover:not(:disabled) {
 .btn-view-deliverables:hover:not(:disabled) {
   border-color: var(--pm-primary);
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #c7d2fe;
 }
 
 .btn-view-deliverables.is-active {
@@ -498,7 +539,14 @@ button.danger:hover:not(:disabled) {
   color: #ffffff;
 }
 
+/* =========================================================
+   11. DELIVERABLE PANEL
+   ========================================================= */
+
 .deliverable-panel {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
   margin-top: 14px;
   padding: clamp(14px, 2.5vw, 18px);
   border: 1px solid var(--pm-primary-border);
@@ -532,12 +580,11 @@ button.danger:hover:not(:disabled) {
   height: 30px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-primary);
 }
 
 .deliverable-header h4 {
-  margin: 0;
   color: var(--pm-text);
   font-size: 0.96rem;
   font-weight: 700;
@@ -546,16 +593,16 @@ button.danger:hover:not(:disabled) {
 .drawer-milestone-pill {
   display: inline-block;
   margin-left: 4px;
-  padding: 1px 8px;
+  padding: 2px 8px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
-  background: var(--pm-surface);
-  color: var(--pm-primary);
+  background: var(--pm-primary-soft);
+  color: #a5b4fc;
   font-weight: 700;
 }
 
 .deliverable-sub {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.8rem;
 }
@@ -563,7 +610,7 @@ button.danger:hover:not(:disabled) {
 .btn-close-drawer {
   min-height: 32px;
   padding: 4px 10px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text-secondary);
   font-size: 0.8rem;
 }
@@ -573,7 +620,10 @@ button.danger:hover:not(:disabled) {
   color: var(--pm-text);
 }
 
-/* Create Deliverable Form Bar */
+/* =========================================================
+   12. DELIVERABLE FORM
+   ========================================================= */
+
 .deliverable-form-bar {
   display: flex;
   align-items: flex-end;
@@ -602,6 +652,11 @@ button.danger:hover:not(:disabled) {
   min-width: 145px;
 }
 
+.deliverable-status-field {
+  flex: 0 1 165px;
+  min-width: 145px;
+}
+
 .deliverable-name-field input,
 .deliverable-date-field input,
 .deliverable-status-field select {
@@ -610,47 +665,30 @@ button.danger:hover:not(:disabled) {
   max-width: 100%;
   min-width: 0;
 }
-.deliverable-status-field select {
-  min-height: 40px;
-  padding: 8px 13px;
-  border: 1px solid var(--pm-border-strong);
-  border-radius: 8px;
-  background: var(--pm-surface);
-  color: var(--pm-text);
-  font: inherit;
-  font-size: 0.89rem;
-  box-shadow: var(--pm-shadow-xs);
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.deliverable-status-field select:hover:not(:disabled) {
-  border-color: #94a3b8;
-}
-
-.deliverable-status-field select:focus-visible {
-  outline: none;
-  border-color: var(--pm-primary);
-  box-shadow: 0 0 0 3px var(--pm-primary-soft);
-}
 
 .deliverable-submit-wrap {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   gap: 8px;
-  flex: 0 0 auto;
-}
-.deliverable-submit-wrap {
-  flex: 0 0 auto;
 }
 
-/* Deliverables List */
+.btn-cancel-deliverable {
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+/* =========================================================
+   13. DELIVERABLE LIST
+   ========================================================= */
+
 .deliverable-list {
   display: grid;
   gap: 8px;
-  list-style: none;
   margin: 14px 0 0;
   padding: 0;
+  list-style: none;
 }
 
 .deliverable-item {
@@ -665,6 +703,11 @@ button.danger:hover:not(:disabled) {
   background: var(--pm-surface);
   box-shadow: var(--pm-shadow-xs);
   overflow-wrap: anywhere;
+}
+
+.deliverable-item.is-being-edited {
+  border-color: var(--pm-primary);
+  background: var(--pm-primary-soft);
 }
 
 .deliverable-item-main {
@@ -688,6 +731,14 @@ button.danger:hover:not(:disabled) {
   font-weight: 600;
 }
 
+.deliverable-item-right {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .deliverable-item-meta {
   display: inline-flex;
   align-items: center;
@@ -696,11 +747,11 @@ button.danger:hover:not(:disabled) {
 }
 
 .deliverable-status-pill {
-  padding: 2px 9px;
+  padding: 3px 9px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 999px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #a5b4fc;
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: capitalize;
@@ -710,7 +761,7 @@ button.danger:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
+  padding: 3px 9px;
   border: 1px solid var(--pm-border);
   border-radius: 999px;
   background: var(--pm-surface-subtle);
@@ -719,42 +770,6 @@ button.danger:hover:not(:disabled) {
   font-weight: 500;
 }
 
-.empty-deliverables {
-  padding: 20px 14px;
-  border: 1px dashed var(--pm-border-strong);
-  border-radius: 9px;
-  background: var(--pm-surface);
-  color: var(--pm-text-muted);
-  font-size: 0.85rem;
-  text-align: center;
-}
-.deliverable-item.is-being-edited {
-  border-color: var(--pm-primary);
-  background: var(--pm-primary-soft);
-}
-
-.deliverable-item-right {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.btn-edit-deliverable {
-  min-height: 30px;
-  padding: 4px 10px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-  font-size: 0.78rem;
-  white-space: nowrap;
-}
-
-.btn-edit-deliverable:hover:not(:disabled) {
-  border-color: var(--pm-border-strong);
-  background: var(--pm-surface-muted);
-  color: var(--pm-text);
-}
 .deliverable-item-actions {
   display: inline-flex;
   align-items: center;
@@ -769,13 +784,83 @@ button.danger:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-button.danger {
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
+.btn-edit-deliverable {
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
 }
 
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
+.btn-edit-deliverable:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  color: #c7d2fe;
+}
+
+.btn-delete-deliverable.danger {
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
+}
+
+.btn-delete-deliverable.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
+}
+
+.empty-deliverables {
+  padding: 20px 14px;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: 9px;
+  background: var(--pm-surface);
+  color: var(--pm-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* =========================================================
+   14. RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (max-width: 650px) {
+  .milestone-panel {
+    padding: 16px;
+  }
+
+  .milestone-header {
+    align-items: flex-start;
+  }
+
+  .milestone-info {
+    width: 100%;
+  }
+
+  .milestone-item-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .deliverable-item-right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .deliverable-form-bar {
+    align-items: stretch;
+  }
+
+  .deliverable-name-field,
+  .deliverable-date-field,
+  .deliverable-status-field {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .deliverable-submit-wrap {
+    width: 100%;
+  }
+
+  .deliverable-submit-wrap button {
+    flex: 1 1 auto;
+  }
 }

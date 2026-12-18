@@ -1,49 +1,57 @@
+
 /* =========================================================
    1. DESIGN TOKENS & HOST
    ========================================================= */
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-surface: #111827;
+  --pm-surface-subtle: #172033;
+  --pm-surface-muted: #1e293b;
+  --pm-surface-elevated: #202c40;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #2a374b;
+  --pm-border-strong: #3a4960;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #f1f5f9;
+  --pm-text-secondary: #cbd5e1;
+  --pm-text-muted: #94a3b8;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #818cf8;
+  --pm-primary-hover: #6366f1;
+  --pm-primary-soft: rgb(99 102 241 / 0.14);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.10);
+  --pm-success-border: rgb(16 185 129 / 0.30);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.10);
+  --pm-error-border: rgb(248 113 113 / 0.30);
+  --pm-error-text: #fca5a5;
+
+  --pm-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.18);
+  --pm-shadow-sm: 0 4px 14px rgb(0 0 0 / 0.18);
+  --pm-shadow-md: 0 10px 25px rgb(0 0 0 / 0.24);
 
   display: block;
   margin-top: 20px;
+  color: var(--pm-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* =========================================================
+   2. MAIN PANEL
+   ========================================================= */
 .retro-panel {
   box-sizing: border-box;
   padding: clamp(18px, 3vw, 24px);
   border: 1px solid var(--pm-border);
   border-radius: 14px;
   background: var(--pm-surface);
-  box-shadow: var(--pm-shadow-xs);
+  box-shadow: var(--pm-shadow-sm);
 }
 
 /* =========================================================
-   2. PANEL HEADER
+   3. PANEL HEADER
    ========================================================= */
 .retro-header,
 .actions {
@@ -70,10 +78,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: 1px solid var(--pm-primary-border);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--pm-primary-soft);
   color: var(--pm-primary);
 }
@@ -91,22 +99,23 @@ h3 {
 }
 
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS & NOTICES
    ========================================================= */
 .error,
 .notice {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin: 16px 0 0;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-radius: 9px;
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -129,7 +138,7 @@ h3 {
 }
 
 /* =========================================================
-   4. CREATE RETROSPECTIVE DRAWER FORM
+   5. CREATE / EDIT RETROSPECTIVE FORM
    ========================================================= */
 .drawer-card {
   margin-top: 18px;
@@ -140,7 +149,7 @@ h3 {
 }
 
 .drawer-header {
-  margin-bottom: 16px;
+  margin-bottom: 17px;
 }
 
 .drawer-header h4 {
@@ -149,9 +158,10 @@ h3 {
 }
 
 .drawer-header p {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
+  margin: 5px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 form.retro-form {
@@ -174,10 +184,10 @@ form.retro-form {
 label {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 7px;
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
 
 input,
@@ -189,11 +199,15 @@ button {
   padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.89rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 input,
@@ -205,21 +219,32 @@ textarea {
   box-shadow: var(--pm-shadow-xs);
 }
 
+input,
 textarea {
-  min-height: 96px;
+  color-scheme: dark;
+}
+
+select option {
+  background: var(--pm-surface);
+  color: var(--pm-text);
+}
+
+textarea {
+  min-height: 100px;
   resize: vertical;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #94a3b8;
+  color: #718096;
 }
 
 input:hover:not(:disabled),
 select:hover:not(:disabled),
 textarea:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: #64748b;
+  background: var(--pm-surface-elevated);
 }
 
 input:focus-visible,
@@ -236,26 +261,29 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: var(--pm-border);
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
-  border-color: var(--pm-border-strong);
+  border-color: #64748b;
+  background: var(--pm-surface-elevated);
+  color: var(--pm-text);
 }
 
 button.primary {
   border-color: transparent;
-  background: var(--pm-primary);
+  background: var(--pm-primary-hover);
   color: #ffffff;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  background: #4f46e5;
+  box-shadow: 0 4px 14px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -264,222 +292,29 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 0.55;
+  cursor: not-allowed;
   transform: none;
 }
 
 .actions {
-  padding-top: 8px;
+  padding-top: 15px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING & RETRY STATES
+   6. LOCKED SPRINT FIELD
    ========================================================= */
-.state-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 32px 20px;
-  border: 1px dashed var(--pm-border-strong);
-  border-radius: 12px;
-  background: var(--pm-surface-subtle);
-  text-align: center;
-}
-
-.state-box p {
-  margin: 0;
-  color: var(--pm-text-secondary);
-}
-
-.spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--pm-primary-soft);
-  border-top-color: var(--pm-primary);
-  border-radius: 50%;
-  animation: pm-spin 0.75s linear infinite;
-}
-
-@keyframes pm-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* =========================================================
-   6. RETROSPECTIVE CARDS LIST
-   ========================================================= */
-.retro-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 16px;
-  list-style: none;
-  padding: 0;
-  margin: 18px 0 0;
-}
-
-.retro-item {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding: 16px 18px;
-  border: 1.5px solid var(--pm-border-strong);
-  border-left: 4px solid var(--pm-primary);
-  border-radius: 12px;
-  background: var(--pm-surface);
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.05);
-  overflow-wrap: anywhere;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.retro-item:hover {
-  border-color: #94a3b8;
-  border-left-color: var(--pm-primary);
-  box-shadow: 0 6px 14px rgb(15 23 42 / 0.08);
-}
-
-.retro-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.retro-title {
-  color: var(--pm-text);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.sprint-pill {
-  flex-shrink: 0;
-  padding: 3px 10px;
-  border: 1px solid var(--pm-primary-border);
-  border-radius: 999px;
-  background: var(--pm-primary-soft);
-  color: var(--pm-primary);
-  font-size: 0.74rem;
-  font-weight: 650;
-}
-
-.notes {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--pm-border);
-  border-radius: 8px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-  font-size: 0.87rem;
-  line-height: 1.55;
-  white-space: pre-wrap;
-}
-
-.retro-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--pm-border);
-}
-
-.retro-item-actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.btn-edit,
-.btn-delete {
-  min-height: 34px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-
-button.danger {
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-}
-
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
-}
-.btn-edit:hover:not(:disabled) {
-  color: var(--pm-text);
-}
-
-.retro-date {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--pm-text-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.empty-retro {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 32px 20px;
-  border: 1px dashed var(--pm-border-strong);
-  border-radius: 12px;
-  background: var(--pm-surface-subtle);
-  text-align: center;
-}
-
-.empty-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--pm-border);
-  border-radius: 10px;
-  background: var(--pm-surface);
-  color: var(--pm-text-muted);
-}
-
-.empty-title {
-  margin: 0;
-  font-weight: 650;
-  color: var(--pm-text);
-}
-
-.empty-sub {
-  margin: 0;
-  max-width: 420px;
-  font-size: 0.84rem;
-  color: var(--pm-text-muted);
-}
 .locked-sprint-field {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 7px;
 }
 
 .field-caption {
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
 
 .locked-sprint-badge {
@@ -499,4 +334,300 @@ button.danger:hover:not(:disabled) {
 
 .locked-sprint-badge strong {
   font-weight: 700;
+}
+
+/* =========================================================
+   7. LOADING & RETRY STATES
+   ========================================================= */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 34px 20px;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: 12px;
+  background: var(--pm-surface-subtle);
+  text-align: center;
+}
+
+.state-box p {
+  margin: 0;
+  color: var(--pm-text-secondary);
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid var(--pm-primary-soft);
+  border-top-color: var(--pm-primary);
+  border-radius: 50%;
+  animation: pm-spin 0.75s linear infinite;
+}
+
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   8. RETROSPECTIVE CARDS
+   ========================================================= */
+.retro-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+
+.retro-item {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 17px 18px;
+  border: 1px solid var(--pm-border);
+  border-left: 3px solid var(--pm-primary);
+  border-radius: 11px;
+  background: var(--pm-surface-subtle);
+  box-shadow: var(--pm-shadow-xs);
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.retro-item:hover {
+  border-color: var(--pm-border-strong);
+  border-left-color: var(--pm-primary);
+  background: var(--pm-surface-elevated);
+  box-shadow: var(--pm-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.retro-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.retro-title {
+  min-width: 0;
+  color: var(--pm-text);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sprint-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--pm-primary-border);
+  border-radius: 999px;
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+  font-size: 0.73rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.notes {
+  margin: 0 0 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--pm-border);
+  border-radius: 8px;
+  background: var(--pm-surface);
+  color: var(--pm-text-secondary);
+  font-size: 0.87rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.retro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--pm-border);
+}
+
+.retro-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pm-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.retro-date svg {
+  flex-shrink: 0;
+  color: var(--pm-text-muted);
+}
+
+/* =========================================================
+   9. CARD ACTIONS
+   ========================================================= */
+.retro-item-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.btn-edit,
+.btn-delete {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.btn-edit {
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+.btn-edit:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  background: var(--pm-primary-soft);
+  color: var(--pm-primary);
+}
+
+button.danger {
+  border-color: rgb(248 113 113 / 0.3);
+  background: rgb(239 68 68 / 0.08);
+  color: #fca5a5;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.17);
+  color: #fecaca;
+}
+
+/* =========================================================
+   10. EMPTY STATE
+   ========================================================= */
+.empty-retro {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 36px 20px;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: 12px;
+  background: var(--pm-surface-subtle);
+  text-align: center;
+}
+
+.empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--pm-border);
+  border-radius: 11px;
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-muted);
+}
+
+.empty-title {
+  margin: 0;
+  color: var(--pm-text);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.empty-sub {
+  max-width: 420px;
+  margin: 0;
+  color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   11. RESPONSIVE LAYOUT
+   ========================================================= */
+@media (max-width: 650px) {
+  .retro-panel {
+    padding: 15px;
+  }
+
+  .retro-header {
+    align-items: flex-start;
+  }
+
+  .header-title-group {
+    align-items: flex-start;
+  }
+
+  .retro-header > button {
+    width: 100%;
+  }
+
+  .retro-list {
+    grid-template-columns: 1fr;
+  }
+
+  .retro-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .retro-footer {
+    align-items: flex-start;
+  }
+
+  .retro-item-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .retro-item-actions button {
+    flex: 1;
+  }
+
+  .actions {
+    align-items: stretch;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-item,
+  button,
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 1.5s;
+  }
 }
