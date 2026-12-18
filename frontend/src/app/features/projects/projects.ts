@@ -367,6 +367,31 @@ export class Projects implements OnInit {
     }
   }
 
+  async unarchiveProject(project: Project): Promise<void> {
+    if (this.loading() || this.saving() || this.showForm() || project.status !== 'Archived') {
+      return;
+    }
+
+    this.error.set('');
+    this.notice.set('');
+    this.saving.set(true);
+
+    try {
+      const restored = await firstValueFrom(
+        this.http.post<Project>(`${this.url}/${project.id}/restore`, null, this.options),
+      );
+
+      this.projects.update((items) =>
+        items.map((item) => (item.id === restored.id ? restored : item)),
+      );
+      this.notice.set(`${restored.name} was restored.`);
+    } catch (error) {
+      this.error.set(this.requestError(error, 'Could not restore the project.'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
   private requestError(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 401) {
