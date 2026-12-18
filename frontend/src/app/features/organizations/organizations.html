@@ -140,10 +140,12 @@
             }
 
             @case ('projects') {
-              <app-projects
-                [organizationId]="current.id"
-                [accessToken]="accessToken()"
-              ></app-projects>
+             <app-projects
+              [organizationId]="current.id"
+              [accessToken]="accessToken()"
+              [userId]="userId()"
+              [organizationRole]="currentUserRole()!"
+            ></app-projects>
             }
 
             @case ('people') {
