@@ -1,5 +1,4 @@
-﻿
-using ProjectManagement.Application.Interfaces;
+﻿using ProjectManagement.Application.Interfaces;
 
 namespace ProjectManagement.Application.Services;
 
@@ -7,7 +6,8 @@ public class OrganizationAuthorizationService(
     IOrganizationMemberRepository memberRepository,
     IMemberRoleRepository memberRoleRepository,
     IRolePermissionRepository rolePermissionRepository,
-    IPermissionRepository permissionRepository)
+    IPermissionRepository permissionRepository,
+    IRoleRepository roleRepository)
     : IOrganizationAuthorizationService
 {
     public async Task<bool> HasPermissionAsync(
@@ -15,7 +15,6 @@ public class OrganizationAuthorizationService(
         Guid userId,
         string permissionCode)
     {
-        // 1. Find the user's active organization membership.
         var membership =
             await memberRepository.GetByOrganizationAndUserAsync(
                 organizationId,
@@ -24,12 +23,10 @@ public class OrganizationAuthorizationService(
         if (membership is null)
             return false;
 
-        // 2. Get the roles assigned to this membership.
         var memberRoles =
             await memberRoleRepository.GetByOrganizationMemberIdAsync(
                 membership.Id);
 
-        // 3. Check the permissions attached to each role.
         foreach (var memberRole in memberRoles)
         {
             var rolePermissions =
@@ -48,5 +45,35 @@ public class OrganizationAuthorizationService(
         }
 
         return false;
+    }
+
+    public async Task<bool> HasOrganizationRoleAsync(
+        Guid organizationId,
+        Guid userId,
+        params string[] roleNames)
+    {
+        var membership =
+            await memberRepository.GetByOrganizationAndUserAsync(
+                organizationId,
+                userId);
+
+        if (membership is null)
+            return false;
+
+        var assignedRoles =
+            await memberRoleRepository.GetByOrganizationMemberIdAsync(
+                membership.Id);
+
+        var organizationRoles =
+            await roleRepository.GetByOrganizationIdAsync(
+                organizationId);
+
+        var allowedRoleNames = roleNames
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return organizationRoles.Any(role =>
+            assignedRoles.Any(assigned =>
+                assigned.RoleId == role.Id) &&
+            allowedRoleNames.Contains(role.Name));
     }
 }

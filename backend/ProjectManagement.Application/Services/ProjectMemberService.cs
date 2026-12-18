@@ -1,5 +1,6 @@
 ﻿
 using ProjectManagement.Application.DTOs.ProjectMembers;
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.Interfaces;
 using ProjectManagementSystem.Domain.Entities;
 
@@ -10,6 +11,7 @@ public class ProjectMemberService(
     IProjectRepository projectRepository,
     IOrganizationMemberRepository organizationMemberRepository,
     IUserRepository userRepository,
+    IOrganizationAuthorizationService authorizationService,
     IUnitOfWork unitOfWork) : IProjectMemberService
 {
     public async Task<IReadOnlyList<ProjectMemberResponseDto>>
@@ -73,7 +75,7 @@ public class ProjectMemberService(
         {
             ProjectId = projectId,
             UserId = user.Id,
-            Role = dto.Role.Trim(),
+            Role = ProjectRoleNames.Normalize(dto.Role),
             JoinedAt = DateTimeOffset.UtcNow
         };
 
@@ -87,6 +89,7 @@ public class ProjectMemberService(
         Guid organizationId,
         Guid projectId,
         Guid memberId,
+        Guid requesterId,
         UpdateProjectMemberDto dto)
     {
         var project = await GetProjectOrThrow(organizationId, projectId);
@@ -94,6 +97,12 @@ public class ProjectMemberService(
         if (project.Status == "Archived")
             throw new InvalidOperationException(
                 "Cannot update members of an archived project.");
+
+        var isOrganizationAdmin =
+            await EnsureCanManageProjectMembersAsync(
+                organizationId,
+                projectId,
+                requesterId);
 
         var member =
             await projectMemberRepository.GetByIdAndProjectAsync(
@@ -103,7 +112,17 @@ public class ProjectMemberService(
             throw new KeyNotFoundException(
                 "Project member not found.");
 
-        member.Role = dto.Role.Trim();
+        var newRole = ProjectRoleNames.Normalize(dto.Role);
+        var currentRole = NormalizeStoredProjectRole(member.Role);
+
+        if (!isOrganizationAdmin &&
+            currentRole == ProjectRoleNames.ProjectManager &&
+            newRole != ProjectRoleNames.ProjectManager)
+        {
+            await EnsureAnotherProjectManagerRemains(projectId);
+        }
+
+        member.Role = newRole;
 
         await unitOfWork.SaveChangesAsync();
 
@@ -118,13 +137,20 @@ public class ProjectMemberService(
     public async Task RemoveMemberAsync(
         Guid organizationId,
         Guid projectId,
-        Guid memberId)
+        Guid memberId,
+        Guid requesterId)
     {
         var project = await GetProjectOrThrow(organizationId, projectId);
 
         if (project.Status == "Archived")
             throw new InvalidOperationException(
                 "Cannot remove members from an archived project.");
+
+        var isOrganizationAdmin =
+            await EnsureCanManageProjectMembersAsync(
+                organizationId,
+                projectId,
+                requesterId);
 
         var member =
             await projectMemberRepository.GetByIdAndProjectAsync(
@@ -138,8 +164,92 @@ public class ProjectMemberService(
             throw new InvalidOperationException(
                 "The project owner cannot be removed from the project.");
 
+        if (!isOrganizationAdmin &&
+            NormalizeStoredProjectRole(member.Role) ==
+                ProjectRoleNames.ProjectManager)
+        {
+            await EnsureAnotherProjectManagerRemains(projectId);
+        }
+
         await projectMemberRepository.RemoveAsync(member);
         await unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task<bool> EnsureCanManageProjectMembersAsync(
+        Guid organizationId,
+        Guid projectId,
+        Guid requesterId)
+    {
+        var isOrganizationAdmin =
+            await authorizationService.HasOrganizationRoleAsync(
+                organizationId,
+                requesterId,
+                RoleNames.Owner,
+                RoleNames.Admin);
+
+        if (isOrganizationAdmin)
+        {
+            var hasManagePermission =
+                await authorizationService.HasPermissionAsync(
+                    organizationId,
+                    requesterId,
+                    PermissionCodes.ProjectsManage);
+
+            if (hasManagePermission)
+                return true;
+        }
+
+        var requester =
+            await projectMemberRepository.GetByProjectAndUserAsync(
+                projectId, requesterId);
+
+        if (requester != null &&
+            NormalizeStoredProjectRole(requester.Role) ==
+                ProjectRoleNames.ProjectManager)
+        {
+            return false;
+        }
+
+        throw new UnauthorizedAccessException(
+            "Only Project Managers or authorized organization administrators can manage project members.");
+    }
+
+    private async Task EnsureAnotherProjectManagerRemains(
+        Guid projectId)
+    {
+        var members =
+            await projectMemberRepository.GetByProjectIdAsync(projectId);
+
+        var projectManagerCount = members.Count(member =>
+            NormalizeStoredProjectRole(member.Role) ==
+                ProjectRoleNames.ProjectManager);
+
+        if (projectManagerCount <= 1)
+        {
+            throw new InvalidOperationException(
+                "The last Project Manager cannot be demoted or removed. " +
+                "Appoint another Project Manager first.");
+        }
+    }
+
+    private static string NormalizeStoredProjectRole(string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role))
+            return string.Empty;
+
+        return role.Trim().ToUpperInvariant() switch
+        {
+            "PROJECTMANAGER" or "MANAGER" =>
+                ProjectRoleNames.ProjectManager,
+
+            "TEAMLEAD" =>
+                ProjectRoleNames.TeamLead,
+
+            "MEMBER" or "VIEWER" =>
+                ProjectRoleNames.Member,
+
+            _ => string.Empty
+        };
     }
 
     private async Task<Project> GetProjectOrThrow(

@@ -388,6 +388,49 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Convert service-level authorization failures into HTTP 403 responses.
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (UnauthorizedAccessException)
+    {
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = StatusCodes.Status403Forbidden,
+            title = "Forbidden",
+            detail = "You do not have permission to perform this action."
+        });
+    }
+    catch (InvalidOperationException ex)
+    {
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status409Conflict;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = StatusCodes.Status409Conflict,
+            title = "Conflict",
+            detail = ex.Message
+        });
+    }
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

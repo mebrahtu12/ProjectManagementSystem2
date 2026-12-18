@@ -1,48 +1,121 @@
+
 /* =========================================================
-   TASK ASSIGNEES SUB-PANEL
+   TASK ASSIGNEES — DARK PROFESSIONAL THEME
    ========================================================= */
+
+:host {
+  display: block;
+
+  --assignee-surface: #111c31;
+  --assignee-raised: #17243b;
+  --assignee-hover: #1d2d48;
+  --assignee-border: #293952;
+  --assignee-border-strong: #3b4e6b;
+
+  --assignee-text: #e5eaf3;
+  --assignee-muted: #94a3b8;
+
+  --assignee-primary: #818cf8;
+  --assignee-primary-hover: #6366f1;
+  --assignee-primary-soft: rgba(99, 102, 241, 0.15);
+
+  --assignee-danger: #f87171;
+  --assignee-danger-soft: rgba(239, 68, 68, 0.12);
+}
+
 .assignees-panel {
   margin-top: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--pm-primary-border, #c7d2fe);
-  border-radius: 10px;
-  background: var(--pm-surface-subtle, #f8fafc);
+  border: 1px solid var(--assignee-border);
+  border-radius: 12px;
+  background: var(--assignee-surface);
+  color: var(--assignee-text);
 }
+
+/* =========================================================
+   ERROR STATE
+   ========================================================= */
 
 .assignees-panel .error {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 12px;
-  padding: 9px 12px;
-  border: 1px solid var(--pm-error-border, #fecaca);
+  padding: 10px 12px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: 8px;
-  background: var(--pm-error-bg, #fef2f2);
-  color: var(--pm-error-text, #b91c1c);
+  background: var(--assignee-danger-soft);
+  color: #fca5a5;
   font-size: 0.84rem;
   font-weight: 500;
+  line-height: 1.5;
 }
+
+.assignees-panel .error svg {
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   LOADING AND RETRY STATE
+   ========================================================= */
 
 .assignees-panel .state-box {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 20px 14px;
-  border: 1px dashed var(--pm-border-strong, #cbd5e1);
-  border-radius: 9px;
-  background: var(--pm-surface, #ffffff);
+  gap: 10px;
+  padding: 24px 14px;
+  border: 1px dashed var(--assignee-border-strong);
+  border-radius: 10px;
+  background: var(--assignee-raised);
   text-align: center;
 }
 
 .assignees-panel .state-box p {
   margin: 0;
-  color: var(--pm-text-secondary, #475569);
+  color: var(--assignee-muted);
   font-size: 0.85rem;
 }
 
-/* Assigned Members List */
+.assignees-panel .state-box button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 8px;
+  background: var(--assignee-primary-soft);
+  color: #c7d2fe;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.assignees-panel .state-box button:hover {
+  background: rgba(99, 102, 241, 0.28);
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #354761;
+  border-top-color: var(--assignee-primary);
+  border-radius: 50%;
+  animation: assignee-spin 0.7s linear infinite;
+}
+
+@keyframes assignee-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   ASSIGNED MEMBERS LIST
+   ========================================================= */
+
 .assignee-list {
   display: grid;
   gap: 8px;
@@ -57,18 +130,25 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--pm-border, #e2e8f0);
-  border-radius: 8px;
-  background: var(--pm-surface, #ffffff);
-  box-shadow: var(--pm-shadow-xs, 0 1px 2px rgb(15 23 42 / 0.04));
+  padding: 10px 12px;
+  border: 1px solid var(--assignee-border);
+  border-radius: 9px;
+  background: var(--assignee-raised);
   overflow-wrap: anywhere;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.assignee-item:hover {
+  border-color: var(--assignee-border-strong);
+  background: var(--assignee-hover);
 }
 
 .assignee-info {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -77,58 +157,74 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--pm-primary-border, #c7d2fe);
-  border-radius: 999px;
-  background: var(--pm-primary-soft, #eef2ff);
-  color: var(--pm-primary, #4f46e5);
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 50%;
+  background: var(--assignee-primary-soft);
+  color: #c7d2fe;
 }
 
 .assignee-name {
-  color: var(--pm-text, #0f172a);
+  color: #e2e8f0;
   font-size: 0.88rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
+
+/* =========================================================
+   UNASSIGN BUTTON
+   ========================================================= */
 
 .btn-unassign {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 30px;
-  padding: 4px 10px;
-  border: 1px solid #e5b6b6;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: 7px;
-  background: var(--pm-surface, #ffffff);
-  color: #9f2424;
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .btn-unassign:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
+  border-color: rgba(248, 113, 113, 0.45);
+  background: var(--assignee-danger-soft);
+  color: #fecaca;
 }
 
 .btn-unassign:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
+/* =========================================================
+   EMPTY ASSIGNEES
+   ========================================================= */
+
 .empty-assignees {
-  padding: 16px 12px;
-  border: 1px dashed var(--pm-border-strong, #cbd5e1);
-  border-radius: 8px;
-  background: var(--pm-surface, #ffffff);
-  color: var(--pm-text-muted, #64748b);
+  padding: 18px 12px;
+  border: 1px dashed var(--assignee-border-strong);
+  border-radius: 9px;
+  background: var(--assignee-raised);
+  color: var(--assignee-muted);
   font-size: 0.84rem;
   text-align: center;
 }
 
-/* Inline Assign Member Form Bar */
+/* =========================================================
+   ASSIGN MEMBER FORM
+   ========================================================= */
+
 .assign-form-bar {
   display: flex;
   align-items: flex-end;
@@ -136,80 +232,312 @@
   gap: 10px;
   margin-top: 12px;
   padding: 12px;
-  border: 1px solid var(--pm-border, #e2e8f0);
-  border-radius: 9px;
-  background: var(--pm-surface, #ffffff);
+  border: 1px solid var(--assignee-border);
+  border-radius: 10px;
+  background: var(--assignee-raised);
 }
 
 .assign-member-field {
   display: grid;
-  gap: 6px;
+  gap: 7px;
   flex: 1 1 210px;
   min-width: 0;
+  color: #cbd5e1;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--pm-text-secondary, #475569);
 }
 
 .assign-member-field select {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 38px;
-  padding: 7px 12px;
-  border: 1px solid var(--pm-border-strong, #cbd5e1);
+  min-height: 39px;
+  padding: 8px 12px;
+  border: 1px solid var(--assignee-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface, #ffffff);
-  color: var(--pm-text, #0f172a);
+  background: #101b2e;
+  color: #e2e8f0;
   font: inherit;
   font-size: 0.87rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.assign-member-field select:hover:not(:disabled) {
+  border-color: #64748b;
 }
 
 .assign-member-field select:focus-visible {
   outline: none;
-  border-color: var(--pm-primary, #4f46e5);
-  box-shadow: 0 0 0 3px var(--pm-primary-soft, #eef2ff);
+  border-color: var(--assignee-primary);
+  box-shadow: 0 0 0 3px var(--assignee-primary-soft);
 }
+
+.assign-member-field select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.assign-member-field select option {
+  background: #17243b;
+  color: #e2e8f0;
+}
+
+/* =========================================================
+   ASSIGN BUTTON
+   ========================================================= */
 
 .btn-assign {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 7px 14px;
-  border: 1px solid transparent;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 8px 15px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
   border-radius: 8px;
-  background: var(--pm-primary, #4f46e5);
+  background: #4f46e5;
   color: #ffffff;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .btn-assign:hover:not(:disabled) {
-  background: var(--pm-primary-hover, #4338ca);
+  background: #6366f1;
+  transform: translateY(-1px);
 }
 
 .btn-assign:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-/* Status Hints */
+/* =========================================================
+   STATUS HINTS
+   ========================================================= */
+
 .assignee-hint {
   margin: 12px 0 0;
-  padding: 9px 12px;
-  border: 1px solid var(--pm-border, #e2e8f0);
+  padding: 10px 12px;
+  border: 1px solid var(--assignee-border);
   border-radius: 8px;
-  background: var(--pm-surface, #ffffff);
-  color: var(--pm-text-secondary, #475569);
+  background: var(--assignee-raised);
+  color: var(--assignee-muted);
   font-size: 0.82rem;
   font-weight: 500;
+  line-height: 1.5;
 }
 
 .assignee-hint.is-complete {
-  border-color: var(--pm-primary-border, #c7d2fe);
-  background: var(--pm-primary-soft, #eef2ff);
-  color: var(--pm-primary, #4f46e5);
+  border-color: rgba(52, 211, 153, 0.25);
+  background: rgba(16, 185, 129, 0.08);
+  color: #6ee7b7;
+}
+
+/* =========================================================
+   ACCESSIBILITY AND RESPONSIVENESS
+   ========================================================= */
+
+.btn-unassign:focus-visible,
+.btn-assign:focus-visible,
+.assignees-panel .state-box button:focus-visible {
+  outline: 2px solid var(--assignee-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .assignees-panel {
+    padding: 12px;
+  }
+
+  .assign-form-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .assign-member-field {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .btn-assign {
+    width: 100%;
+  }
+
+  .assignee-item {
+    padding: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+
+  .assignee-item,
+  .btn-unassign,
+  .btn-assign,
+  .assign-member-field select {
+    transition: none;
+  }
+}
+
+
+/* =========================================================
+   ASSIGNEE SECTION HEADINGS
+   ========================================================= */
+
+.assigned-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.assigned-section-heading,
+.add-assignees-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.assigned-section-heading h4,
+.add-assignees-heading h4 {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.assigned-section-heading p,
+.add-assignees-heading p {
+  margin: 5px 0 0;
+  color: var(--assignee-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.assigned-count,
+.available-count {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--assignee-border);
+  border-radius: 20px;
+  background: var(--assignee-raised);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   EMPTY ASSIGNEE STATE
+   ========================================================= */
+
+.empty-assignees {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 22px 12px;
+  text-align: center;
+}
+
+.empty-assignees strong {
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.empty-assignees > span:last-child {
+  color: var(--assignee-muted);
+  font-size: 12px;
+}
+
+.empty-assignees-icon {
+  color: var(--assignee-primary);
+  font-size: 24px;
+}
+
+/* =========================================================
+   ADD ASSIGNEES SECTION
+   ========================================================= */
+
+.add-assignees-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 15px;
+  border: 1px solid var(--assignee-border);
+  border-radius: 11px;
+  background: rgba(23, 36, 59, 0.7);
+}
+
+.add-assignees-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.add-assignees-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 9px;
+  background: var(--assignee-primary-soft);
+  color: #c7d2fe;
+}
+
+.add-assignees-section .assign-form-bar {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.add-assignees-section .btn-assign {
+  min-width: 145px;
+}
+
+/* Saving indicator inside the button */
+
+.button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: assignee-spin 0.7s linear infinite;
+}
+
+@media (max-width: 480px) {
+  .assigned-section-heading,
+  .add-assignees-heading {
+    align-items: flex-start;
+  }
+
+  .add-assignees-heading {
+    flex-wrap: wrap;
+  }
+
+  .add-assignees-section .assign-form-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .add-assignees-section .btn-assign {
+    width: 100%;
+  }
 }

@@ -2,6 +2,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { output } from '@angular/core';
 
 interface ProjectMember {
   id: string;
@@ -23,6 +24,8 @@ interface Watcher {
 })
 export class TaskWatchers implements OnInit {
 
+    readonly closed = output<void>();
+
   private readonly http = inject(HttpClient);
 
   readonly organizationId = input.required<string>();
@@ -37,6 +40,7 @@ export class TaskWatchers implements OnInit {
   readonly loaded = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
+
 
   readonly availableMembers = computed(() => {
 

@@ -14,6 +14,7 @@ interface OrganizationMember {
   email: string;
   status: MemberStatus;
   joinedAt: string;
+  roleName: string;
 }
 
 interface Team {

@@ -1,12 +1,43 @@
 
+/* =========================================================
+   TASK WATCHERS — DARK PROFESSIONAL THEME
+   ========================================================= */
+
+:host {
+  display: block;
+
+  --watcher-surface: #111c31;
+  --watcher-surface-raised: #17243b;
+  --watcher-surface-hover: #1d2d48;
+  --watcher-border: #293952;
+  --watcher-border-hover: #465b7d;
+
+  --watcher-text: #e5eaf3;
+  --watcher-muted: #94a3b8;
+  --watcher-subtle: #71829b;
+
+  --watcher-primary: #818cf8;
+  --watcher-primary-hover: #6366f1;
+  --watcher-primary-soft: rgba(99, 102, 241, 0.14);
+
+  --watcher-danger: #f87171;
+  --watcher-danger-soft: rgba(239, 68, 68, 0.12);
+
+  --watcher-success: #34d399;
+}
+
 .watchers-panel {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 24px;
   padding: 8px 0;
-  color: var(--text-primary, #1f2937);
+  color: var(--watcher-text);
 }
+
+/* =========================================================
+   HEADER
+   ========================================================= */
 
 .watchers-heading {
   display: flex;
@@ -17,6 +48,7 @@
 
 .watchers-heading h3 {
   margin: 0;
+  color: #f1f5f9;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.4px;
@@ -24,19 +56,30 @@
 
 .watchers-heading p {
   margin: 5px 0 0;
+  color: var(--watcher-muted);
   font-size: 13px;
-  color: var(--text-secondary, #6b7280);
+  line-height: 1.5;
 }
 
 .watchers-count,
 .watchers-section-heading > span {
-  background: var(--surface-secondary, #f3f4f6);
-  color: var(--text-secondary, #4b5563);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
   padding: 5px 11px;
+  border: 1px solid var(--watcher-border);
   border-radius: 20px;
+  background: var(--watcher-surface-raised);
+  color: #cbd5e1;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
+  white-space: nowrap;
 }
+
+/* =========================================================
+   SECTIONS
+   ========================================================= */
 
 .watchers-section {
   display: flex;
@@ -48,13 +91,19 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 .watchers-section-heading h4 {
   margin: 0;
+  color: #dbe4f0;
   font-size: 14px;
   font-weight: 650;
 }
+
+/* =========================================================
+   WATCHER MEMBER CARDS
+   ========================================================= */
 
 .watchers-list {
   display: flex;
@@ -66,17 +115,26 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   padding: 12px;
-  border: 1px solid var(--border-color, #e5e7eb);
+  border: 1px solid var(--watcher-border);
   border-radius: 12px;
-  background: var(--surface-color, #fff);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  background: var(--watcher-surface-raised);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .watcher-card:hover {
-  border-color: var(--accent-color, #93c5fd);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-color: var(--watcher-border-hover);
+  background: var(--watcher-surface-hover);
+  transform: translateY(-1px);
 }
+
+/* =========================================================
+   AVATARS
+   ========================================================= */
 
 .watcher-avatar {
   width: 40px;
@@ -85,12 +143,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid rgba(129, 140, 248, 0.25);
   border-radius: 50%;
-  background: var(--avatar-background, #e8efff);
-  color: var(--avatar-text, #3456a1);
+  background: linear-gradient(
+    145deg,
+    rgba(99, 102, 241, 0.24),
+    rgba(79, 70, 229, 0.12)
+  );
+  color: #c7d2fe;
   font-size: 13px;
   font-weight: 700;
 }
+
+/* =========================================================
+   MEMBER INFORMATION
+   ========================================================= */
 
 .watcher-info {
   flex: 1;
@@ -101,97 +168,150 @@
 }
 
 .watcher-name {
+  color: #e2e8f0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
 .watcher-description {
-  color: var(--text-secondary, #6b7280);
+  color: var(--watcher-muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
 
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
 .watcher-add,
 .watcher-remove,
 .watchers-retry {
-  border: none;
+  flex-shrink: 0;
+  border: 1px solid transparent;
   border-radius: 8px;
   padding: 8px 14px;
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
-  transition: background 0.2s, opacity 0.2s;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .watcher-add {
-  background: var(--primary-color, #2563eb);
-  color: white;
+  border-color: rgba(129, 140, 248, 0.25);
+  background: rgba(99, 102, 241, 0.18);
+  color: #c7d2fe;
 }
 
 .watcher-add:hover:not(:disabled) {
-  background: var(--primary-hover, #1d4ed8);
+  border-color: rgba(129, 140, 248, 0.5);
+  background: rgba(99, 102, 241, 0.3);
+  color: #eef2ff;
 }
 
 .watcher-remove {
-  background: var(--surface-secondary, #f3f4f6);
-  color: var(--text-secondary, #4b5563);
+  border-color: var(--watcher-border);
+  background: #202d43;
+  color: #cbd5e1;
 }
 
 .watcher-remove:hover:not(:disabled) {
-  background: #fee2e2;
-  color: #b91c1c;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: var(--watcher-danger-soft);
+  color: #fca5a5;
 }
 
 .watcher-add:disabled,
 .watcher-remove:disabled,
 .watchers-retry:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
+
+.watcher-add:focus-visible,
+.watcher-remove:focus-visible,
+.watchers-retry:focus-visible {
+  outline: 2px solid var(--watcher-primary);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   EMPTY STATES
+   ========================================================= */
 
 .watchers-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 7px;
-  padding: 24px 14px;
-  border: 1px dashed var(--border-color, #d1d5db);
+  gap: 8px;
+  padding: 26px 16px;
+  border: 1px dashed #354761;
   border-radius: 12px;
-  background: var(--surface-secondary, #f9fafb);
+  background: rgba(23, 36, 59, 0.55);
 }
 
 .watchers-empty strong {
+  color: #dbe4f0;
   font-size: 13px;
+  font-weight: 650;
 }
 
 .watchers-empty p {
+  max-width: 300px;
   margin: 0;
+  color: var(--watcher-muted);
   font-size: 12px;
-  color: var(--text-secondary, #6b7280);
+  line-height: 1.6;
 }
 
 .watchers-empty-icon {
-  font-size: 25px;
-  color: var(--text-secondary, #6b7280);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 3px;
+  border: 1px solid var(--watcher-border);
+  border-radius: 12px;
+  background: var(--watcher-surface-raised);
+  color: var(--watcher-primary);
+  font-size: 23px;
 }
 
+/* =========================================================
+   ERROR STATE
+   ========================================================= */
+
 .watchers-error {
-  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: 9px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--watcher-danger-soft);
+  color: #fca5a5;
   font-size: 13px;
+  line-height: 1.5;
 }
+
+/* =========================================================
+   LOADING STATE
+   ========================================================= */
 
 .watchers-state {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 25px;
-  color: var(--text-secondary, #6b7280);
+  padding: 28px 16px;
+  color: var(--watcher-muted);
   font-size: 13px;
 }
 
@@ -202,17 +322,28 @@
 .watchers-spinner {
   width: 17px;
   height: 17px;
-  border: 2px solid #d1d5db;
-  border-top-color: var(--primary-color, #2563eb);
+  flex-shrink: 0;
+  border: 2px solid #354761;
+  border-top-color: var(--watcher-primary);
   border-radius: 50%;
   animation: watcher-spin 0.7s linear infinite;
 }
 
 .watchers-retry {
   align-self: flex-start;
-  background: var(--primary-color, #2563eb);
-  color: white;
+  border-color: rgba(129, 140, 248, 0.25);
+  background: rgba(99, 102, 241, 0.18);
+  color: #c7d2fe;
 }
+
+.watchers-retry:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.3);
+  color: #eef2ff;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
 
 @keyframes watcher-spin {
   to {
@@ -220,14 +351,54 @@
   }
 }
 
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
 @media (max-width: 420px) {
+  .watchers-panel {
+    gap: 20px;
+  }
+
+  .watchers-heading h3 {
+    font-size: 18px;
+  }
+
   .watcher-card {
     gap: 8px;
     padding: 10px;
   }
 
+  .watcher-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+  }
+
   .watcher-add,
   .watcher-remove {
     padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .watchers-empty {
+    padding: 22px 12px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .watchers-spinner {
+    animation: none;
+  }
+
+  .watcher-card,
+  .watcher-add,
+  .watcher-remove,
+  .watchers-retry {
+    transition: none;
   }
 }

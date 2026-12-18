@@ -25,4 +25,5 @@ public interface IProjectService
     Task ArchiveAsync(
         Guid organizationId,
         Guid projectId);
+        Task<ProjectResponseDto> RestoreAsync(Guid organizationId, Guid projectId);
 }

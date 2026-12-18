@@ -1,40 +1,55 @@
+
 /* =========================================================
-   1. DESIGN TOKENS & HOST
+   1. DARK PROFESSIONAL DESIGN TOKENS
    ========================================================= */
+
 :host {
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  --pm-surface: #111a2e;
+  --pm-surface-subtle: #0d1729;
+  --pm-surface-muted: #1a2740;
+  --pm-surface-hover: #202e49;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-border: #26344e;
+  --pm-border-strong: #354563;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-text: #e8edf7;
+  --pm-text-secondary: #b3bfd3;
+  --pm-text-muted: #8290a8;
 
-  --pm-success-bg: #ecfdf5;
-  --pm-success-border: #a7f3d0;
-  --pm-success-text: #047857;
+  --pm-primary: #7775ff;
+  --pm-primary-hover: #625ff0;
+  --pm-primary-soft: rgb(99 102 241 / 0.13);
+  --pm-primary-border: rgb(129 140 248 / 0.35);
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-success-bg: rgb(16 185 129 / 0.10);
+  --pm-success-border: rgb(16 185 129 / 0.30);
+  --pm-success-text: #6ee7b7;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --pm-error-bg: rgb(239 68 68 / 0.10);
+  --pm-error-border: rgb(248 113 113 / 0.30);
+  --pm-error-text: #fca5a5;
+
+  --pm-danger: #f87171;
+  --pm-danger-bg: rgb(239 68 68 / 0.10);
+  --pm-danger-border: rgb(248 113 113 / 0.30);
+
+  --pm-shadow-xs: 0 1px 3px rgb(0 0 0 / 0.15);
+  --pm-shadow-sm: 0 5px 16px rgb(0 0 0 / 0.20);
 
   display: block;
+  min-width: 0;
   margin-top: 20px;
+  color: var(--pm-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* =========================================================
+   2. MAIN SPRINT PANEL
+   ========================================================= */
+
 .sprint-panel {
   box-sizing: border-box;
+  min-width: 0;
   padding: clamp(18px, 3vw, 24px);
   border: 1px solid var(--pm-border);
   border-radius: 14px;
@@ -43,8 +58,9 @@
 }
 
 /* =========================================================
-   2. PANEL HEADER
+   3. PANEL HEADER
    ========================================================= */
+
 .sprint-header,
 .actions {
   display: flex;
@@ -91,14 +107,15 @@ h3 {
 }
 
 .header-subtitle {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
   font-size: 0.84rem;
 }
 
 /* =========================================================
-   3. ALERTS & NOTICES
+   4. ALERTS & NOTICES
    ========================================================= */
+
 .error,
 .notice {
   display: flex;
@@ -129,8 +146,9 @@ h3 {
 }
 
 /* =========================================================
-   4. CREATE SPRINT DRAWER FORM
+   5. CREATE / EDIT SPRINT FORM
    ========================================================= */
+
 .drawer-card {
   margin-top: 18px;
   padding: clamp(16px, 3vw, 22px);
@@ -150,8 +168,9 @@ h3 {
 
 .drawer-header p {
   margin: 4px 0 0;
-  font-size: 0.84rem;
   color: var(--pm-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 form.sprint-form {
@@ -169,49 +188,62 @@ label {
   display: grid;
   align-content: start;
   gap: 6px;
+  color: var(--pm-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--pm-text-secondary);
 }
+
+/* =========================================================
+   6. INPUTS, TEXTAREA AND BUTTONS
+   ========================================================= */
 
 input,
 textarea,
+select,
 button {
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 13px;
   border: 1px solid var(--pm-border-strong);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-text);
   font: inherit;
   font-size: 0.89rem;
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 input,
-textarea {
+textarea,
+select {
   width: 100%;
+  min-width: 0;
   box-shadow: var(--pm-shadow-xs);
 }
 
 textarea {
   resize: vertical;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #94a3b8;
+  color: var(--pm-text-muted);
 }
 
 input:hover:not(:disabled),
-textarea:hover:not(:disabled) {
-  border-color: #94a3b8;
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: #687897;
 }
 
 input:focus-visible,
 textarea:focus-visible,
+select:focus-visible,
 button:focus-visible {
   outline: none;
   border-color: var(--pm-primary);
@@ -223,15 +255,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: var(--pm-border);
+  border-color: var(--pm-border-strong);
   font-weight: 600;
   box-shadow: var(--pm-shadow-xs);
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--pm-surface-muted);
-  border-color: var(--pm-border-strong);
+  border-color: #526483;
+  background: var(--pm-surface-hover);
 }
 
 button.primary {
@@ -242,7 +274,7 @@ button.primary {
 
 button.primary:hover:not(:disabled) {
   background: var(--pm-primary-hover);
-  box-shadow: 0 4px 10px rgb(79 70 229 / 0.22);
+  box-shadow: 0 4px 12px rgb(99 102 241 / 0.25);
   transform: translateY(-1px);
 }
 
@@ -251,19 +283,20 @@ button.primary:active:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 0.55;
+  cursor: not-allowed;
   transform: none;
 }
 
 .actions {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--pm-border);
 }
 
 /* =========================================================
-   5. LOADING, RETRY & EMPTY STATES
+   7. LOADING, RETRY AND EMPTY STATES
    ========================================================= */
+
 .state-box {
   display: flex;
   flex-direction: column;
@@ -291,19 +324,20 @@ button:disabled {
   height: 40px;
   border: 1px solid var(--pm-border);
   border-radius: 10px;
-  background: var(--pm-surface);
-  color: var(--pm-text-muted);
+  background: var(--pm-surface-muted);
+  color: var(--pm-primary);
 }
 
 .empty-title {
-  font-weight: 650;
   color: var(--pm-text) !important;
+  font-weight: 650;
 }
 
 .empty-sub {
   max-width: 420px;
-  font-size: 0.84rem;
   color: var(--pm-text-muted) !important;
+  font-size: 0.84rem;
+  line-height: 1.6;
 }
 
 .spinner {
@@ -322,33 +356,41 @@ button:disabled {
 }
 
 /* =========================================================
-   6. SPRINT ITERATION CARDS
+   8. SPRINT ITERATION CARDS
    ========================================================= */
+
 .sprint-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
   gap: 16px;
-  list-style: none;
-  padding: 0;
   margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .sprint-item {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  gap: 12px;
   padding: 16px 18px;
-  border: 1.5px solid #cbd5e1;
-  border-left: 4px solid #4f46e5;
+  border: 1px solid var(--pm-border);
+  border-left: 3px solid var(--pm-primary);
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.05);
+  background: var(--pm-surface-subtle);
+  box-shadow: var(--pm-shadow-xs);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .sprint-item:hover {
-  border-color: #94a3b8;
-  border-left-color: #4f46e5;
-  box-shadow: 0 6px 14px rgb(15 23 42 / 0.08);
+  border-color: var(--pm-border-strong);
+  border-left-color: var(--pm-primary);
+  background: var(--pm-surface-muted);
+  box-shadow: var(--pm-shadow-sm);
 }
 
 .sprint-top {
@@ -357,7 +399,6 @@ button:disabled {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
 }
 
 .sprint-title-group {
@@ -365,28 +406,32 @@ button:disabled {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .sprint-badge {
-  padding: 2px 8px;
+  padding: 3px 8px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #a5b4fc;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .sprint-name {
   color: var(--pm-text);
   font-size: 0.98rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .status {
-  padding: 3px 9px;
+  flex-shrink: 0;
+  padding: 4px 10px;
   border: 1px solid var(--pm-border);
   border-radius: 999px;
   background: var(--pm-surface-muted);
@@ -396,18 +441,34 @@ button:disabled {
   text-transform: capitalize;
 }
 
+/* Status-specific appearance */
+.status:where([class~="Active"]) {
+  border-color: var(--pm-success-border);
+  background: var(--pm-success-bg);
+  color: var(--pm-success-text);
+}
+
 .sprint-goal {
-  margin: 0 0 14px;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--pm-border);
+  border-radius: 8px;
+  background: var(--pm-surface);
   color: var(--pm-text-secondary);
   font-size: 0.875rem;
-  line-height: 1.45;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
+
+/* =========================================================
+   9. SPRINT DATES AND ACTIONS
+   ========================================================= */
 
 .sprint-footer {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 12px;
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--pm-border);
@@ -416,70 +477,51 @@ button:disabled {
 .sprint-dates {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   color: var(--pm-text-muted);
   font-size: 0.8rem;
   font-weight: 500;
 }
-.sprint-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--pm-border);
-}
 
 .sprint-item-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 8px;
-  width: 100%;
-  margin-left: 0;
-}
-.sprint-item-actions button {
-  flex: 0 1 auto;
-  min-height: 32px;
-  padding: 5px 10px;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-.btn-edit {
-  min-height: 34px;
-  padding: 5px 12px;
-  background: var(--pm-surface-subtle);
-  color: var(--pm-text-secondary);
-  font-size: 0.82rem;
 }
 
-.btn-edit:hover:not(:disabled) {
-  color: var(--pm-text);
-}
-.sprint-item-actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
-
+.sprint-item-actions button,
 .btn-start,
 .btn-complete,
-.btn-edit {
+.btn-edit,
+.btn-view-tasks,
+.btn-view-reports {
   min-height: 34px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
+  padding: 5px 11px;
+  font-size: 0.8rem;
 }
 
+/* View tasks and reports */
+.btn-view-tasks,
+.btn-view-reports {
+  border-color: var(--pm-border-strong);
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
+}
+
+.btn-view-tasks:hover:not(:disabled),
+.btn-view-reports:hover:not(:disabled) {
+  border-color: var(--pm-primary);
+  background: var(--pm-primary-soft);
+  color: #c7d2fe;
+}
+
+/* Start sprint */
 .btn-start {
   border-color: var(--pm-primary-border);
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #a5b4fc;
 }
 
 .btn-start:hover:not(:disabled) {
@@ -488,6 +530,7 @@ button:disabled {
   color: #ffffff;
 }
 
+/* Complete sprint */
 .btn-complete {
   border-color: var(--pm-success-border);
   background: var(--pm-success-bg);
@@ -495,59 +538,41 @@ button:disabled {
 }
 
 .btn-complete:hover:not(:disabled) {
-  background: #d1fae5;
-  border-color: #6ee7b7;
+  border-color: #34d399;
+  background: rgb(16 185 129 / 0.20);
+  color: #a7f3d0;
 }
-.btn-view-tasks,
-.btn-start,
-.btn-complete,
+
+/* Edit sprint */
 .btn-edit {
-  min-height: 34px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
+  background: var(--pm-surface-muted);
+  color: var(--pm-text-secondary);
 }
 
-.btn-view-tasks {
-  border-color: var(--pm-border-strong);
-  background: var(--pm-surface);
-  color: var(--pm-text);
+.btn-edit:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  color: #c7d2fe;
 }
 
-.btn-view-tasks:hover:not(:disabled) {
-  border-color: var(--pm-primary);
-  background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+/* Delete sprint */
+button.danger {
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
 }
+
+button.danger:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
+}
+
 /* =========================================================
-   7. SELECTED SPRINT BACKLOG PANEL
+   10. SELECTED SPRINT TASKS / BACKLOG PANEL
    ========================================================= */
-select {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 8px 13px;
-  border: 1px solid var(--pm-border-strong);
-  border-radius: 8px;
-  background: var(--pm-surface);
-  color: var(--pm-text);
-  font: inherit;
-  font-size: 0.89rem;
-  box-shadow: var(--pm-shadow-xs);
-  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-select:hover:not(:disabled) {
-  border-color: #94a3b8;
-}
-
-select:focus-visible {
-  outline: none;
-  border-color: var(--pm-primary);
-  box-shadow: 0 0 0 3px var(--pm-primary-soft);
-}
 
 .sprint-tasks {
+  min-width: 0;
   margin-top: 22px;
   padding: clamp(16px, 3vw, 22px);
   border: 1px solid var(--pm-primary-border);
@@ -569,6 +594,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .sprint-tasks-icon {
@@ -580,32 +606,38 @@ select:focus-visible {
   height: 32px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 8px;
-  background: var(--pm-surface);
+  background: var(--pm-surface-muted);
   color: var(--pm-primary);
 }
 
 .sprint-tasks-header h4 {
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .sprint-tasks-sub {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
+  margin: 3px 0 0;
   color: var(--pm-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 .sprint-count-pill {
-  padding: 3px 10px;
+  flex-shrink: 0;
+  padding: 4px 10px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 999px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #c7d2fe;
   font-size: 0.76rem;
   font-weight: 700;
 }
 
-/* Task Assignment Bar */
+/* =========================================================
+   11. TASK ASSIGNMENT BAR
+   ========================================================= */
+
 .sprint-assign-bar {
   display: flex;
   align-items: flex-end;
@@ -635,15 +667,19 @@ select:focus-visible {
   background: var(--pm-surface);
   color: var(--pm-text-muted);
   font-size: 0.85rem;
+  line-height: 1.5;
 }
 
-/* Assigned Sprint Tasks List */
+/* =========================================================
+   12. ASSIGNED SPRINT TASKS LIST
+   ========================================================= */
+
 .sprint-assignment-list {
   display: grid;
   gap: 8px;
-  list-style: none;
   margin: 16px 0 0;
   padding: 0;
+  list-style: none;
 }
 
 .sprint-assignment-item {
@@ -658,7 +694,7 @@ select:focus-visible {
   background: var(--pm-surface);
   box-shadow: var(--pm-shadow-xs);
   overflow-wrap: anywhere;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .sprint-assignment-item:hover {
@@ -678,29 +714,33 @@ select:focus-visible {
   height: 8px;
   border-radius: 50%;
   background: var(--pm-primary);
+  box-shadow: 0 0 8px rgb(99 102 241 / 0.35);
 }
 
 .assignment-title {
   color: var(--pm-text);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .btn-remove-task {
   min-height: 32px;
-  padding: 5px 11px;
-  border-color: #e5b6b6;
-  background: var(--pm-surface);
-  color: #9f2424;
-  font-size: 0.8rem;
+  padding: 5px 10px;
+  border-color: var(--pm-danger-border);
+  background: var(--pm-danger-bg);
+  color: var(--pm-danger);
+  font-size: 0.78rem;
 }
 
 .btn-remove-task:hover:not(:disabled) {
-  background: #fff0f0;
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(239 68 68 / 0.18);
+  color: #fca5a5;
 }
 
 .empty-sprint-tasks {
-  padding: 24px 16px;
+  padding: 22px 16px;
   border: 1px dashed var(--pm-border-strong);
   border-radius: 10px;
   background: var(--pm-surface);
@@ -708,38 +748,21 @@ select:focus-visible {
   font-size: 0.86rem;
   text-align: center;
 }
-.btn-view-tasks,
-.btn-view-reports,
-.btn-start,
-.btn-complete,
-.btn-edit {
-  min-height: 34px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
-}
 
-.btn-view-tasks,
-.btn-view-reports {
-  border-color: var(--pm-border-strong);
-  background: var(--pm-surface);
-  color: var(--pm-text);
-}
-
-.btn-view-tasks:hover:not(:disabled),
-.btn-view-reports:hover:not(:disabled) {
-  border-color: var(--pm-primary);
-  background: var(--pm-primary-soft);
-  color: var(--pm-primary);
-}
 /* =========================================================
-   8. SPRINT ANALYTICS & VELOCITY REPORTS
+   13. SPRINT REPORTS
    ========================================================= */
+
+.sprint-reports-panel {
+  background: var(--pm-surface-subtle);
+}
+
 .report-list {
   display: grid;
   gap: 14px;
-  list-style: none;
   margin: 16px 0 0;
   padding: 0;
+  list-style: none;
 }
 
 .report-card {
@@ -764,21 +787,22 @@ select:focus-visible {
 .report-title-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   color: var(--pm-text);
   font-size: 0.94rem;
 }
 
 .report-badge {
-  padding: 2px 8px;
+  padding: 3px 8px;
   border: 1px solid var(--pm-primary-border);
   border-radius: 6px;
   background: var(--pm-primary-soft);
-  color: var(--pm-primary);
+  color: #a5b4fc;
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .report-timestamp {
@@ -808,15 +832,16 @@ select:focus-visible {
   color: var(--pm-text-muted);
   font-size: 0.75rem;
   font-weight: 650;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .metric-box dd {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   color: var(--pm-text);
   font-size: 1.45rem;
   font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-completed dd {
@@ -824,15 +849,60 @@ select:focus-visible {
 }
 
 .metric-velocity dd {
-  color: var(--pm-primary);
-}
-button.danger {
-  border-color: #e5b6b6;
-  background: #ffffff;
-  color: #9f2424;
+  color: #a5b4fc;
 }
 
-button.danger:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #d99b9b;
+/* =========================================================
+   14. RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (max-width: 650px) {
+  .sprint-panel {
+    padding: 16px;
+  }
+
+  .sprint-header {
+    align-items: flex-start;
+  }
+
+  .sprint-list {
+    grid-template-columns: 1fr;
+  }
+
+  .sprint-footer {
+    align-items: flex-start;
+  }
+
+  .sprint-item-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .sprint-assign-bar {
+    align-items: stretch;
+  }
+
+  .assign-select-field {
+    flex: 1 1 100%;
+  }
+
+  .btn-add-task {
+    width: 100%;
+  }
+
+  .sprint-assignment-item {
+    align-items: flex-start;
+  }
+
+  .sprint-tasks-header {
+    align-items: flex-start;
+  }
+
+  .report-card-top {
+    align-items: flex-start;
+  }
+
+  .report-metrics {
+    grid-template-columns: 1fr;
+  }
 }

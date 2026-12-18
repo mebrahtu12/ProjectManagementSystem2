@@ -147,7 +147,25 @@ public class ProjectService(
 
         await unitOfWork.SaveChangesAsync();
     }
+public async Task<ProjectResponseDto> RestoreAsync(
+    Guid organizationId,
+    Guid projectId)
+{
+    var project =
+        await projectRepository.GetByIdAndOrganizationAsync(
+            organizationId, projectId);
 
+    if (project == null)
+        throw new KeyNotFoundException("Project not found.");
+
+    if (project.Status == "Archived")
+    {
+        project.Status = "Active";
+        await unitOfWork.SaveChangesAsync();
+    }
+
+    return MapToResponse(project);
+}
     private static void ValidateDates(
         DateOnly startDate,
         DateOnly dueDate,
