@@ -871,6 +871,38 @@ label {
   outline: 3px solid var(--primary-color, #2563eb);
   outline-offset: 3px;
 }
+/* Text-based close button for the Watchers panel */
+.panel-close-label {
+  width: auto;
+  min-width: 64px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--text-secondary, #94a3b8);
+  background: transparent;
+  border: 1px solid var(--border-color, #334155);
+  transform: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.panel-close-label:hover {
+  color: var(--text-primary, #e2e8f0);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-color, #475569);
+  transform: none;
+}
+
+.panel-close-label:active {
+  transform: none;
+}
 .settings-grid {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
@@ -909,4 +941,535 @@ label {
   .settings-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* =========================================================
+   TASKS — DARK PROFESSIONAL THEME OVERRIDES
+   Append this block to the end of tasks.css
+   ========================================================= */
+
+:host {
+  --pm-surface: #111827;
+  --pm-surface-subtle: #172033;
+  --pm-surface-muted: #1e293b;
+
+  --pm-border: #29364a;
+  --pm-border-strong: #3b4a60;
+
+  --pm-text: #e5eaf3;
+  --pm-text-secondary: #a7b3c7;
+  --pm-text-muted: #8492a8;
+
+  --pm-primary: #818cf8;
+  --pm-primary-hover: #6366f1;
+  --pm-primary-soft: rgb(99 102 241 / 14%);
+  --pm-primary-border: rgb(129 140 248 / 35%);
+
+  --pm-success-bg: rgb(16 185 129 / 12%);
+  --pm-success-border: rgb(52 211 153 / 30%);
+  --pm-success-text: #6ee7b7;
+
+  --pm-error-bg: rgb(239 68 68 / 12%);
+  --pm-error-border: rgb(248 113 113 / 30%);
+  --pm-error-text: #fca5a5;
+
+  --pm-shadow-xs: 0 1px 3px rgb(0 0 0 / 18%);
+  --pm-shadow-sm: 0 8px 22px rgb(0 0 0 / 18%);
+}
+
+section {
+  color: var(--pm-text);
+}
+
+h3,
+h4,
+h5 {
+  color: var(--pm-text);
+}
+
+/* Header */
+.panel-header {
+  border-color: var(--pm-border);
+}
+
+.header-icon {
+  background: var(--pm-primary-soft);
+  border-color: var(--pm-primary-border);
+  color: var(--pm-primary);
+}
+
+.header-subtitle,
+.panel-subtitle {
+  color: var(--pm-text-muted);
+}
+
+/* Inputs and buttons */
+input,
+textarea,
+select,
+button {
+  background-color: var(--pm-surface);
+  border-color: var(--pm-border-strong);
+  color: var(--pm-text);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #718096;
+}
+
+input:hover:not(:disabled),
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: var(--pm-primary);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 3px var(--pm-primary-soft);
+}
+
+select option {
+  background: #111827;
+  color: var(--pm-text);
+}
+
+button {
+  border-color: var(--pm-border);
+  box-shadow: none;
+}
+
+button:hover:not(:disabled) {
+  background: #263349;
+  border-color: var(--pm-border-strong);
+}
+
+button.primary {
+  background: #6366f1;
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #4f46e5;
+}
+
+button.btn-secondary-action {
+  background: #1e293b;
+  color: var(--pm-text-secondary);
+}
+
+button.btn-secondary-action:hover:not(:disabled) {
+  background: #29364a;
+  color: #fff;
+}
+
+button.danger {
+  border-color: rgb(248 113 113 / 30%);
+  background: rgb(239 68 68 / 8%);
+  color: #fca5a5;
+}
+
+button.danger:hover:not(:disabled) {
+  background: rgb(239 68 68 / 18%);
+}
+
+/* Forms and drawers */
+.drawer-card,
+.assignees-drawer {
+  background: #141e30;
+  border-color: var(--pm-border);
+  box-shadow: var(--pm-shadow-xs);
+}
+
+.drawer-header {
+  border-color: var(--pm-border);
+}
+
+.drawer-header p {
+  color: var(--pm-text-muted);
+}
+
+label {
+  color: var(--pm-text-secondary);
+}
+
+.form-footer-actions {
+  border-color: var(--pm-border);
+}
+
+.due-date-field .date-window-hint {
+  color: var(--pm-text-muted);
+}
+
+/* Alerts and loading states */
+.error {
+  background: var(--pm-error-bg);
+  border-color: var(--pm-error-border);
+  color: var(--pm-error-text);
+}
+
+.notice {
+  background: var(--pm-success-bg);
+  border-color: var(--pm-success-border);
+  color: var(--pm-success-text);
+}
+
+.state-box,
+.empty-group {
+  background: #141e30;
+  border-color: var(--pm-border-strong);
+  color: var(--pm-text-secondary);
+}
+
+.state-box p {
+  color: var(--pm-text-secondary);
+}
+
+.empty-title {
+  color: var(--pm-text) !important;
+}
+
+.empty-sub {
+  color: var(--pm-text-muted) !important;
+}
+
+.spinner {
+  border-color: #303d56;
+  border-top-color: var(--pm-primary);
+}
+
+/* Project progress */
+.task-summary {
+  background: #141e30;
+  border-color: var(--pm-border);
+}
+
+.summary-top h4 {
+  color: var(--pm-text);
+}
+
+.completion-label {
+  color: var(--pm-text-secondary);
+}
+
+.completion-label strong {
+  color: var(--pm-primary);
+}
+
+.task-summary progress::-webkit-progress-bar {
+  background: #29364a;
+}
+
+.task-metrics .metric-card {
+  background: #192438;
+  border-color: var(--pm-border);
+}
+
+.metric-card dt {
+  color: var(--pm-text-muted);
+}
+
+.metric-card dd {
+  color: var(--pm-text);
+}
+
+.metric-open dd {
+  color: #a5b4fc;
+}
+
+.metric-done dd {
+  color: #6ee7b7;
+}
+
+/* Filter toolbar */
+.toolbar-bar {
+  background: #141e30;
+  border-color: var(--pm-border);
+}
+
+.task-filters label {
+  color: var(--pm-text-secondary);
+}
+
+.task-filters .overdue-filter {
+  background: #192438;
+  border-color: var(--pm-border);
+  color: var(--pm-text-secondary);
+}
+
+.task-filters .overdue-filter input {
+  accent-color: var(--pm-primary);
+}
+
+.btn-clear {
+  color: #a5b4fc;
+}
+
+.btn-clear:hover:not(:disabled) {
+  color: #c7d2fe;
+}
+
+/* List and board switch */
+.view-switch {
+  background: #0f172a;
+  border-color: var(--pm-border);
+}
+
+.view-switch button {
+  color: var(--pm-text-muted);
+}
+
+.view-switch button[aria-pressed='true'] {
+  background: #29364a;
+  color: #c7d2fe;
+  box-shadow: none;
+}
+
+/* Task list cards */
+.task-item {
+  background: #141e30;
+  border-color: var(--pm-border);
+  box-shadow: none;
+}
+
+.task-item:hover {
+  background: #192438;
+  border-color: #465674;
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.task-item.is-selected {
+  border-color: var(--pm-primary);
+  background: #1b2740;
+  box-shadow: 0 0 0 2px var(--pm-primary-soft);
+}
+
+.task-title {
+  color: var(--pm-text);
+}
+
+.task-desc {
+  color: var(--pm-text-secondary);
+}
+
+.date-pill {
+  background: #1e293b;
+  border-color: var(--pm-border);
+  color: var(--pm-text-secondary);
+}
+
+.priority-pill {
+  background: var(--pm-primary-soft);
+  border-color: var(--pm-primary-border);
+  color: #c7d2fe;
+}
+
+.overdue-badge {
+  background: rgb(239 68 68 / 12%);
+  border-color: rgb(248 113 113 / 30%);
+  color: #fca5a5;
+}
+
+.btn-done {
+  background: rgb(16 185 129 / 12%);
+  border-color: rgb(52 211 153 / 30%);
+  color: #6ee7b7;
+}
+
+.btn-done:hover:not(:disabled) {
+  background: rgb(16 185 129 / 22%);
+}
+
+/* Kanban board */
+.board .task-group {
+  background: #101a2b;
+  border-color: var(--pm-border);
+}
+
+.column-header {
+  border-color: var(--pm-border);
+}
+
+.column-header h4 {
+  color: var(--pm-text);
+}
+
+.column-dot {
+  background: #818cf8;
+}
+
+.column-count {
+  background: #1e293b;
+  border-color: var(--pm-border);
+  color: var(--pm-text-secondary);
+}
+
+.board .task-item {
+  background: #192438;
+  border-color: var(--pm-border);
+}
+
+.board .task-item:hover {
+  background: #202e45;
+}
+
+.board .task-card-actions {
+  border-color: var(--pm-border);
+}
+
+.move-select-label {
+  color: var(--pm-text-muted);
+}
+
+.board .task-group.accepting-drop {
+  background: rgb(99 102 241 / 12%);
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 2px var(--pm-primary-soft);
+}
+
+/* Assignees, watchers and collaboration panels */
+.assignees-drawer {
+  background: #141e30;
+  border-color: var(--pm-primary-border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.assignees-drawer .panel-header {
+  border-bottom: 1px solid var(--pm-border);
+  padding-bottom: 14px;
+}
+
+.assignees-drawer .drawer-header {
+  border-color: var(--pm-border);
+}
+
+.btn-assignees.is-active,
+.btn-watchers.is-active {
+  background: #4f46e5;
+  border-color: #6366f1;
+  color: #fff;
+}
+
+.panel-close-btn {
+  background: #1e293b;
+  border-color: var(--pm-border-strong);
+  color: var(--pm-text-secondary);
+}
+
+.panel-close-btn:hover {
+  background: rgb(239 68 68 / 15%);
+  border-color: rgb(248 113 113 / 35%);
+  color: #fca5a5;
+}
+
+.panel-close-btn:focus-visible {
+  outline-color: var(--pm-primary);
+}
+
+/* Workflow, board and saved-view settings */
+.settings-grid {
+  gap: 20px;
+}
+
+.settings-grid h5 {
+  color: var(--pm-text);
+}
+
+.settings-row {
+  border-color: var(--pm-border);
+  color: var(--pm-text-secondary);
+}
+
+.settings-row span {
+  overflow-wrap: anywhere;
+}
+
+.settings-row button {
+  flex-shrink: 0;
+}
+
+/* Labels */
+.label-list .meta-pill {
+  background: #1e293b;
+  border-color: var(--pm-border-strong);
+  color: var(--pm-text-secondary);
+}
+
+.label-list .meta-pill:hover {
+  border-color: var(--pm-primary);
+  color: #c7d2fe;
+}
+
+.label-list .meta-pill.is-active {
+  background: var(--pm-primary-soft);
+  border-color: var(--pm-primary);
+  color: #c7d2fe;
+}
+
+/* Responsive refinements */
+@media (max-width: 760px) {
+  .panel-header {
+    align-items: flex-start;
+  }
+
+  .header-controls {
+    width: 100%;
+  }
+
+  .header-controls button {
+    flex: 1 1 auto;
+  }
+
+  .toolbar-bar {
+    align-items: stretch;
+  }
+
+  .task-filters {
+    width: 100%;
+  }
+
+  .view-switch {
+    align-self: flex-start;
+  }
+
+  .assignees-drawer {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-item,
+  button,
+  .panel-close-btn,
+  .spinner {
+    transition: none;
+    animation-duration: 0.01ms;
+  }
+}
+
+/* Only the currently open panel button stays highlighted */
+.task-btn-row .btn-assignees.is-active,
+.task-btn-row .btn-watchers.is-active,
+.task-btn-row button.is-active {
+  background: #4f46e5;
+  border-color: #6366f1;
+  color: #fff;
+}
+
+/* Keep inactive buttons neutral */
+.task-btn-row button:not(.is-active) {
+  background: var(--pm-surface);
+  color: var(--pm-text-secondary);
+}
+
+/* Labels / fields active state */
+.task-btn-row button.is-active:not(.btn-assignees):not(.btn-watchers) {
+  background: #4f46e5;
+  border-color: #6366f1;
+  color: #fff;
 }
