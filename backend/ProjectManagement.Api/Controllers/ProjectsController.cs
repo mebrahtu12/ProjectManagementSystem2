@@ -75,6 +75,18 @@ public class ProjectsController(
         return NoContent();
     }
 
+    [HttpPost("{projectId:guid}/restore")]
+    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    public async Task<IActionResult> Restore(
+        Guid id,
+        Guid projectId)
+    {
+        var result = await projectService.RestoreAsync(
+            id, projectId, GetCurrentUserId());
+
+        return Ok(result);
+    }
+
     private Guid GetCurrentUserId()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

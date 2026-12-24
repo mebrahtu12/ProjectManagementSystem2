@@ -20,6 +20,19 @@ public class TaskStatusRepository(AppDbContext context)
             .AsNoTracking()
             .Where(s => s.ProjectId == projectId)
             .OrderBy(s => s.SortOrder)
+            .ThenBy(s => s.Name)
+            .ThenBy(s => s.Id)
+            .ToListAsync();
+    }
+
+    public async Task<IReadOnlyList<taskStatus>> GetTrackedByProjectIdAsync(
+        Guid projectId)
+    {
+        return await context.TaskStatuses
+            .Where(s => s.ProjectId == projectId)
+            .OrderBy(s => s.SortOrder)
+            .ThenBy(s => s.Name)
+            .ThenBy(s => s.Id)
             .ToListAsync();
     }
 
@@ -49,6 +62,19 @@ public class TaskStatusRepository(AppDbContext context)
     {
         return await context.Tasks.AnyAsync(t =>
             t.StatusId == statusId);
+    }
+
+    public async Task<bool> IsUsedByWorkflowTransitionsAsync(Guid statusId)
+    {
+        return await context.WorkflowTransitions.AnyAsync(t =>
+            t.FromStatusId == statusId ||
+            t.ToStatusId == statusId);
+    }
+
+    public async Task<bool> IsUsedByBoardColumnsAsync(Guid statusId)
+    {
+        return await context.BoardColumns.AnyAsync(c =>
+            c.StatusId == statusId);
     }
 
     public Task RemoveAsync(taskStatus status)

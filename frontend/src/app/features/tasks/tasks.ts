@@ -22,6 +22,7 @@ interface Milestone extends NamedItem {
 
 interface TaskStatus extends NamedItem {
   category: string;
+  sortOrder: number;
 }
 
 interface TaskFields {
@@ -149,6 +150,7 @@ export class Tasks implements OnInit {
   readonly showForm = signal(false);
   readonly showPriorityForm = signal(false);
   readonly showStatusForm = signal(false);
+  readonly editingStatus = signal<TaskStatus | null>(null);
   readonly showCollaborationForm = signal(false);
   readonly collaborationTaskId = signal<string | null>(null);
   readonly collaborationTab = signal<'labels' | 'dependencies' | 'custom-fields'>('labels');
@@ -183,6 +185,11 @@ export class Tasks implements OnInit {
   readonly selectedBoardId = signal('');
 
   readonly filterStatuses = this.statuses.asReadonly();
+  readonly nextStatusSortOrder = computed(() =>
+    this.statuses().length
+      ? Math.max(...this.statuses().map((status) => status.sortOrder)) + 1
+      : 1,
+  );
   readonly priorityOptions = this.priorities.asReadonly();
 
   // ---------------------------------------------------------
@@ -330,7 +337,6 @@ export class Tasks implements OnInit {
 
   readonly setupNeeded = computed(
     () =>
-      !this.firstMilestone() ||
       !this.todoStatus() ||
       !this.doneStatus() ||
       !this.priorities().length,
@@ -573,14 +579,63 @@ export class Tasks implements OnInit {
   // WORKFLOW STATUSES
   // ---------------------------------------------------------
 
-  createStatus(
+  startCreateStatus(): void {
+    this.editingStatus.set(null);
+    this.error.set('');
+    this.notice.set('');
+    this.showWorkflowForm.set(false);
+    this.showStatusForm.set(true);
+  }
+
+  startEditStatus(status: TaskStatus): void {
+    this.editingStatus.set(status);
+    this.error.set('');
+    this.notice.set('');
+    this.showWorkflowForm.set(false);
+    this.showStatusForm.set(true);
+  }
+
+  cancelStatusForm(): void {
+    this.editingStatus.set(null);
+    this.error.set('');
+    this.showStatusForm.set(false);
+  }
+
+  statusCategoryLabel(category: string): string {
+    switch (category) {
+      case 'ToDo':
+        return 'To do';
+      case 'InProgress':
+        return 'In progress';
+      case 'Done':
+        return 'Done';
+      case 'Cancelled':
+        return 'Cancelled';
+      default:
+        return category;
+    }
+  }
+
+  private sortStatuses(statuses: TaskStatus[]): TaskStatus[] {
+    return [...statuses].sort(
+      (left, right) =>
+        left.sortOrder - right.sortOrder ||
+        left.name.localeCompare(right.name) ||
+        left.id.localeCompare(right.id),
+    );
+  }
+
+  saveStatus(
     event: Event,
     form: HTMLFormElement,
   ): Promise<void> {
     event.preventDefault();
+    const editing = this.editingStatus();
 
     return this.run(
-      'Could not create the status.',
+      editing
+        ? 'Could not update the status.'
+        : 'Could not create the status.',
       async () => {
         const fields = new FormData(form);
         const name = String(fields.get('name') ?? '').trim();
@@ -595,8 +650,20 @@ export class Tasks implements OnInit {
         }
 
         if (
+          !Number.isInteger(sortOrder) ||
+          sortOrder < 0 ||
+          sortOrder > 1000
+        ) {
+          this.error.set(
+            'Enter a whole sort order between 0 and 1000.',
+          );
+          return;
+        }
+
+        if (
           this.statuses().some(
             (status) =>
+              status.id !== editing?.id &&
               status.name.toLowerCase() === name.toLowerCase(),
           )
         ) {
@@ -606,18 +673,33 @@ export class Tasks implements OnInit {
           return;
         }
 
-        const created = await this.post<TaskStatus>(
-          '/task-statuses',
-          { name, category, sortOrder },
+        const saved = editing
+          ? await firstValueFrom(
+              this.http.put<TaskStatus>(
+                `${this.baseUrl}/task-statuses/${editing.id}`,
+                { name, category, sortOrder },
+                this.options,
+              ),
+            )
+          : await this.post<TaskStatus>('/task-statuses', {
+              name,
+              category,
+              sortOrder,
+            });
+
+        // The backend shifts neighbouring statuses when inserting or
+        // moving one, so reload this list to show the exact saved order
+        // immediately instead of appending the status at the end.
+        const statuses = await this.get<TaskStatus[]>('/task-statuses');
+        this.statuses.set(this.sortStatuses(statuses));
+
+        this.editingStatus.set(null);
+        form.reset();
+        this.notice.set(
+          editing
+            ? `${saved.name} status was updated.`
+            : `${saved.name} status was created.`,
         );
-
-        this.statuses.update((statuses) => [
-          ...statuses,
-          created,
-        ]);
-
-        this.showStatusForm.set(false);
-        this.notice.set(`${created.name} status was created.`);
       },
     );
   }
@@ -810,7 +892,7 @@ export class Tasks implements OnInit {
     this.tasks.set(tasks);
     this.phases.set(phases);
     this.milestones.set(milestones);
-    this.statuses.set(statuses);
+    this.statuses.set(this.sortStatuses(statuses));
     this.priorities.set(priorities);
     this.labels.set(labels);
     this.dependencies.set(dependencies);
@@ -834,24 +916,6 @@ export class Tasks implements OnInit {
       'Could not set up tasks.',
       async () => {
         await this.fetchData();
-
-        if (!this.firstMilestone()) {
-          const phase =
-            this.phases()[0] ??
-            (await this.post<Phase>('/phases', {
-              name: 'Delivery',
-              sortOrder: 1,
-              startDate: this.projectStartDate(),
-              endDate: this.projectDueDate(),
-            }));
-
-          await this.post('/milestones', {
-            name: 'Project delivery',
-            phaseId: phase.id,
-            dueDate: phase.endDate,
-            status: 'Planned',
-          });
-        }
 
         if (!this.todoStatus()) {
           await this.post('/task-statuses', {
@@ -1379,9 +1443,22 @@ export class Tasks implements OnInit {
   // ---------------------------------------------------------
 
   deleteStatus(status: TaskStatus): Promise<void> {
+    if (
+      !window.confirm(
+        `Delete the "${status.name}" workflow status? This cannot be undone.`,
+      )
+    ) {
+      return Promise.resolve();
+    }
+
     return this.run('Could not delete the status.', async () => {
       await firstValueFrom(this.http.delete<void>(`${this.baseUrl}/task-statuses/${status.id}`, this.options));
-      this.statuses.update(items => items.filter(item => item.id !== status.id));
+      this.statuses.update(items =>
+        this.sortStatuses(items.filter(item => item.id !== status.id)),
+      );
+      if (this.editingStatus()?.id === status.id) {
+        this.editingStatus.set(null);
+      }
       this.notice.set(`${status.name} status was deleted.`);
     });
   }

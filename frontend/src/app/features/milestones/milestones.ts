@@ -202,7 +202,9 @@ export class Milestones implements OnInit {
   async deleteMilestone(milestone: Milestone): Promise<void> {
     if (this.loading() || this.saving() || this.showForm()) return;
 
-    const confirmed = window.confirm(`Delete "${milestone.name}"?`);
+    const confirmed = window.confirm(
+      `Delete "${milestone.name}"? This cannot be undone.`,
+    );
     if (!confirmed) return;
 
     this.error.set('');
@@ -215,9 +217,21 @@ export class Milestones implements OnInit {
       );
 
       this.milestones.update((items) => items.filter((item) => item.id !== milestone.id));
+      if (this.deliverableMilestoneId() === milestone.id) {
+        this.deliverableMilestoneId.set(null);
+        this.deliverables.set([]);
+      }
       this.notice.set(`${milestone.name} was deleted.`);
     } catch (error) {
-      this.error.set(this.requestError(error, 'Could not delete the milestone.'));
+      const message = this.requestError(error, 'Could not delete the milestone.');
+      const blocked =
+        error instanceof HttpErrorResponse &&
+        (error.status === 409 || error.status === 500);
+      this.error.set(
+        blocked && !/deliverable|task|archived|completed/i.test(message)
+          ? `"${milestone.name}" cannot be deleted yet because tasks or deliverables still use it. Move or delete them first, then delete the milestone.`
+          : message,
+      );
     } finally {
       this.saving.set(false);
     }

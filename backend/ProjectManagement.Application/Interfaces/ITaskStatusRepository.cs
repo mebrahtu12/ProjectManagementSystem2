@@ -9,6 +9,9 @@ public interface ITaskStatusRepository
     Task<IReadOnlyList<taskStatus>> GetByProjectIdAsync(
         Guid projectId);
 
+    Task<IReadOnlyList<taskStatus>> GetTrackedByProjectIdAsync(
+        Guid projectId);
+
     Task<taskStatus?> GetByIdAndProjectAsync(
         Guid projectId,
         Guid statusId);
@@ -18,6 +21,10 @@ public interface ITaskStatusRepository
         Guid? excludeStatusId = null);
 
     Task<bool> IsUsedByTasksAsync(Guid statusId);
+
+    Task<bool> IsUsedByWorkflowTransitionsAsync(Guid statusId);
+
+    Task<bool> IsUsedByBoardColumnsAsync(Guid statusId);
 
     Task RemoveAsync(taskStatus status);
 }

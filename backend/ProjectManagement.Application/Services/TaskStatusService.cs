@@ -34,6 +34,20 @@ public class TaskStatusService(
                 "A task status with this name already exists in this project.");
         }
 
+        var existingStatuses =
+            (await statusRepository.GetTrackedByProjectIdAsync(projectId))
+            .ToList();
+
+        NormalizeSortOrders(existingStatuses);
+
+        // Insert at the chosen position: statuses currently at or after
+        // that position move one place later in the same save.
+        foreach (var existingStatus in existingStatuses.Where(
+                     s => s.SortOrder >= dto.SortOrder))
+        {
+            existingStatus.SortOrder++;
+        }
+
         var status = new taskStatus
         {
             Id = Guid.NewGuid(),
@@ -91,10 +105,12 @@ public class TaskStatusService(
 
         ValidateCategory(dto.Category);
 
-        var status =
-            await statusRepository.GetByIdAndProjectAsync(
-                projectId,
-                statusId);
+        var existingStatuses =
+            (await statusRepository.GetTrackedByProjectIdAsync(projectId))
+            .ToList();
+
+        var status = existingStatuses.FirstOrDefault(
+            s => s.Id == statusId);
 
         if (status is null)
         {
@@ -108,6 +124,31 @@ public class TaskStatusService(
         {
             throw new InvalidOperationException(
                 "Another task status already uses this name.");
+        }
+
+        NormalizeSortOrders(existingStatuses);
+
+        var previousSortOrder = status.SortOrder;
+
+        if (dto.SortOrder < previousSortOrder)
+        {
+            foreach (var existingStatus in existingStatuses.Where(
+                         s => s.Id != statusId &&
+                              s.SortOrder >= dto.SortOrder &&
+                              s.SortOrder < previousSortOrder))
+            {
+                existingStatus.SortOrder++;
+            }
+        }
+        else if (dto.SortOrder > previousSortOrder)
+        {
+            foreach (var existingStatus in existingStatuses.Where(
+                         s => s.Id != statusId &&
+                              s.SortOrder > previousSortOrder &&
+                              s.SortOrder <= dto.SortOrder))
+            {
+                existingStatus.SortOrder--;
+            }
         }
 
         status.Name = name;
@@ -136,14 +177,51 @@ public class TaskStatusService(
             throw new KeyNotFoundException("Task status not found.");
         }
 
+        var usedBy = new List<string>();
+
         if (await statusRepository.IsUsedByTasksAsync(statusId))
         {
+            usedBy.Add("tasks");
+        }
+
+        if (await statusRepository.IsUsedByWorkflowTransitionsAsync(statusId))
+        {
+            usedBy.Add("workflow transitions");
+        }
+
+        if (await statusRepository.IsUsedByBoardColumnsAsync(statusId))
+        {
+            usedBy.Add("board columns");
+        }
+
+        if (usedBy.Count > 0)
+        {
             throw new InvalidOperationException(
-                "This status is assigned to tasks and cannot be deleted.");
+                $"This status cannot be deleted because it is used by {string.Join(", ", usedBy)}. " +
+                "Move or remove those items first, then delete the status.");
         }
 
         await statusRepository.RemoveAsync(status);
         await unitOfWork.SaveChangesAsync();
+    }
+
+    private static void NormalizeSortOrders(
+        IReadOnlyList<taskStatus> statuses)
+    {
+        // Older data may contain duplicate sort orders. Preserve the
+        // displayed order, but make every position unique before a
+        // create/update inserts or moves a status.
+        var previousSortOrder = int.MinValue;
+
+        foreach (var status in statuses)
+        {
+            if (status.SortOrder <= previousSortOrder)
+            {
+                status.SortOrder = previousSortOrder + 1;
+            }
+
+            previousSortOrder = status.SortOrder;
+        }
     }
 
     private async Task<Project> GetProjectAsync(

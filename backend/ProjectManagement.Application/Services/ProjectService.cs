@@ -216,11 +216,16 @@ public class ProjectService(
 
         await unitOfWork.SaveChangesAsync();
     }
-public async Task<ProjectResponseDto> RestoreAsync(
-    Guid organizationId,
-    Guid projectId)
-{
-    var project =
+    public async Task<ProjectResponseDto> RestoreAsync(
+        Guid organizationId,
+        Guid projectId,
+        Guid requestingUserId)
+    {
+        if (!await IsOwnerOrAdminAsync(organizationId, requestingUserId))
+            throw new UnauthorizedAccessException(
+                "Only the Owner or Admin can unarchive a project.");
+
+        var project =
         await projectRepository.GetByIdAndOrganizationAsync(
             organizationId, projectId);
 

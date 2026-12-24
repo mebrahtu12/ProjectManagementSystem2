@@ -44,15 +44,15 @@
       @if (openedProjectName(); as projectName) {
         <div class="sub-nav" aria-label="Project sub-navigation">
           <p class="sub-nav-title">{{ projectName }}</p>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'tasks'" (click)="selectProjectTab('tasks')">Tasks</button>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'phases'" (click)="selectProjectTab('phases')">Phases</button>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'milestones'" (click)="selectProjectTab('milestones')">Milestones</button>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'goals'" (click)="selectProjectTab('goals')">Goals</button>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'sprints'" (click)="selectProjectTab('sprints')">Sprints</button>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'retrospectives'" (click)="selectProjectTab('retrospectives')">Retrospectives</button>
-          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'baselines'" (click)="selectProjectTab('baselines')">Baselines</button>
           <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'members'" (click)="selectProjectTab('members')">Members</button>
           <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'teams'" (click)="selectProjectTab('teams')">Teams</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'goals'" (click)="selectProjectTab('goals')">Goals</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'phases'" (click)="selectProjectTab('phases')">Phases</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'milestones'" (click)="selectProjectTab('milestones')">Milestones</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'baselines'" (click)="selectProjectTab('baselines')">Baselines</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'sprints'" (click)="selectProjectTab('sprints')">Sprints</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'tasks'" (click)="selectProjectTab('tasks')">Tasks</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'retrospectives'" (click)="selectProjectTab('retrospectives')">Retrospectives</button>
         </div>
       }
 

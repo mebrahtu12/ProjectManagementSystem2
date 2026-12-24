@@ -53,7 +53,7 @@
           type="button"
           class="btn-secondary-action"
           [disabled]="busy()"
-          (click)="error.set(''); notice.set(''); showStatusForm.set(true)"
+          (click)="startCreateStatus()"
         >
           <svg
             width="14"
@@ -170,19 +170,30 @@
   @if (loaded() && !setupNeeded() && !showForm() && !showPriorityForm() && showStatusForm()) {
     <div class="drawer-card">
       <div class="drawer-header">
-        <h4>Create Workflow Status</h4>
-        <p>Add a new stage column to your project board.</p>
+        <h4>{{ editingStatus() ? 'Edit Workflow Status' : 'Create Workflow Status' }}</h4>
+        <p>
+          {{ editingStatus()
+            ? 'Change the status name, category, or sort order.'
+            : 'Add a new stage column to your project board.' }}
+        </p>
       </div>
 
-      <form #statusForm class="inline-config-form" (submit)="createStatus($event, statusForm)">
+      <form #statusForm class="inline-config-form" (submit)="saveStatus($event, statusForm)">
         <label>
           Status name
-          <input name="name" required minlength="2" maxlength="50" placeholder="In progress" />
+          <input
+            name="name"
+            required
+            minlength="2"
+            maxlength="50"
+            placeholder="In progress"
+            [value]="editingStatus()?.name ?? ''"
+          />
         </label>
 
         <label>
           Category
-          <select name="category" required>
+          <select name="category" required [value]="editingStatus()?.category ?? 'InProgress'">
             <option value="InProgress">In progress</option>
             <option value="ToDo">To do</option>
             <option value="Done">Done</option>
@@ -192,23 +203,58 @@
 
         <label>
           Sort order
-          <input name="sortOrder" type="number" min="0" max="1000" step="1" value="1" required />
+          <input
+            name="sortOrder"
+            type="number"
+            min="0"
+            max="1000"
+            step="1"
+            required
+            [value]="editingStatus()?.sortOrder ?? nextStatusSortOrder()"
+          />
         </label>
 
         <div class="actions">
           <button class="primary" type="submit" [disabled]="busy()">
-            {{ busy() ? 'Saving…' : 'Create status' }}
+            {{ busy() ? 'Saving…' : (editingStatus() ? 'Save status' : 'Create status') }}
           </button>
 
           <button
             type="button"
             [disabled]="busy()"
-            (click)="showStatusForm.set(false); error.set('')"
+            (click)="cancelStatusForm()"
           >
             Cancel
           </button>
         </div>
       </form>
+
+      <h5>Existing workflow statuses</h5>
+      @for (status of filterStatuses(); track status.id) {
+        <div class="settings-row">
+          <span>
+            {{ status.sortOrder }}. {{ status.name }} ·
+            {{ statusCategoryLabel(status.category) }}
+          </span>
+          <div class="actions">
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="startEditStatus(status)"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              class="danger"
+              [disabled]="busy()"
+              (click)="deleteStatus(status)"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      }
     </div>
   }
 
@@ -255,8 +301,14 @@
           <h5>Statuses</h5>
           @for (status of filterStatuses(); track status.id) {
             <div class="settings-row">
-              <span>{{ status.name }}</span>
-              <button type="button" class="danger" (click)="deleteStatus(status)">Delete</button>
+              <span>
+                {{ status.sortOrder }}. {{ status.name }} ·
+                {{ statusCategoryLabel(status.category) }}
+              </span>
+              <div class="actions">
+                <button type="button" [disabled]="busy()" (click)="startEditStatus(status)">Edit</button>
+                <button type="button" class="danger" [disabled]="busy()" (click)="deleteStatus(status)">Delete</button>
+              </div>
             </div>
           }
           <h5>Priorities</h5>
