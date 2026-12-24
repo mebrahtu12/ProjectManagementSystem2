@@ -34,7 +34,7 @@ public class ProjectsController(
     [Authorize(Policy = PermissionCodes.ProjectsRead)]
     public async Task<IActionResult> GetAll(Guid id)
     {
-        var result = await projectService.GetAllAsync(id);
+        var result = await projectService.GetAllAsync(id, GetCurrentUserId());
 
         return Ok(result);
     }
@@ -46,7 +46,7 @@ public class ProjectsController(
         Guid projectId)
     {
         var result =
-            await projectService.GetByIdAsync(id, projectId);
+            await projectService.GetByIdAsync(id, projectId, GetCurrentUserId());
 
         return Ok(result);
     }
@@ -59,7 +59,7 @@ public class ProjectsController(
         [FromBody] UpdateProjectDto dto)
     {
         var result =
-            await projectService.UpdateAsync(id, projectId, dto);
+            await projectService.UpdateAsync(id, projectId, GetCurrentUserId(), dto);
 
         return Ok(result);
     }
@@ -70,7 +70,7 @@ public class ProjectsController(
         Guid id,
         Guid projectId)
     {
-        await projectService.ArchiveAsync(id, projectId);
+        await projectService.ArchiveAsync(id, projectId, GetCurrentUserId());
 
         return NoContent();
     }

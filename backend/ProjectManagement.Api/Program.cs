@@ -21,6 +21,26 @@ using ProjectManagement.Application.Interfaces.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(e => e.Value?.Errors.Count > 0)
+            .ToDictionary(
+                e => e.Key,
+                e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray());
+        var detail = string.Join(" ", errors.Values.SelectMany(v => v));
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+        {
+            status = StatusCodes.Status400BadRequest,
+            title = "Validation failed",
+            detail,
+            message = detail,
+            errors
+        });
+    };
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -68,6 +88,9 @@ builder.Services.AddScoped<IMemberRoleRepository,MemberRoleRepository>();
 builder.Services.AddScoped<IPermissionRepository,PermissionRepository>();
 builder.Services.AddScoped<IRolePermissionRepository,RolePermissionRepository>();
 builder.Services.AddScoped<ITeamRepository, TeamRepository>();
+builder.Services.AddScoped<IProjectTeamService, ProjectTeamService>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<ITaskApprovalService, TaskApprovalService>();
 builder.Services.AddScoped<ITeamMemberRepository, TeamMemberRepository>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 
@@ -395,22 +418,35 @@ app.Use(async (context, next) =>
     {
         await next();
     }
-    catch (UnauthorizedAccessException)
+    catch (UnauthorizedAccessException ex)
     {
-        if (context.Response.HasStarted)
-        {
-            throw;
-        }
-
+        if (context.Response.HasStarted) throw;
         context.Response.Clear();
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-
-        await context.Response.WriteAsJsonAsync(new
-        {
-            status = StatusCodes.Status403Forbidden,
-            title = "Forbidden",
-            detail = "You do not have permission to perform this action."
-        });
+        var msg = string.IsNullOrWhiteSpace(ex.Message) ? "You do not have permission to perform this action." : ex.Message;
+        await context.Response.WriteAsJsonAsync(new { status = 403, title = "Forbidden", detail = msg, message = msg });
+    }
+    catch (KeyNotFoundException ex)
+    {
+        if (context.Response.HasStarted) throw;
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(new { status = 404, title = "Not found", detail = ex.Message, message = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        if (context.Response.HasStarted) throw;
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsJsonAsync(new { status = 400, title = "Validation failed", detail = ex.Message, message = ex.Message });
+    }
+    catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+    {
+        if (context.Response.HasStarted) throw;
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status409Conflict;
+        var msg = "This could not be saved because it conflicts with existing data. Check for duplicates or related records.";
+        await context.Response.WriteAsJsonAsync(new { status = 409, title = "Conflict", detail = msg, message = msg });
     }
     catch (InvalidOperationException ex)
     {
@@ -420,14 +456,28 @@ app.Use(async (context, next) =>
         }
 
         context.Response.Clear();
-        context.Response.StatusCode = StatusCodes.Status409Conflict;
-
+        var lower = ex.Message.ToLowerInvariant();
+        var status = lower.Contains("not found") ? StatusCodes.Status404NotFound
+            : (lower.Contains("already") || lower.Contains("duplicate") || lower.Contains("archived") || lower.Contains("conflict"))
+                ? StatusCodes.Status409Conflict
+                : StatusCodes.Status400BadRequest;
+        context.Response.StatusCode = status;
         await context.Response.WriteAsJsonAsync(new
         {
-            status = StatusCodes.Status409Conflict,
-            title = "Conflict",
-            detail = ex.Message
+            status,
+            title = status == 404 ? "Not found" : status == 409 ? "Conflict" : "Validation failed",
+            detail = ex.Message,
+            message = ex.Message
         });
+    }
+    catch (Exception ex)
+    {
+        if (context.Response.HasStarted) throw;
+        Console.WriteLine($"Unhandled error: {ex}");
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        var msg = "Server error. Please try again in a moment.";
+        await context.Response.WriteAsJsonAsync(new { status = 500, title = "Server error", detail = msg, message = msg });
     }
 });
 

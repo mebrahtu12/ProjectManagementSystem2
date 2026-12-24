@@ -22,6 +22,10 @@ interface Retrospective extends RetrospectiveFields {
   selector: 'app-retrospectives',
   templateUrl: './retrospectives.html',
   styleUrl: './retrospectives.css',
+  host: {
+    '[class.readonly]': '!canManage()',
+    '[class.no-delete]': '!canDelete()',
+  },
 })
 export class Retrospectives implements OnInit {
   private readonly http = inject(HttpClient);
@@ -29,6 +33,8 @@ export class Retrospectives implements OnInit {
   readonly organizationId = input.required<string>();
   readonly projectId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManage = input(false);
+  readonly canDelete = input(false);
 
   readonly sprints = signal<SprintOption[]>([]);
   readonly reviews = signal<Retrospective[]>([]);

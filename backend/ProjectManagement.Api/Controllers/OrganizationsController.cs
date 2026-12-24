@@ -101,8 +101,12 @@ public class OrganizationsController(
     {
         try
         {
+            var requestingUserId = Guid.Parse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
             var member = await organizationMemberService.AddMemberAsync(
                 id,
+                requestingUserId,
                 dto);
 
             return StatusCode(
@@ -157,9 +161,13 @@ public class OrganizationsController(
     {
         try
         {
+            var requestingUserId = Guid.Parse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
             var member = await organizationMemberService.UpdateMemberAsync(
                 id,
                 memberId,
+                requestingUserId,
                 dto);
 
             return Ok(member);

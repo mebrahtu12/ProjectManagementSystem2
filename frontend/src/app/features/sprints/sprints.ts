@@ -31,6 +31,10 @@ interface SprintReport {
   templateUrl: './sprints.html',
   styleUrl: './sprints.css',
     imports: [DatePipe],
+  host: {
+    '[class.readonly]': '!canManage()',
+    '[class.member-only]': '!canManageTasks()',
+  },
 })
 export class Sprints implements OnInit {
   private readonly http = inject(HttpClient);
@@ -38,6 +42,8 @@ export class Sprints implements OnInit {
   readonly organizationId = input.required<string>();
   readonly projectId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManage = input(false);
+  readonly canManageTasks = input(false);
 
   readonly sprints = signal<Sprint[]>([]);
   

@@ -24,6 +24,15 @@ public class ProjectMemberRepository(AppDbContext context)
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<ProjectMember>> GetByUserIdAsync(
+        Guid userId)
+    {
+        return await context.ProjectMembers
+            .AsNoTracking()
+            .Where(m => m.UserId == userId)
+            .ToListAsync();
+    }
+
     public async Task<ProjectMember?> GetByIdAndProjectAsync(
         Guid projectId,
         Guid memberId)

@@ -66,7 +66,7 @@ public class SprintsController(ISprintService sprintService)
     }
 
     [HttpPatch("{sprintId:guid}/status")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> UpdateStatus(
         Guid id,
         Guid projectId,

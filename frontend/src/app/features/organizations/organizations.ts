@@ -4,11 +4,14 @@ import { Component, inject, input, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { Projects } from '../projects/projects';
+import type { ProjectWorkspaceTab } from '../projects/projects';
 import { People } from '../people/people';
 import { ProjectAccess } from '../project-access/project-access';
 import { OrganizationSettings } from '../organization-settings/organization-settings';
 import { OrganizationAdmin } from '../organization-admin/organization-admin';
+import type { AdminTab } from '../organization-admin/organization-admin';
 import { OwnerOverview } from '../owner-overview/owner-overview';
+import { Notifications } from '../notifications/notifications';
 
 interface Organization {
   id: string;
@@ -32,7 +35,8 @@ type WorkspaceSection =
   | 'people'
   | 'access'
   | 'administration'
-  | 'settings';
+  | 'settings'
+  | 'notifications';
 
 @Component({
   selector: 'app-organizations',
@@ -45,6 +49,7 @@ type WorkspaceSection =
     OrganizationSettings,
     OrganizationAdmin,
     OwnerOverview,
+    Notifications,
   ],
 })
 export class Organizations {
@@ -60,6 +65,28 @@ readonly userFullName = input.required<string>();
   readonly roleLoading = signal(false);
   readonly roleError = signal('');
   readonly activeSection = signal<WorkspaceSection>('overview');
+
+  // Project sub-navigation in the sidebar: set when a project is opened.
+  readonly openedProjectName = signal<string | null>(null);
+  readonly projectTab = signal<ProjectWorkspaceTab>('tasks');
+
+  onProjectOpened(name: string | null): void {
+    this.openedProjectName.set(name);
+    if (name) this.projectTab.set('tasks');
+  }
+
+  selectProjectTab(tab: ProjectWorkspaceTab): void {
+    this.projectTab.set(tab);
+    this.activeSection.set('projects');
+  }
+
+  // Administration sub-navigation in the sidebar.
+  readonly adminTab = signal<AdminTab>('api-keys');
+
+  selectAdminTab(tab: AdminTab): void {
+    this.adminTab.set(tab);
+    this.activeSection.set('administration');
+  }
 
   readonly mode = signal<'create' | 'open'>('create');
   readonly busy = signal(false);
@@ -80,6 +107,48 @@ readonly userFullName = input.required<string>();
       this.currentUserRole() === 'Admin';
   }
 
+  get activeSectionTitle(): string {
+    switch (this.activeSection()) {
+      case 'overview':
+        return 'Owner overview';
+      case 'projects':
+        return 'Projects';
+      case 'people':
+        return 'People';
+      case 'access':
+        return 'Access control';
+      case 'administration':
+        return 'Administration';
+      case 'settings':
+        return 'Organization settings';
+      case 'notifications':
+        return 'Notifications';
+      default:
+        return 'Projects';
+    }
+  }
+
+  get activeSectionSubtitle(): string {
+    switch (this.activeSection()) {
+      case 'overview':
+        return 'Organization summary, project health, and people at a glance.';
+      case 'projects':
+        return 'Create projects, then open one project to manage its work.';
+      case 'people':
+        return 'Manage organization members, admins, and teams.';
+      case 'access':
+        return 'Control who can access each project.';
+      case 'administration':
+        return 'API keys, SSO connections, and audit logs.';
+      case 'settings':
+        return 'Organization profile and workspace settings.';
+      case 'notifications':
+        return 'Approval requests, sent-back tasks, and confirmations.';
+      default:
+        return '';
+    }
+  }
+
   changeMode(mode: 'create' | 'open'): void {
     this.mode.set(mode);
     this.error.set('');
@@ -87,6 +156,10 @@ readonly userFullName = input.required<string>();
 
   selectSection(section: WorkspaceSection): void {
     const role = this.currentUserRole();
+
+    if (section !== 'projects') {
+      this.openedProjectName.set(null);
+    }
 
     // Owner-only overview.
     if (section === 'overview' && role !== 'Owner') {

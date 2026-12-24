@@ -40,9 +40,26 @@ public class ProjectMemberService(
     public async Task<ProjectMemberResponseDto> AddMemberAsync(
         Guid organizationId,
         Guid projectId,
+        Guid requesterId,
         AddProjectMemberDto dto)
     {
         var project = await GetProjectOrThrow(organizationId, projectId);
+
+        var isOrganizationAdmin =
+            await EnsureCanManageProjectMembersAsync(
+                organizationId,
+                projectId,
+                requesterId);
+
+        // A ProjectManager adds TeamLeads/Members only;
+        // Owner/Admin assign ProjectManager.
+        if (!isOrganizationAdmin &&
+            ProjectRoleNames.Normalize(dto.Role) ==
+                ProjectRoleNames.ProjectManager)
+        {
+            throw new UnauthorizedAccessException(
+                "Only the Owner or Admin can assign Project Manager.");
+        }
 
         if (project.Status == "Archived")
             throw new InvalidOperationException(
@@ -116,10 +133,11 @@ public class ProjectMemberService(
         var currentRole = NormalizeStoredProjectRole(member.Role);
 
         if (!isOrganizationAdmin &&
-            currentRole == ProjectRoleNames.ProjectManager &&
-            newRole != ProjectRoleNames.ProjectManager)
+            (currentRole == ProjectRoleNames.ProjectManager ||
+             newRole == ProjectRoleNames.ProjectManager))
         {
-            await EnsureAnotherProjectManagerRemains(projectId);
+            throw new UnauthorizedAccessException(
+                "Only the Owner or Admin can manage Project Managers.");
         }
 
         member.Role = newRole;
@@ -168,7 +186,8 @@ public class ProjectMemberService(
             NormalizeStoredProjectRole(member.Role) ==
                 ProjectRoleNames.ProjectManager)
         {
-            await EnsureAnotherProjectManagerRemains(projectId);
+            throw new UnauthorizedAccessException(
+                "Only the Owner or Admin can remove a Project Manager.");
         }
 
         await projectMemberRepository.RemoveAsync(member);

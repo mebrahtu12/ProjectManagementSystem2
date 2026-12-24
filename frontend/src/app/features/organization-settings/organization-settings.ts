@@ -30,6 +30,11 @@ export class OrganizationSettings implements OnInit {
   private readonly http = inject(HttpClient);
   readonly organizationId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly organizationRole = input<'Owner' | 'Admin' | 'Member'>('Member');
+
+  get canEditOrganization(): boolean {
+    return this.organizationRole() === 'Owner';
+  }
   readonly organization = signal<Organization | null>(null);
   readonly profile = signal<UserProfile | null>(null);
   readonly loading = signal(true);

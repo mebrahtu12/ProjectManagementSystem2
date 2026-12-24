@@ -49,6 +49,12 @@ public class TeamMemberRepository(AppDbContext context)
                 member.UserId == userId);
     }
 
+    public Task RemoveAsync(TeamMember member)
+    {
+        context.TeamMembers.Remove(member);
+        return Task.CompletedTask;
+    }
+
     public async Task<TeamMember?> GetActiveLeadByTeamIdAsync(
         Guid teamId)
     {

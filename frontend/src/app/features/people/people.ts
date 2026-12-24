@@ -47,6 +47,21 @@ export class People implements OnInit {
 
   readonly organizationId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly organizationRole = input<'Owner' | 'Admin' | 'Member'>('Member');
+  readonly userId = input('');
+
+  get canManagePeople(): boolean {
+    return this.organizationRole() === 'Owner' || this.organizationRole() === 'Admin';
+  }
+
+  canManageMember(member: OrganizationMember): boolean {
+    if (!this.canManagePeople) return false;
+    if (member.roleName === 'Owner') return false;
+    if (member.userId.toLowerCase() === this.userId().toLowerCase()) return false;
+    // Admins manage Members only; only the Owner manages Admins.
+    if (this.organizationRole() === 'Admin' && member.roleName === 'Admin') return false;
+    return true;
+  }
 
   readonly activeTab = signal<'members' | 'teams'>('members');
   readonly members = signal<OrganizationMember[]>([]);
@@ -163,6 +178,10 @@ export class People implements OnInit {
 
     if (!editing && !email) {
       this.error.set('Enter the email address of an existing registered user.');
+      return;
+    }
+    if (!editing && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.error.set('Enter a valid email address, for example name@company.com.');
       return;
     }
     if (!editing && !['Admin', 'Member'].includes(roleName)) {
@@ -305,7 +324,11 @@ export class People implements OnInit {
     const team = this.selectedTeam();
     if (!team || this.saving()) return;
     const data = new FormData(form);
-    const email = String(data.get('email') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.error.set('Enter a valid email address for the team member.');
+      return;
+    }
     const role = String(data.get('role') ?? 'Member') as TeamRole;
     this.saving.set(true);
     this.error.set('');

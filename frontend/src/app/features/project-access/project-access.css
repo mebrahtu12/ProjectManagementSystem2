@@ -1,10 +1,13 @@
 :host {
   display: block;
-  --pa-primary: #4f46e5;
-  --pa-primary-soft: #eef2ff;
-  --pa-text: #0f172a;
-  --pa-muted: #64748b;
-  --pa-border: #e2e8f0;
+  background: #0b1120;
+  /* Black UI palette (same as sign-in/admin shell). */
+  color-scheme: dark;
+  --pa-primary: #6366f1;
+  --pa-primary-soft: #242c50;
+  --pa-text: #f1f5f9;
+  --pa-muted: #94a3b8;
+  --pa-border: #263449;
   color: var(--pa-text);
 }
 .access-panel {
@@ -12,8 +15,9 @@
   padding: clamp(18px, 3vw, 28px);
   border: 1px solid var(--pa-border);
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgb(15 23 42 / 0.04);
+  background: #101827;
+  color: #f1f5f9;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
 }
 .panel-heading,
 .section-toolbar,
@@ -380,4 +384,64 @@
   .panel-heading {
     align-items: flex-start;
   }
+}
+
+/* =========================================================
+   BLACK UI OVERRIDES (hardcoded light surfaces above)
+   ========================================================= */
+.access-panel { background: #101827; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+.eyebrow, .heading-icon, .avatar { color: #a5b4fc; }
+.project-picker label, .inline-form label,
+.permission-form label { color: #cbd5e1; }
+.project-picker select, .inline-form input, .inline-form select,
+.permission-form input, .permission-form select,
+.member-row select, .permission-actions select {
+  border-color: #34445b; background: #151f30; color: #f1f5f9; color-scheme: dark;
+}
+input::placeholder { color: #64748b; }
+.tabs button.active { background: #242c50; color: #a5b4fc; }
+.tabs button span { background: #192538; color: #cbd5e1; }
+.primary-btn { background: #6366f1; color: #fff; }
+.primary-btn:hover { background: #4f46e5; }
+.secondary-btn { border-color: #263449; background: #151f30; color: #cbd5e1; }
+.member-list { background: #101827; }
+.member-row { border-bottom-color: #263449; }
+.remove-btn { background: rgb(239 68 68 / 0.1); color: #fca5a5; }
+.inline-form, .permission-form { border-color: #3a4169; background: #151f30; }
+.permission-card { background: #192538; }
+.resource-tag { background: #151f30; color: #cbd5e1; }
+.access-tag { background: rgb(16 185 129 / 0.1); color: #6ee7b7; }
+.access-tag.admin { background: #242c50; color: #a5b4fc; }
+.permission-card code, .permission-actions label { color: #94a3b8; }
+.permission-card p { color: #cbd5e1; }
+.permission-actions { border-top-color: #263449; }
+.text-danger { color: #fca5a5; }
+.spinner { border-color: #242c50; border-top-color: #6366f1; }
+.feedback.error { background: rgb(239 68 68 / 0.1); color: #fca5a5; }
+.feedback.success { background: rgb(16 185 129 / 0.1); color: #6ee7b7; }
+/* Root + headings/rows: never transparent/white. */
+.panel-heading h2, .section-toolbar h3, .member-info strong,
+.empty-state h3 { color: #f1f5f9; }
+.member-row { background: #101827; }
+.empty-state, .state-card { background: #101827; }
+select option { background: #151f30; color: #f1f5f9; }
+
+/* Fix collapsed email / project-role inputs: padding must stay
+   inside the box, and grid items must be allowed to shrink. */
+*, *::before, *::after { box-sizing: border-box; }
+.inline-form, .permission-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+.inline-form label, .permission-form label { min-width: 0; }
+.inline-form input, .inline-form select,
+.permission-form input, .permission-form select {
+  width: 100%;
+  min-width: 0;
+}
+.inline-form .form-actions { grid-column: 1 / -1; }
+.access-tag.delete { background: rgb(239 68 68 / 0.12); color: #fca5a5; }
+@media (max-width: 680px) {
+  .inline-form, .permission-form { grid-template-columns: minmax(0, 1fr); }
+  .inline-form .form-actions { grid-column: 1; }
 }

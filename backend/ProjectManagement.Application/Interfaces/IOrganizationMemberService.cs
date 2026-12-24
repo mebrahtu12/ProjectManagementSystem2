@@ -12,10 +12,12 @@ public interface IOrganizationMemberService
 
     Task<OrganizationMemberResponseDto> AddMemberAsync(
         Guid organizationId,
+        Guid requestingUserId,
         AddOrganizationMemberDto dto);
     Task<OrganizationMemberResponseDto> UpdateMemberAsync(
     Guid organizationId,
     Guid memberId,
+    Guid requestingUserId,
     UpdateOrganizationMemberDto dto);
 
     Task RemoveMemberAsync(

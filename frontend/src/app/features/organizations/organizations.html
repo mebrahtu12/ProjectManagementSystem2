@@ -15,7 +15,7 @@
 
       <div class="sidebar-divider"></div>
 
-      <p class="nav-label">WORKSPACE</p>
+      <p class="nav-label">MAIN NAVIGATION</p>
 
       @if (currentUserRole() === 'Owner') {
         <button
@@ -41,6 +41,21 @@
         <span>Projects</span>
       </button>
 
+      @if (openedProjectName(); as projectName) {
+        <div class="sub-nav" aria-label="Project sub-navigation">
+          <p class="sub-nav-title">{{ projectName }}</p>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'tasks'" (click)="selectProjectTab('tasks')">Tasks</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'phases'" (click)="selectProjectTab('phases')">Phases</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'milestones'" (click)="selectProjectTab('milestones')">Milestones</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'goals'" (click)="selectProjectTab('goals')">Goals</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'sprints'" (click)="selectProjectTab('sprints')">Sprints</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'retrospectives'" (click)="selectProjectTab('retrospectives')">Retrospectives</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'baselines'" (click)="selectProjectTab('baselines')">Baselines</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'members'" (click)="selectProjectTab('members')">Members</button>
+          <button type="button" class="sub-nav-item" [class.active]="projectTab() === 'teams'" (click)="selectProjectTab('teams')">Teams</button>
+        </div>
+      }
+
       <button
         type="button"
         class="nav-item"
@@ -50,6 +65,16 @@
       >
         <span class="nav-icon">♧</span>
         <span>People</span>
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="activeSection() === 'notifications'"
+        (click)="selectSection('notifications')"
+      >
+        <span class="nav-icon">●</span>
+        <span>Notifications</span>
       </button>
 
       @if (canManageOrganization) {
@@ -76,6 +101,15 @@
           <span class="nav-icon">⚙</span>
           <span>Administration</span>
         </button>
+
+        @if (activeSection() === 'administration') {
+          <div class="sub-nav" aria-label="Administration sub-navigation">
+            <p class="sub-nav-title">Administration</p>
+            <button type="button" class="sub-nav-item" [class.active]="adminTab() === 'api-keys'" (click)="selectAdminTab('api-keys')">API keys</button>
+            <button type="button" class="sub-nav-item" [class.active]="adminTab() === 'sso'" (click)="selectAdminTab('sso')">Single sign-on</button>
+            <button type="button" class="sub-nav-item" [class.active]="adminTab() === 'audit'" (click)="selectAdminTab('audit')">Audit logs</button>
+          </div>
+        }
 
         <button
           type="button"
@@ -113,6 +147,18 @@
     </aside>
 
     <main class="org-main">
+      <header class="org-topbar">
+        <div>
+          <span class="topbar-eyebrow">{{ current.name }}</span>
+          <h1>{{ activeSectionTitle }}</h1>
+          <p class="topbar-subtitle">{{ activeSectionSubtitle }}</p>
+        </div>
+
+        <div class="topbar-right">
+          <span class="role-chip">{{ currentUserRoleLabel }}</span>
+          <span class="topbar-org-name">{{ userFullName() }}</span>
+        </div>
+      </header>
 
       <div class="org-content">
         @if (roleLoading()) {
@@ -145,6 +191,8 @@
               [accessToken]="accessToken()"
               [userId]="userId()"
               [organizationRole]="currentUserRole()!"
+              [workspaceTab]="projectTab()"
+              (projectOpened)="onProjectOpened($event)"
             ></app-projects>
             }
 
@@ -152,6 +200,8 @@
               <app-people
                 [organizationId]="current.id"
                 [accessToken]="accessToken()"
+                [organizationRole]="currentUserRole()!"
+                [userId]="userId()"
               ></app-people>
             }
 
@@ -166,13 +216,22 @@
               <app-organization-admin
                 [organizationId]="current.id"
                 [accessToken]="accessToken()"
+                [adminTab]="adminTab()"
               ></app-organization-admin>
+            }
+
+            @case ('notifications') {
+              <app-notifications
+                [organizationId]="current.id"
+                [accessToken]="accessToken()"
+              ></app-notifications>
             }
 
             @case ('settings') {
               <app-organization-settings
                 [organizationId]="current.id"
                 [accessToken]="accessToken()"
+                [organizationRole]="currentUserRole()!" (close)="selectSection(currentUserRole() === 'Owner' ? 'overview' : 'projects')"
               ></app-organization-settings>
             }
           }

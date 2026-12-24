@@ -1,0 +1,80 @@
+<section class="teams-panel">
+  <header>
+    <div>
+      <h3>Project teams</h3>
+      <p>Teams inside this project only. Project Manager creates the team, adds Team Lead/Members, and sets what they can do.</p>
+    </div>
+  </header>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+
+  @if (canManage()) {
+    <form #teamForm class="create-form" (submit)="createTeam($event, teamForm)">
+      <label>Team name<input name="name" required minlength="2" maxlength="100" placeholder="Frontend team" /></label>
+      <label>Description<input name="description" maxlength="500" placeholder="What this team does" /></label>
+      <button class="primary" type="submit" [disabled]="saving()">Create team</button>
+    </form>
+  }
+
+  @if (loading()) {
+    <p>Loading teams…</p>
+  } @else if (teams().length === 0) {
+    <p class="empty">No team in this project yet.</p>
+  } @else {
+    @for (team of teams(); track team.id) {
+      <article class="team-card">
+        <div class="team-head">
+          <div><h4>{{ team.name }}</h4><p>{{ team.description }}</p></div>
+          @if (canManage()) {
+            <button type="button" class="danger" [disabled]="saving()" (click)="deleteTeam(team)">Remove team</button>
+          }
+        </div>
+
+        <h5>Members</h5>
+        @if (team.members.length === 0) { <p class="empty">No members yet.</p> }
+        <ul>
+          @for (member of team.members; track member.id) {
+            <li>
+              <span><strong>{{ member.fullName || member.email }}</strong> · {{ member.projectRole }} · Team {{ member.role }}</span>
+              @if (canManage()) {
+                <button type="button" [disabled]="saving()" (click)="removeMember(team, member)">Remove</button>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (canManage()) {
+          <form #memberForm class="inline-form" (submit)="addMember($event, team, memberForm)">
+            <label>Project member
+              <select name="userId" required>
+                <option value="" disabled selected>Select Team Lead or Member</option>
+                @for (member of projectMembers(); track member.id) {
+                  <option [value]="member.userId">{{ member.fullName || member.email }} — {{ member.role }}</option>
+                }
+              </select>
+            </label>
+            <label>Team role
+              <select name="role"><option value="Member">Member</option><option value="Lead">Lead</option></select>
+            </label>
+            <button class="primary" type="submit" [disabled]="saving()">Add to team</button>
+          </form>
+        }
+
+        <h5>What this team can do</h5>
+        <p class="hint">Read = view only. Write = create/edit. Delete = write plus delete where the project role allows it. Permission never exceeds Team Lead/Member role.</p>
+        <div class="permissions">
+          @for (area of areas; track area) {
+            <label>{{ area }}
+              <select #permission [disabled]="!canManage() || saving()" (change)="setPermission(team, area, permission)">
+                <option value="Read" [selected]="permissionFor(team, area) === 'Read'">Read</option>
+                <option value="Write" [selected]="permissionFor(team, area) === 'Write'">Write</option>
+                <option value="Delete" [selected]="permissionFor(team, area) === 'Delete'">Delete</option>
+              </select>
+            </label>
+          }
+        </div>
+      </article>
+    }
+  }
+</section>

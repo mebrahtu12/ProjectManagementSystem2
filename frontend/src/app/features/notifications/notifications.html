@@ -1,0 +1,17 @@
+<section class="panel">
+  <h3>Notifications</h3>
+  <p>Approval requests, sent-back tasks, and confirmations for you.</p>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (loading()) { <p>Loading…</p> }
+  @else if (notifications().length === 0) { <p>No notifications yet.</p> }
+  @else {
+    <ul>
+      @for (notification of notifications(); track notification.id) {
+        <li [class.unread]="!notification.isRead">
+          <div><strong>{{ notification.title }}</strong><p>{{ notification.message }}</p><small>{{ notification.createdAt | date:'medium' }}</small></div>
+          @if (!notification.isRead) { <button type="button" (click)="markRead(notification)">Mark read</button> }
+        </li>
+      }
+    </ul>
+  }
+</section>

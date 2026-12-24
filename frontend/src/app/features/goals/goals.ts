@@ -25,6 +25,7 @@ interface GoalTaskLink {
   templateUrl: './goals.html',
   styleUrl: './goals.css',
   imports: [DecimalPipe],
+  host: { '[class.readonly]': '!canManage()' },
 })
 export class Goals implements OnInit {
   private readonly http = inject(HttpClient);
@@ -32,6 +33,7 @@ export class Goals implements OnInit {
   readonly organizationId = input.required<string>();
   readonly projectId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManage = input(false);
 
   readonly goals = signal<ProjectGoal[]>([]);
   readonly loading = signal(true);

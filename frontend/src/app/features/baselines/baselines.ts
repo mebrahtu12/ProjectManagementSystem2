@@ -22,6 +22,7 @@ interface BaselineItem {
   imports: [DatePipe],
   templateUrl: './baselines.html',
   styleUrl: './baselines.css',
+  host: { '[class.readonly]': '!canManage()' },
 })
 export class Baselines implements OnInit {
   private readonly http = inject(HttpClient);
@@ -29,6 +30,7 @@ export class Baselines implements OnInit {
   readonly organizationId = input.required<string>();
   readonly projectId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManage = input(false);
 
   readonly baselines = signal<Baseline[]>([]);
   readonly selected = signal<Baseline | null>(null);

@@ -11,17 +11,8 @@
     <span class="secure-label"><span class="secure-dot"></span> Organization admin</span>
   </header>
 
-  <nav class="admin-tabs" aria-label="Administration sections">
-    <button type="button" [class.active]="activeTab() === 'api-keys'" (click)="selectTab('api-keys')">
-      <span aria-hidden="true">⌘</span> API keys
-    </button>
-    <button type="button" [class.active]="activeTab() === 'sso'" (click)="selectTab('sso')">
-      <span aria-hidden="true">◈</span> Single sign-on
-    </button>
-    <button type="button" [class.active]="activeTab() === 'audit'" (click)="selectTab('audit')">
-      <span aria-hidden="true">◷</span> Audit logs
-    </button>
-  </nav>
+  <!-- Sub-navigation lives in the left sidebar; only the selected
+       functionality is displayed here. -->
 
   @if (error()) {
     <div class="feedback error" role="alert">{{ error() }}</div>

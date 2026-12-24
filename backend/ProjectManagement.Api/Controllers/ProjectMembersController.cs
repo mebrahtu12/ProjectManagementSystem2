@@ -32,9 +32,12 @@ public class ProjectMembersController(
         Guid projectId,
         [FromBody] AddProjectMemberDto dto)
     {
+        if (!TryGetRequesterId(out var requesterId))
+            return Unauthorized("Invalid authenticated user.");
+
         var result =
             await projectMemberService.AddMemberAsync(
-                id, projectId, dto);
+                id, projectId, requesterId, dto);
 
         return Ok(result);
     }

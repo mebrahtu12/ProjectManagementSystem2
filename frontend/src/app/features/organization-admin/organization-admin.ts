@@ -1,9 +1,9 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { DatePipe } from '@angular/common';
 
-type AdminTab = 'api-keys' | 'sso' | 'audit';
+export type AdminTab = 'api-keys' | 'sso' | 'audit';
 
 interface ApiKey {
   id: string;
@@ -50,11 +50,21 @@ interface AuditLog {
   templateUrl: './organization-admin.html',
   styleUrl: './organization-admin.css',
 })
-export class OrganizationAdmin implements OnInit {
+export class OrganizationAdmin {
   private readonly http = inject(HttpClient);
 
   readonly organizationId = input.required<string>();
   readonly accessToken = input.required<string>();
+
+  // Sidebar sub-navigation chooses which single functionality shows.
+  readonly adminTab = input<AdminTab>('api-keys');
+
+  constructor() {
+    effect(() => {
+      const tab = this.adminTab();
+      untracked(() => this.selectTab(tab));
+    });
+  }
 
   readonly activeTab = signal<AdminTab>('api-keys');
   readonly loading = signal(false);
@@ -83,10 +93,6 @@ export class OrganizationAdmin implements OnInit {
     return {
       headers: { Authorization: `Bearer ${this.accessToken()}` },
     };
-  }
-
-  ngOnInit(): void {
-    void this.loadApiKeys();
   }
 
   selectTab(tab: AdminTab): void {

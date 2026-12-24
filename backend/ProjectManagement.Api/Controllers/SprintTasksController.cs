@@ -13,7 +13,7 @@ public class SprintTasksController(
     ISprintTaskService sprintTaskService) : ControllerBase
 {
     [HttpPost("{taskId:guid}")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> Assign(
         Guid id,
         Guid projectId,
@@ -40,7 +40,7 @@ public class SprintTasksController(
     }
 
     [HttpDelete("{taskId:guid}")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> Remove(
         Guid id,
         Guid projectId,

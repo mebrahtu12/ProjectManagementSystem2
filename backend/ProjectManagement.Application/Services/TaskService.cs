@@ -356,11 +356,10 @@ private async Task EnsureCanCreateTaskAsync(
 
     if (role is not (
         ProjectRoleNames.ProjectManager or
-        ProjectRoleNames.TeamLead or
-        ProjectRoleNames.Member))
+        ProjectRoleNames.TeamLead))
     {
         throw new UnauthorizedAccessException(
-            "Your project role does not allow task creation.");
+            "Only Project Managers and Team Leads can create tasks.");
     }
 }
 
@@ -390,28 +389,10 @@ private async Task EnsureCanUpdateTaskAsync(
         return;
     }
 
-    if (role != ProjectRoleNames.Member)
-    {
-        throw new UnauthorizedAccessException(
-            "Your project role does not allow task updates.");
-    }
-
-    var assignees = await taskAssigneeRepository
-        .GetByTaskIdAsync(taskId);
-
-    foreach (var assignee in assignees)
-    {
-        var assignedMember = await projectMemberRepository
-            .GetByIdAndProjectAsync(
-                projectId,
-                assignee.ProjectMemberId);
-
-        if (assignedMember?.UserId == userId)
-            return;
-    }
-
+    // Members use the progress endpoint for assigned tasks only;
+    // full task editing is ProjectManager/TeamLead work.
     throw new UnauthorizedAccessException(
-        "You can only update tasks assigned to you.");
+        "Members can only update the status of tasks assigned to them.");
 }
 
 private async Task EnsureCanDeleteTaskAsync(
@@ -561,7 +542,10 @@ private static string NormalizeStoredProjectRole(string? role)
             Estimate = task.Estimate,
             SortKey = task.SortKey,
 
-            IsParentTask = task.ParentTaskId == task.Id
+            IsParentTask = task.ParentTaskId == task.Id,
+            ApprovalStage = task.ApprovalStage,
+            SubmittedById = task.SubmittedById,
+            ApprovalComment = task.ApprovalComment
         };
     }
 }

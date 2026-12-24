@@ -14,6 +14,9 @@ public interface IProjectMemberRepository
         Guid projectId,
         Guid memberId);
 
+    Task<IReadOnlyList<ProjectMember>> GetByUserIdAsync(
+        Guid userId);
+
     Task<ProjectMember?> GetByProjectAndUserAsync(
         Guid projectId,
         Guid userId);

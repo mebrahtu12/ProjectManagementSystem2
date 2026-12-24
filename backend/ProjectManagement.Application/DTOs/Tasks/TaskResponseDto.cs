@@ -22,4 +22,7 @@ public class TaskResponseDto
     public string SortKey { get; set; } = string.Empty;
 
     public bool IsParentTask { get; set; }
+    public string ApprovalStage { get; set; } = "NotSubmitted";
+    public Guid? SubmittedById { get; set; }
+    public string ApprovalComment { get; set; } = string.Empty;
 }

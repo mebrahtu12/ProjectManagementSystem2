@@ -11,19 +11,23 @@ public interface IProjectService
         CreateProjectDto dto);
 
     Task<IReadOnlyList<ProjectResponseDto>> GetAllAsync(
-        Guid organizationId);
+        Guid organizationId,
+        Guid requestingUserId);
 
     Task<ProjectResponseDto> GetByIdAsync(
         Guid organizationId,
-        Guid projectId);
+        Guid projectId,
+        Guid requestingUserId);
 
     Task<ProjectResponseDto> UpdateAsync(
         Guid organizationId,
         Guid projectId,
+        Guid requestingUserId,
         UpdateProjectDto dto);
 
     Task ArchiveAsync(
         Guid organizationId,
-        Guid projectId);
+        Guid projectId,
+        Guid requestingUserId);
         Task<ProjectResponseDto> RestoreAsync(Guid organizationId, Guid projectId);
 }

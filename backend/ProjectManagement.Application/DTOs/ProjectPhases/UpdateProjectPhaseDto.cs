@@ -9,6 +9,9 @@ public class UpdateProjectPhaseDto
     [StringLength(100, MinimumLength = 2)]
     public string Name { get; set; } = string.Empty;
 
+    [StringLength(1000)]
+    public string Description { get; set; } = string.Empty;
+
     [Range(1, int.MaxValue)]
     public int SortOrder { get; set; }
 

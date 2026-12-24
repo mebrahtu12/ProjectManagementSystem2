@@ -157,6 +157,7 @@ public class TeamService(
         {
             Id = team.Id,
             OrganizationId = team.OrganizationId,
+            ProjectId = team.ProjectId,
             Name = team.Name,
             Description = team.Description,
             Status = team.Status,

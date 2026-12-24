@@ -21,4 +21,6 @@ public interface ITeamMemberRepository
         Guid userId);
 
     Task<TeamMember?> GetActiveLeadByTeamIdAsync(Guid teamId);
+
+    Task RemoveAsync(TeamMember member);
 }

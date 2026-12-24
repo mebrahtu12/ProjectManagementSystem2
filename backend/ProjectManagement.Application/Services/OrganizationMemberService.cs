@@ -84,8 +84,49 @@ public async Task<IReadOnlyList<OrganizationMemberResponseDto>?>
         }).ToList();
 }
 
+    private async Task EnsureCanAssignRoleAsync(
+        Guid organizationId,
+        Guid requestingUserId,
+        string roleName)
+    {
+        if (!string.Equals(
+                roleName,
+                RoleNames.Admin,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var actor = await memberRepository
+            .GetByOrganizationAndUserAsync(
+                organizationId,
+                requestingUserId);
+
+        var ownerRole = await roleRepository.GetByNameAsync(
+            organizationId,
+            RoleNames.Owner);
+
+        var isOwner = false;
+
+        if (actor is not null && ownerRole is not null)
+        {
+            var assignments = await memberRoleRepository
+                .GetByOrganizationMemberIdAsync(actor.Id);
+
+            isOwner = assignments.Any(
+                assignment => assignment.RoleId == ownerRole.Id);
+        }
+
+        if (!isOwner)
+        {
+            throw new InvalidOperationException(
+                "Only the Owner can assign the Admin role. Admins can add Members only.");
+        }
+    }
+
     public async Task<OrganizationMemberResponseDto> AddMemberAsync(
         Guid organizationId,
+        Guid requestingUserId,
         AddOrganizationMemberDto dto)
     {
         // 1. Verify that the organization exists.
@@ -118,6 +159,12 @@ public async Task<IReadOnlyList<OrganizationMemberResponseDto>?>
             StringComparison.OrdinalIgnoreCase)
                 ? RoleNames.Admin
                 : RoleNames.Member;
+
+        // Only the Owner can assign the Admin role.
+        await EnsureCanAssignRoleAsync(
+            organizationId,
+            requestingUserId,
+            roleName);
 
         // 3. Find the existing registered user.
         var email = dto.Email.Trim();
@@ -204,6 +251,7 @@ public async Task<IReadOnlyList<OrganizationMemberResponseDto>?>
     public async Task<OrganizationMemberResponseDto> UpdateMemberAsync(
         Guid organizationId,
         Guid memberId,
+        Guid requestingUserId,
         UpdateOrganizationMemberDto dto)
     {
         // Require at least one update.
@@ -315,6 +363,12 @@ public async Task<IReadOnlyList<OrganizationMemberResponseDto>?>
                 StringComparison.OrdinalIgnoreCase)
                     ? RoleNames.Admin
                     : RoleNames.Member;
+
+            // Only the Owner can assign the Admin role.
+            await EnsureCanAssignRoleAsync(
+                organizationId,
+                requestingUserId,
+                roleName);
 
             var newRole = await roleRepository.GetByNameAsync(
                 organizationId,

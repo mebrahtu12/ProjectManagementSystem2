@@ -48,6 +48,7 @@ public class ProjectPhaseService : IProjectPhaseService
         {
             ProjectId = projectId,
             Name = dto.Name.Trim(),
+            Description = dto.Description.Trim(), 
             SortOrder = dto.SortOrder,
             StartDate = dto.StartDate,
             EndDate = dto.EndDate
@@ -105,6 +106,7 @@ public class ProjectPhaseService : IProjectPhaseService
         }
 
         phase.Name = dto.Name.Trim();
+        phase.Description = dto.Description.Trim(); 
         phase.SortOrder = dto.SortOrder;
         phase.StartDate = dto.StartDate;
         phase.EndDate = dto.EndDate;
@@ -198,6 +200,7 @@ public class ProjectPhaseService : IProjectPhaseService
             Id = phase.Id,
             ProjectId = phase.ProjectId,
             Name = phase.Name,
+            Description = phase.Description, 
             SortOrder = phase.SortOrder,
             StartDate = phase.StartDate,
             EndDate = phase.EndDate

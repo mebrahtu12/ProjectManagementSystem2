@@ -26,9 +26,14 @@ export class Auth {
   readonly submitting = signal(false);
   readonly checkingSession = signal(true);
   readonly error = signal('');
+readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
+  readonly fieldErrors = signal<Record<string, string>>({});
 
   constructor() {
     afterNextRender(() => {
+      document.documentElement.dataset['theme'] = 'dark';
+      try { localStorage.removeItem('pms-theme'); } catch { /* ignore */ }
       try {
         const saved = sessionStorage.getItem(sessionKey);
 
@@ -54,7 +59,7 @@ export class Auth {
     });
   }
 
-  toggleMode(form: HTMLFormElement): void {
+toggleMode(form: HTMLFormElement): void {
     form.reset();
     this.error.set('');
     this.registering.update(registering => !registering);
@@ -74,17 +79,22 @@ export class Auth {
     const registering = this.registering();
     const name = fullName.trim();
 
-    if (registering && name.length < 3) {
-      this.error.set('Enter a full name with at least 3 characters.');
+    const errors: Record<string, string> = {};
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) errors['email'] = 'Email is required.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) errors['email'] = 'Enter a valid email address, for example you@company.com.';
+    if (!password) errors['password'] = 'Password is required.';
+    else if (registering && password.length < 8) errors['password'] = 'Password must be at least 8 characters.';
+    if (registering && name.length < 3) errors['fullName'] = 'Enter your full name (at least 3 characters).';
+    if (registering && !confirmPassword) errors['confirmPassword'] = 'Confirm your password.';
+    else if (registering && password !== confirmPassword) errors['confirmPassword'] = 'Passwords do not match. Type the same password again.';
+    this.fieldErrors.set(errors);
+    if (Object.keys(errors).length) {
+      this.error.set(Object.values(errors)[0]);
       return;
     }
 
-    if (registering && password !== confirmPassword) {
-      this.error.set('The passwords must match.');
-      return;
-    }
-
-    const credentials = { email: email.trim(), password };
+    const credentials = { email: cleanEmail, password };
     const body = registering
       ? { ...credentials, fullName: name, confirmPassword, timezone: 'Africa/Addis_Ababa' }
       : credentials;
@@ -110,10 +120,14 @@ export class Auth {
             this.error.set('An account with this email already exists.');
           } else if (!registering && response.status === 401) {
             this.error.set('Email or password is incorrect.');
-          } else if (response.status === 400) {
-            this.error.set('Check the form details and try again.');
+          } else if (response.error?.message) {
+            this.error.set(response.error.message);
+          } else if (response.status === 0) {
+            this.error.set('Cannot reach the server. Check the backend is running, then try again.');
+          } else if (response.status >= 500) {
+            this.error.set('Server error. Please try again in a moment.');
           } else {
-            this.error.set('The request failed. Check that the API and Angular proxy are running.');
+            this.error.set('The request failed. Check your details and try again.');
           }
         },
       });

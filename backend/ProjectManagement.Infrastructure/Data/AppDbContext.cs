@@ -58,6 +58,7 @@ public class AppDbContext : DbContext
     public DbSet<BaselineItem> BaselineItems => Set<BaselineItem>();
     public DbSet<SavedView> SavedViews => Set<SavedView>();
     public DbSet<TaskAssignee> TaskAssignees => Set<TaskAssignee>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

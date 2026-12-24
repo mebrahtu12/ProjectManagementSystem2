@@ -66,6 +66,11 @@
                  [value]="editingPhase()?.name ?? ''">
         </label>
 
+        <label class="span-full">
+          Phase detail / description
+          <textarea name="description" maxlength="1000" rows="3" placeholder="What must be done in this phase?">{{ editingPhase()?.description ?? '' }}</textarea>
+        </label>
+
         <label>
           Start date
           <input name="startDate" type="date" required
@@ -125,6 +130,20 @@
                 </svg>
                 <span>{{ phase.startDate }} &rarr; {{ phase.endDate }}</span>
               </p>
+              @if (phase.description) {
+                <p class="phase-description">{{ phase.description }}</p>
+              } @else {
+                <p class="phase-description">No phase detail written yet. Project Manager can add it with Edit.</p>
+              }
+              @if (tasksForPhase(phase.id).length) {
+                <ul class="phase-task-list">
+                  @for (task of tasksForPhase(phase.id); track task.id) {
+                    <li>{{ task.title }} @if (task.approvalStage) { <span>· {{ task.approvalStage }}</span> }</li>
+                  }
+                </ul>
+              } @else {
+                <p class="phase-description">No tasks in this phase yet.</p>
+              }
             </div>
           </div>
 

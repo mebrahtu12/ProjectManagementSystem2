@@ -1,4 +1,5 @@
 ﻿
+using ProjectManagement.Application.Constants;
 using ProjectManagement.Application.DTOs.Projects;
 using ProjectManagement.Application.Interfaces;
 using ProjectManagementSystem.Domain.Entities;
@@ -9,6 +10,9 @@ public class ProjectService(
     IProjectRepository projectRepository,
     IOrganizationRepository organizationRepository,
     IOrganizationMemberRepository organizationMemberRepository,
+    IProjectMemberRepository projectMemberRepository,
+    IRoleRepository roleRepository,
+    IMemberRoleRepository memberRoleRepository,
     IUnitOfWork unitOfWork) : IProjectService
 {
     public async Task<ProjectResponseDto> CreateAsync(
@@ -57,17 +61,64 @@ public class ProjectService(
     }
 
     public async Task<IReadOnlyList<ProjectResponseDto>> GetAllAsync(
-        Guid organizationId)
+        Guid organizationId,
+        Guid requestingUserId)
     {
         var projects =
             await projectRepository.GetByOrganizationIdAsync(organizationId);
 
+        // Owner/Admin see every project. ProjectManager, TeamLead,
+        // and Member see only projects they are assigned to.
+        if (!await IsOwnerOrAdminAsync(organizationId, requestingUserId))
+        {
+            var assignments =
+                await projectMemberRepository.GetByUserIdAsync(requestingUserId);
+
+            var assignedProjectIds = assignments
+                .Select(assignment => assignment.ProjectId)
+                .ToHashSet();
+
+            projects = projects
+                .Where(project =>
+                    assignedProjectIds.Contains(project.Id) ||
+                    project.OwnerId == requestingUserId)
+                .ToList();
+        }
+
         return projects.Select(MapToResponse).ToList();
+    }
+
+    private async Task<bool> IsOwnerOrAdminAsync(
+        Guid organizationId,
+        Guid userId)
+    {
+        var membership = await organizationMemberRepository
+            .GetByOrganizationAndUserAsync(organizationId, userId);
+
+        if (membership is null)
+            return false;
+
+        var roles = await roleRepository
+            .GetByOrganizationIdAsync(organizationId);
+
+        var privilegedRoleIds = roles
+            .Where(role =>
+                role.Name == RoleNames.Owner ||
+                role.Name == RoleNames.Admin)
+            .Select(role => role.Id)
+            .ToHashSet();
+
+        var assignments = await memberRoleRepository
+            .GetByOrganizationMemberIdAsync(membership.Id);
+
+        return assignments.Any(
+            assignment => privilegedRoleIds.Contains(assignment.RoleId));
     }
 
     public async Task<ProjectResponseDto> GetByIdAsync(
         Guid organizationId,
-        Guid projectId)
+        Guid projectId,
+        Guid requestingUserId)
     {
         var project =
             await projectRepository.GetByIdAndOrganizationAsync(
@@ -76,14 +127,27 @@ public class ProjectService(
         if (project == null)
             throw new KeyNotFoundException("Project not found.");
 
+        if (!await IsOwnerOrAdminAsync(organizationId, requestingUserId) &&
+            project.OwnerId != requestingUserId &&
+            await projectMemberRepository.GetByProjectAndUserAsync(
+                projectId, requestingUserId) is null)
+        {
+            throw new KeyNotFoundException("Project not found.");
+        }
+
         return MapToResponse(project);
     }
 
     public async Task<ProjectResponseDto> UpdateAsync(
         Guid organizationId,
         Guid projectId,
+        Guid requestingUserId,
         UpdateProjectDto dto)
     {
+        if (!await IsOwnerOrAdminAsync(organizationId, requestingUserId))
+            throw new UnauthorizedAccessException(
+                "Only the Owner or Admin can edit project details and dates.");
+
         var project =
             await projectRepository.GetByIdAndOrganizationAsync(
                 organizationId, projectId);
@@ -130,8 +194,13 @@ public class ProjectService(
 
     public async Task ArchiveAsync(
         Guid organizationId,
-        Guid projectId)
+        Guid projectId,
+        Guid requestingUserId)
     {
+        if (!await IsOwnerOrAdminAsync(organizationId, requestingUserId))
+            throw new UnauthorizedAccessException(
+                "Only the Owner or Admin can archive a project.");
+
         var project =
             await projectRepository.GetByIdAndOrganizationAsync(
                 organizationId, projectId);

@@ -943,6 +943,22 @@ label {
   }
 }
 
+/* Role limits: Member sees tasks and updates assigned status only. */
+:host(.member-only) .header-controls,
+:host(.member-only) .btn-edit,
+:host(.member-only) .btn-delete,
+:host(.member-only) .btn-assignees,
+:host(.member-only) .btn-watchers,
+:host(.member-only) .task-btn-row .btn-sm:not(.btn-done),
+:host(.member-only) .danger {
+  display: none !important;
+}
+
+/* TeamLead manages tasks, not planning configuration. */
+:host(.no-planning) .btn-secondary-action {
+  display: none !important;
+}
+
 
 /* =========================================================
    TASKS — DARK PROFESSIONAL THEME OVERRIDES

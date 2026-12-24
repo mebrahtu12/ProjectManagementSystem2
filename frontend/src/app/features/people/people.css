@@ -1,18 +1,21 @@
 :host {
-  --pm-surface: #fff;
-  --pm-surface-subtle: #f8fafc;
-  --pm-surface-muted: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
-  --pm-text: #0f172a;
-  --pm-secondary: #475569;
-  --pm-muted: #64748b;
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-success: #047857;
-  --pm-danger: #b91c1c;
+  /* Black UI palette (same as sign-in/admin shell). */
+  color-scheme: dark;
+  --pm-surface: #101827;
+  --pm-surface-subtle: #151f30;
+  --pm-surface-muted: #192538;
+  --pm-border: #263449;
+  --pm-border-strong: #34445b;
+  --pm-text: #f1f5f9;
+  --pm-secondary: #cbd5e1;
+  --pm-muted: #94a3b8;
+  --pm-primary: #6366f1;
+  --pm-primary-hover: #4f46e5;
+  --pm-primary-soft: #242c50;
+  --pm-success: #6ee7b7;
+  --pm-danger: #fca5a5;
   display: block;
+  background: #0b1120;
   color: var(--pm-text);
   font-family:
     'Inter',
@@ -39,7 +42,11 @@ button:disabled {
   cursor: not-allowed;
 }
 .people-page {
-  padding: 26px 0 10px;
+  padding: 26px 22px 22px;
+  border: 1px solid var(--pm-border);
+  border-radius: 16px;
+  background: #0b1120;
+  color: #f1f5f9;
 }
 .people-heading {
   display: flex;
@@ -802,3 +809,51 @@ tbody tr:hover {
     padding: 18px;
   }
 }
+
+/* =========================================================
+   BLACK UI OVERRIDES (hardcoded light surfaces above)
+   ========================================================= */
+.eyebrow, .modal-kicker, .back-link { color: #a5b4fc; }
+.btn:not(.btn-primary) { background: #151f30; color: #cbd5e1; }
+.btn-primary { background: #6366f1; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #4f46e5; }
+.stat-card, .table-wrap, .empty-state, .team-card,
+.team-member-list { background: #101827; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+.stat-icon.violet { background: #242c50; color: #a5b4fc; }
+.stat-icon.blue { background: rgb(37 99 235 / 0.16); color: #93c5fd; }
+.stat-icon.green { background: rgb(16 185 129 / 0.14); color: #6ee7b7; }
+.feedback.error { border-color: rgb(248 113 113 / 0.3); background: rgb(239 68 68 / 0.1); color: #fca5a5; }
+.feedback.success { border-color: rgb(16 185 129 / 0.3); background: rgb(16 185 129 / 0.1); color: #6ee7b7; }
+.tab-switch button.active { background: #242c50; color: #a5b4fc; box-shadow: none; }
+.tab-switch button span, .count-pill { background: #192538; color: #cbd5e1; }
+.search-box { background: #151f30; color: #94a3b8; }
+.search-box input { background: transparent; color: #f1f5f9; }
+input::placeholder, textarea::placeholder { color: #64748b; }
+th { background: #151f30; }
+td, .team-card-meta, .team-member-row { border-color: #263449; }
+tbody tr:hover { background: #151f30; }
+.avatar { border-color: #3a4169; background: linear-gradient(135deg, #242c50, #192538); color: #a5b4fc; }
+.status { border-color: rgb(16 185 129 / 0.3); background: rgb(16 185 129 / 0.1); color: #6ee7b7; }
+.status.inactive { border-color: #263449; background: #192538; color: #94a3b8; }
+.icon-btn { background: #151f30; color: #94a3b8; }
+.icon-btn.danger:hover { border-color: rgb(248 113 113 / 0.3); background: rgb(239 68 68 / 0.1); color: #fca5a5; }
+.spinner { border-color: #242c50; border-top-color: #6366f1; }
+.team-card:hover { border-color: #34445b; box-shadow: 0 7px 20px rgb(0 0 0 / 0.35); }
+.team-avatar { border-color: #3a4169; background: #242c50; color: #a5b4fc; }
+.role-pill.lead { border-color: #3a4169; background: #242c50; color: #a5b4fc; }
+.team-member-row select { background: #151f30; color: #cbd5e1; color-scheme: dark; }
+.modal-backdrop { background: rgb(3 7 18 / 0.72); }
+.modal-card { border-color: #263449; background: #101827; color: #f1f5f9; box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); }
+.modal-close { background: #151f30; color: #94a3b8; }
+.modal-card input, .modal-card select, .modal-card textarea {
+  background: #151f30; color: #f1f5f9; color-scheme: dark;
+}
+/* Root + headings: never transparent/white, never inherited-dark-on-white. */
+.people-heading h2, .section-intro h3, .stat-card strong,
+.empty-state h3, .team-card h3, .team-detail-title h3,
+.modal-heading h2 { color: #f1f5f9; }
+.role-pill { background: #192538; }
+td { background: #101827; }
+tbody tr:hover td { background: #151f30; }
+.loading-state { background: #0b1120; }
+select option { background: #151f30; color: #f1f5f9; }

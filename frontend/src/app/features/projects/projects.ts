@@ -1,9 +1,10 @@
 
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { ProjectMembers } from '../project-members/project-members';
+import { ProjectTeams } from '../project-teams/project-teams';
 import { Tasks } from '../tasks/tasks';
 import { Phases } from '../phases/phases';
 import { Milestones } from '../milestones/milestones';
@@ -31,6 +32,17 @@ type ProjectWorkspaceRole =
   | 'TeamLead'
   | 'Member';
 
+export type ProjectWorkspaceTab =
+  | 'tasks'
+  | 'phases'
+  | 'milestones'
+  | 'goals'
+  | 'sprints'
+  | 'retrospectives'
+  | 'baselines'
+  | 'members'
+  | 'teams';
+
 interface ProjectMemberRoleResponse {
   id: string;
   userId: string;
@@ -50,6 +62,7 @@ interface ProjectMemberRoleResponse {
     Retrospectives,
     Baselines,
     ProjectMembers,
+    ProjectTeams,
   ],
 })
 export class Projects implements OnInit {
@@ -57,10 +70,35 @@ export class Projects implements OnInit {
 
   readonly selectedProject = signal<Project | null>(null);
 
+  // The sidebar sub-navigation (in Organizations) chooses which single
+  // project functionality is displayed.
+  readonly workspaceTab = input<ProjectWorkspaceTab>('tasks');
+  readonly projectOpened = output<string | null>();
+
   readonly organizationId = input.required<string>();
   readonly accessToken = input.required<string>();
   readonly userId = input.required<string>();
   readonly organizationRole = input.required<'Owner' | 'Admin' | 'Member'>();
+
+  // Only Owner/Admin create or manage projects. ProjectManager,
+  // TeamLead, and Member work inside assigned projects only.
+  get canManageProjects(): boolean {
+    return this.organizationRole() === 'Owner' || this.organizationRole() === 'Admin';
+  }
+
+  // Planning (phases/milestones/goals/sprints/baselines/members):
+  // Owner/Admin/ProjectManager. Tasks and assignment also TeamLead.
+  // Member only updates assigned-task status.
+  get canManagePlanning(): boolean {
+    return (
+      this.projectRole() === 'OrganizationAdmin' ||
+      this.projectRole() === 'ProjectManager'
+    );
+  }
+
+  get canManageTasks(): boolean {
+    return this.canManagePlanning || this.projectRole() === 'TeamLead';
+  }
 
   readonly projects = signal<Project[]>([]);
   readonly loading = signal(true);
@@ -120,6 +158,7 @@ export class Projects implements OnInit {
     const requestId = ++this.projectRoleRequestId;
 
     this.selectedProject.set(project);
+    this.projectOpened.emit(project.name);
     this.projectRole.set(null);
     this.projectRoleError.set('');
 
@@ -201,6 +240,7 @@ export class Projects implements OnInit {
     this.projectRoleRequestId++;
 
     this.selectedProject.set(null);
+    this.projectOpened.emit(null);
     this.projectRole.set(null);
     this.projectRoleError.set('');
     this.projectRoleLoading.set(false);

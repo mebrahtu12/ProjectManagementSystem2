@@ -10,7 +10,10 @@ public class PermissionAuthorizationHandler(
     IHttpContextAccessor httpContextAccessor,
     IOrganizationAuthorizationService authorizationService,
     IProjectRepository projectRepository,
-    IProjectMemberRepository projectMemberRepository)
+    IProjectMemberRepository projectMemberRepository,
+    ITeamRepository teamRepository,
+    ITeamMemberRepository teamMemberRepository,
+    IResourcePermissionRepository resourcePermissionRepository)
     : AuthorizationHandler<PermissionRequirement>
 {
     protected override async Task HandleRequirementAsync(
@@ -127,14 +130,57 @@ public class PermissionAuthorizationHandler(
             PermissionCodes.ProjectsManage =>
                 projectRole == ProjectRoleNames.ProjectManager,
 
+            // ProjectManager and TeamLead manage tasks and assignment.
+            // Member updates only assigned-task progress.
             PermissionCodes.TasksManage =>
-                projectRole == ProjectRoleNames.ProjectManager,
+                projectRole is ProjectRoleNames.ProjectManager
+                    or ProjectRoleNames.TeamLead,
 
             _ => false
         };
 
-        if (allowed)
-            context.Succeed(requirement);
+        if (!allowed)
+            return;
+
+        // Project-team permission set by the ProjectManager can
+        // restrict writing (Read), but never exceeds the role above.
+        if (requirement.PermissionCode is PermissionCodes.ProjectsManage
+                or PermissionCodes.TasksManage)
+        {
+            var area = httpContext.Request.Path.Value ?? string.Empty;
+            var resourceType =
+                area.Contains("/tasks", StringComparison.OrdinalIgnoreCase) ? "Tasks" :
+                area.Contains("/sprints", StringComparison.OrdinalIgnoreCase) ? "Sprints" :
+                area.Contains("/retrospectives", StringComparison.OrdinalIgnoreCase) ? "Retrospectives" :
+                area.Contains("/members", StringComparison.OrdinalIgnoreCase) ? "Members" :
+                "Planning";
+
+            var projectTeams = (await teamRepository
+                    .GetByOrganizationIdAsync(organizationId))
+                .Where(team => team.ProjectId == projectId && team.Status == "Active")
+                .ToList();
+
+            var permissions = await resourcePermissionRepository
+                .GetByOrganizationIdAsync(organizationId);
+
+            foreach (var team in projectTeams)
+            {
+                var membership = await teamMemberRepository
+                    .GetByTeamAndUserAsync(team.Id, userId);
+                if (membership is null || membership.Status != "Active")
+                    continue;
+
+                var permission = permissions.FirstOrDefault(item =>
+                    item.TeamId == team.Id &&
+                    item.ResourceId == projectId &&
+                    item.ResourceType == resourceType);
+
+                if (permission?.AccessLevel == "Read")
+                    return;
+            }
+        }
+
+        context.Succeed(requirement);
     }
 
     private static string NormalizeStoredProjectRole(string? role)

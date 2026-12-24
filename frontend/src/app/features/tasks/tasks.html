@@ -766,6 +766,15 @@
                       <span class="meta-pill priority-pill">
                         {{ priorityName(task.priorityId) }}
                       </span>
+                      <span class="meta-pill approval-pill">
+                        {{ approvalLabel(task) }}
+                      </span>
+                      @if (task.approvalComment) {
+                        <span class="meta-pill">What they did: {{ task.approvalComment }}</span>
+                      }
+                      @if (false) {
+                        <span class="meta-pill">{{ task.approvalComment }}</span>
+                      }
 
                       <span class="meta-pill date-pill">
                         <svg
@@ -861,6 +870,20 @@
                             Mark Done
                           </button>
                         }
+                      }
+
+                      @if (!task.approvalStage || task.approvalStage === 'NotSubmitted' || task.approvalStage === 'SentBack') {
+                        <button type="button" class="btn-sm btn-done approval-submit" [disabled]="busy()" (click)="submitForApproval(task)">
+                          Submit for approval
+                        </button>
+                      }
+                      @if (task.approvalStage === 'TeamLeadReview' || task.approvalStage === 'ProjectManagerReview' || task.approvalStage === 'AdminOwnerReview') {
+                        <button type="button" class="btn-sm btn-done approval-approve" [disabled]="busy()" (click)="approveTask(task)">
+                          {{ task.approvalStage === 'AdminOwnerReview' ? 'Confirm' : 'Approve' }}
+                        </button>
+                        <button type="button" class="btn-sm approval-send-back" [disabled]="busy()" (click)="sendBackTask(task)">
+                          Send back
+                        </button>
                       }
 
                       <button
@@ -1039,7 +1062,6 @@
               [projectId]="projectId()"
               [taskId]="task.id"
               [accessToken]="accessToken()"
-              (closed)="assigneeTaskId.set(null)"
             />
           </div>
         }
@@ -1089,7 +1111,6 @@
               [projectId]="projectId()"
               [taskId]="task.id"
               [accessToken]="accessToken()"
-              (closed)="watcherTaskId.set(null)"
             />
           </div>
         }

@@ -39,6 +39,8 @@ interface TaskFields {
 
 interface ProjectTask extends TaskFields {
   id: string;
+  approvalStage?: string;
+  approvalComment?: string;
 }
 
 interface LabelItem extends NamedItem {
@@ -121,6 +123,10 @@ interface SavedView {
   templateUrl: './tasks.html',
   styleUrl: './tasks.css',
   imports: [TaskAssignees, TaskWatchers],
+  host: {
+    '[class.member-only]': '!canManageTasks()',
+    '[class.no-planning]': '!canManagePlanning()',
+  },
 })
 export class Tasks implements OnInit {
   private readonly http = inject(HttpClient);
@@ -132,6 +138,8 @@ export class Tasks implements OnInit {
   readonly projectStartDate = input.required<string>();
   readonly projectDueDate = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManageTasks = input(false);
+  readonly canManagePlanning = input(false);
 
   readonly tasks = signal<ProjectTask[]>([]);
   readonly loading = signal(true);
@@ -1129,6 +1137,45 @@ export class Tasks implements OnInit {
   // TASK STATUS ACTIONS
   // ---------------------------------------------------------
 
+  approvalLabel(task: ProjectTask): string {
+    switch (task.approvalStage) {
+      case 'TeamLeadReview': return 'Waiting: Team Lead approval';
+      case 'ProjectManagerReview': return 'Waiting: Project Manager approval';
+      case 'AdminOwnerReview': return 'Waiting: Admin/Owner confirmation';
+      case 'Confirmed': return 'Confirmed';
+      case 'SentBack': return 'Sent back';
+      default: return 'Not submitted';
+    }
+  }
+
+  submitForApproval(task: ProjectTask): Promise<void> {
+    const comment = window.prompt('What did you do? Write it for Team Lead / Project Manager / Admin approval:') ?? '';
+    if (!comment.trim()) return Promise.resolve();
+    return this.run('Could not submit the task for approval.', async () => {
+      const updated = await this.post<ProjectTask>(`/tasks/${task.id}/approval/submit`, { comment });
+      this.tasks.update((tasks) => tasks.map((item) => item.id === task.id ? { ...item, ...updated } : item));
+      this.notice.set('Task submitted. The next reviewer was notified.');
+    });
+  }
+
+  approveTask(task: ProjectTask): Promise<void> {
+    return this.run('Could not approve the task.', async () => {
+      const updated = await this.post<ProjectTask>(`/tasks/${task.id}/approval/approve`, { comment: '' });
+      this.tasks.update((tasks) => tasks.map((item) => item.id === task.id ? { ...item, ...updated } : item));
+      this.notice.set(updated.approvalStage === 'Confirmed' ? 'Task confirmed.' : 'Approved. Sent to the next reviewer.');
+    });
+  }
+
+  sendBackTask(task: ProjectTask): Promise<void> {
+    const comment = window.prompt('Why are you sending this task back?') ?? '';
+    if (!comment.trim()) return Promise.resolve();
+    return this.run('Could not send the task back.', async () => {
+      const updated = await this.post<ProjectTask>(`/tasks/${task.id}/approval/send-back`, { comment });
+      this.tasks.update((tasks) => tasks.map((item) => item.id === task.id ? { ...item, ...updated } : item));
+      this.notice.set('Task sent back to the member.');
+    });
+  }
+
   markDone(task: ProjectTask): Promise<void> {
     const done = this.doneStatus();
 
@@ -1173,12 +1220,20 @@ export class Tasks implements OnInit {
 
         const { id, ...fields } = task;
 
+        // Members update assigned-task status through the
+        // restricted progress endpoint, not full task editing.
         const updated = await firstValueFrom(
-          this.http.put<ProjectTask>(
-            `${this.baseUrl}/tasks/${id}`,
-            { ...fields, statusId },
-            this.options,
-          ),
+          this.canManageTasks()
+            ? this.http.put<ProjectTask>(
+                `${this.baseUrl}/tasks/${id}`,
+                { ...fields, statusId },
+                this.options,
+              )
+            : this.http.patch<ProjectTask>(
+                `${this.baseUrl}/tasks/${id}/progress`,
+                { statusId },
+                this.options,
+              ),
         );
 
         this.tasks.update((tasks) =>

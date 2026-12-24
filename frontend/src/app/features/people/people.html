@@ -5,14 +5,16 @@
       <h2 id="people-title">Members</h2>
       <p>Bring the right people together and manage how they work across this organization.</p>
     </div>
-    <button
-      class="btn btn-primary"
-      type="button"
-      (click)="activeTab() === 'members' ? openMemberForm() : openTeamForm()"
-    >
-      <span class="plus">＋</span>
-      {{ activeTab() === 'members' ? 'Add member' : 'Create team' }}
-    </button>
+    @if (canManagePeople) {
+      <button
+        class="btn btn-primary"
+        type="button"
+        (click)="activeTab() === 'members' ? openMemberForm() : openTeamForm()"
+      >
+        <span class="plus">＋</span>
+        {{ activeTab() === 'members' ? 'Add member' : 'Create team' }}
+      </button>
+    }
   </header>
 
   <div class="people-stats">
@@ -41,6 +43,11 @@
   @if (notice()) {
     <div class="feedback success" role="status">
       <span>✓</span>{{ notice() }} <button type="button" (click)="notice.set('')">Dismiss</button>
+    </div>
+  }
+  @if (error() && !showMemberForm() && !showTeamForm() && !showTeamMemberForm()) {
+    <div class="feedback error" role="alert">
+      <span>!</span>{{ error() }} <button type="button" (click)="error.set('')">Dismiss</button>
     </div>
   }
 
@@ -97,6 +104,7 @@
           <thead>
             <tr>
               <th>Member</th>
+              <th>Role</th>
               <th>Joined</th>
               <th>Status</th>
               <th class="actions-head">Actions</th>
@@ -114,6 +122,11 @@
                     >
                   </div>
                 </td>
+                <td>
+                  <span class="role-pill" [class.lead]="member.roleName === 'Owner'">{{
+                    member.roleName || 'Member'
+                  }}</span>
+                </td>
                 <td class="muted">{{ member.joinedAt | date: 'mediumDate' }}</td>
                 <td>
                   <span class="status" [class.inactive]="member.status === 'Inactive'"
@@ -121,20 +134,24 @@
                   >
                 </td>
                 <td>
-                  <div class="row-actions">
-                    <button class="btn btn-quiet" type="button" (click)="openMemberForm(member)">
-                      Manage
-                    </button>
-                    <button
-                      class="icon-btn danger"
-                      type="button"
-                      title="Remove member"
-                      aria-label="Remove member"
-                      (click)="removeMember(member)"
-                    >
-                      ×
-                    </button>
-                  </div>
+                  @if (canManageMember(member)) {
+                    <div class="row-actions">
+                      <button class="btn btn-quiet" type="button" (click)="openMemberForm(member)">
+                        Manage
+                      </button>
+                      <button
+                        class="icon-btn danger"
+                        type="button"
+                        title="Remove member"
+                        aria-label="Remove member"
+                        (click)="removeMember(member)"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
                 </td>
               </tr>
             }
@@ -322,7 +339,9 @@
           <label
             >Change organization role<select name="roleName">
               <option value="">Keep current role</option>
-              <option value="Admin">Admin</option>
+              @if (organizationRole() === 'Owner') {
+                <option value="Admin">Admin</option>
+              }
               <option value="Member">Member</option></select
             ><small
               >The API currently does not include the member’s existing role in its member-list
@@ -348,8 +367,13 @@
           <label
             >Organization role<select name="roleName" required>
               <option value="Member">Member</option>
-              <option value="Admin">Admin</option>
-            </select></label
+              @if (organizationRole() === 'Owner') {
+                <option value="Admin">Admin</option>
+              }
+            </select>
+            @if (organizationRole() !== 'Owner') {
+              <small>Admins can add Members only. Only the Owner can assign Admin.</small>
+            }</label
           >
         }
         <div class="modal-actions">

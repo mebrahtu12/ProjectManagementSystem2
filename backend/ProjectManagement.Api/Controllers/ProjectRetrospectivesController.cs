@@ -14,7 +14,7 @@ public class ProjectRetrospectivesController(
     : ControllerBase
 {
     [HttpPost]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> Create(
         Guid id,
         Guid projectId,
@@ -65,7 +65,7 @@ public class ProjectRetrospectivesController(
     }
 
     [HttpPut("{retrospectiveId:guid}")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> Update(
         Guid id,
         Guid projectId,

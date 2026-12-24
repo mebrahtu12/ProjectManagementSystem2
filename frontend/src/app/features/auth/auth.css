@@ -2,36 +2,38 @@
    1. DESIGN TOKENS & HOST CANVAS
    ========================================================= */
 :host {
-  --pm-bg: #f8fafc;
-  --pm-surface: #ffffff;
-  --pm-surface-subtle: #f1f5f9;
-  --pm-border: #e2e8f0;
-  --pm-border-strong: #cbd5e1;
+  /* Black UI, same palette as the admin/workspace shell below. */
+  --pm-bg: #0b1120;
+  --pm-surface: #101827;
+  --pm-surface-subtle: #151f30;
+  --pm-border: #263449;
+  --pm-border-strong: #34445b;
 
-  --pm-text: #0f172a;
-  --pm-text-secondary: #475569;
-  --pm-text-muted: #64748b;
+  --pm-text: #f1f5f9;
+  --pm-text-secondary: #cbd5e1;
+  --pm-text-muted: #94a3b8;
 
-  --pm-primary: #4f46e5;
-  --pm-primary-hover: #4338ca;
-  --pm-primary-soft: #eef2ff;
-  --pm-primary-border: #c7d2fe;
+  --pm-primary: #6366f1;
+  --pm-primary-hover: #4f46e5;
+  --pm-primary-soft: #242c50;
+  --pm-primary-border: #3a4169;
 
-  --pm-error-bg: #fef2f2;
-  --pm-error-border: #fecaca;
-  --pm-error-text: #b91c1c;
+  --pm-error-bg: rgb(239 68 68 / 0.1);
+  --pm-error-border: rgb(248 113 113 / 0.3);
+  --pm-error-text: #fca5a5;
 
-  --pm-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --pm-shadow-sm: 0 2px 6px -1px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
-  --pm-shadow-lg: 0 20px 30px -10px rgb(15 23 42 / 0.09), 0 4px 12px -2px rgb(15 23 42 / 0.04);
+  --pm-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --pm-shadow-sm: 0 2px 6px -1px rgb(0 0 0 / 0.4), 0 1px 3px -1px rgb(0 0 0 / 0.3);
+  --pm-shadow-lg: 0 20px 30px -10px rgb(0 0 0 / 0.55), 0 4px 12px -2px rgb(0 0 0 / 0.4);
 
   display: grid;
   min-height: 100dvh;
   place-items: center;
   box-sizing: border-box;
   padding: 24px;
+  color-scheme: dark;
   background-color: var(--pm-bg);
-  background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+  background-image: radial-gradient(#263449 0.8px, transparent 0.8px);
   background-size: 20px 20px;
   color: var(--pm-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -148,17 +150,17 @@ input {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--pm-border-strong);
-  background: var(--pm-surface);
+  background: var(--pm-surface-subtle);
   color: var(--pm-text);
   box-shadow: var(--pm-shadow-xs);
 }
 
 input::placeholder {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 input:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: #475569;
 }
 
 button {
@@ -564,3 +566,12 @@ main.workspace {
   padding: 16px;
   box-shadow: none;
 }
+
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { flex: 1; padding-right: 44px !important; }
+.eye-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: 0; background: transparent; cursor: pointer;
+  font-size: 18px; line-height: 1; padding: 0;
+}
+.eye-btn { transition: none !important; animation: none !important; color: #94a3b8; display: grid; place-items: center; }

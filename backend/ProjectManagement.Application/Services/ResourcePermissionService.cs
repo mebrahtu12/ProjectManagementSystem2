@@ -26,7 +26,7 @@ public class ResourcePermissionService(
     [
         "Read",
         "Write",
-        "Admin"
+        "Delete"
     ];
 
     public async Task<ResourcePermissionResponseDto> CreateAsync(
@@ -218,7 +218,7 @@ public class ResourcePermissionService(
         if (result is null)
         {
             throw new ArgumentException(
-                "Access level must be Read, Write, or Admin.");
+                "Access level must be Read, Write, or Delete.");
         }
 
         return result;

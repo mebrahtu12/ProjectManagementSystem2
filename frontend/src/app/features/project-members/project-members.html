@@ -1,0 +1,129 @@
+<section class="members-panel" aria-labelledby="project-members-heading">
+  <header class="panel-header">
+    <div>
+      <h3 id="project-members-heading">Project members</h3>
+      <p>People who can open this project workspace.</p>
+    </div>
+
+    @if (canManageMembers() && !loading() && !loadFailed() && !showForm()) {
+      <button class="primary" type="button" (click)="openAddForm()">
+        Add member
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+
+  @if (showForm() && canManageMembers()) {
+    <form #memberForm class="member-form" (submit)="saveMember($event, memberForm)">
+      <h4>{{ editingMember() ? 'Edit member role' : 'Add project member' }}</h4>
+
+      @if (!editingMember()) {
+        <label>
+          Member email
+          <input
+            name="email"
+            type="email"
+            required
+            maxlength="200"
+            placeholder="member@example.com"
+          />
+          <small>The user must already have an account.</small>
+        </label>
+      } @else {
+        <p class="editing-name">
+          {{ editingMember()?.fullName || editingMember()?.email }}
+        </p>
+      }
+
+      <label>
+        Project role
+        <select name="role" required>
+          <option value="Member" [selected]="editingMember()?.role === 'Member'">
+            Member
+          </option>
+          <option value="TeamLead" [selected]="editingMember()?.role === 'TeamLead'">
+            Team lead
+          </option>
+          @if (canAssignProjectManager()) {
+            <option
+              value="ProjectManager"
+              [selected]="editingMember()?.role === 'ProjectManager'"
+            >
+              Project manager
+            </option>
+          }
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button class="primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editingMember() ? 'Save changes' : 'Add member' }}
+        </button>
+        <button type="button" [disabled]="saving()" (click)="closeForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading project members…</p>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="state-box">
+      <p>Unable to load project members right now.</p>
+      <button type="button" (click)="loadMembers()">Retry</button>
+    </div>
+  } @else if (members().length === 0) {
+    <div class="state-box">
+      <p>No project members yet.</p>
+    </div>
+  } @else {
+    <ul class="member-list">
+      @for (member of members(); track member.id) {
+        <li class="member-item">
+          <div class="member-info">
+            <strong>{{ member.fullName || member.email }}</strong>
+            <span>{{ member.email }}</span>
+          </div>
+
+          <span class="role-badge">{{ member.role }}</span>
+
+          @if (
+            canManageMembers() &&
+            (canAssignProjectManager() || member.role !== 'ProjectManager')
+          ) {
+            <div class="member-actions">
+              <button
+                type="button"
+                [disabled]="saving() || showForm()"
+                [attr.aria-label]="'Edit ' + (member.fullName || member.email)"
+                (click)="openEditForm(member)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="danger"
+                [disabled]="saving() || showForm()"
+                [attr.aria-label]="'Remove ' + (member.fullName || member.email)"
+                (click)="removeMember(member)"
+              >
+                Remove
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

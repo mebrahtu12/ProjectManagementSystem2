@@ -4,23 +4,25 @@
    ========================================================= */
 
 :host {
+  /* Black UI palette (same as sign-in/admin shell). */
+  color-scheme: dark;
   --pm-bg: #0b1120;
-  --pm-surface: #111a2e;
-  --pm-surface-raised: #172238;
-  --pm-surface-subtle: #151f34;
-  --pm-surface-muted: #1e2a42;
+  --pm-surface: #101827;
+  --pm-surface-raised: #192538;
+  --pm-surface-subtle: #151f30;
+  --pm-surface-muted: #192538;
 
-  --pm-border: #26344d;
-  --pm-border-strong: #354663;
+  --pm-border: #263449;
+  --pm-border-strong: #34445b;
 
   --pm-text: #f1f5f9;
-  --pm-text-secondary: #c0ccdc;
-  --pm-text-muted: #8796ad;
+  --pm-text-secondary: #cbd5e1;
+  --pm-text-muted: #94a3b8;
 
-  --pm-primary: #818cf8;
-  --pm-primary-hover: #6366f1;
-  --pm-primary-soft: rgb(99 102 241 / 0.13);
-  --pm-primary-border: rgb(129 140 248 / 0.35);
+  --pm-primary: #6366f1;
+  --pm-primary-hover: #4f46e5;
+  --pm-primary-soft: #242c50;
+  --pm-primary-border: #3a4169;
 
   --pm-success-bg: rgb(16 185 129 / 0.12);
   --pm-success-border: rgb(16 185 129 / 0.3);
@@ -264,7 +266,7 @@ button:hover:not(:disabled) {
 
 button.primary {
   border-color: transparent;
-  background: var(--pm-primary-hover);
+  background: var(--pm-primary);
   color: #ffffff;
 }
 
@@ -766,4 +768,36 @@ button.danger:hover:not(:disabled) {
   .form-actions button {
     width: 100%;
   }
+}
+
+/* Black UI: readable indigo text on dark soft surfaces. */
+.header-icon, .key, .project-role-label, .btn-open-project,
+.project-nav a:hover, .empty-icon { color: #a5b4fc; }
+.project-nav { background: rgb(16 24 39 / 0.94); }
+
+/* Project sub-navigation tabs: one functionality at a time. */
+.project-nav button {
+  min-height: 33px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pm-text-muted);
+  font-size: 0.81rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.project-nav button:hover:not(:disabled) {
+  border-color: var(--pm-primary-border);
+  background: var(--pm-primary-soft);
+  color: #a5b4fc;
+}
+.project-nav button.active {
+  border-color: var(--pm-primary-border);
+  background: var(--pm-primary-soft);
+  color: #a5b4fc;
+}
+@media (max-width: 760px) {
+  .project-nav button { flex-shrink: 0; }
 }

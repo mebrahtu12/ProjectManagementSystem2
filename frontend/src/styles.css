@@ -1,4 +1,58 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global black UI base (same palette as sign-in/admin shell). */
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #0b1120;
+  color: #f1f5f9;
+}
+
 body {
   margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+
+/* Project role limits in the UI (backend enforces the same rules).
+   Planning pages are read-only for TeamLead/Member; retrospectives
+   are editable by TeamLead but deletable only by PM/Owner/Admin. */
+app-phases.readonly button.primary,
+app-phases.readonly .btn-edit,
+app-phases.readonly .btn-delete,
+app-milestones.readonly button.primary,
+app-milestones.readonly .btn-edit,
+app-milestones.readonly .btn-delete,
+app-milestones.readonly .danger,
+app-goals.readonly button.primary,
+app-goals.readonly .btn-edit,
+app-goals.readonly .btn-delete,
+app-goals.readonly .danger,
+app-sprints.readonly button.primary,
+app-sprints.readonly .btn-edit,
+app-sprints.readonly .btn-delete,
+app-sprints.readonly .danger,
+app-baselines.readonly button.primary,
+app-baselines.readonly .btn-edit,
+app-baselines.readonly .btn-delete,
+app-baselines.readonly .danger,
+app-retrospectives.readonly button.primary,
+app-retrospectives.readonly .btn-edit,
+app-retrospectives.readonly .btn-delete,
+app-retrospectives.no-delete .btn-delete,
+app-retrospectives.no-delete .danger {
+  display: none !important;
+}
+
+/* Member cannot change sprint status or assign sprint tasks. */
+app-sprints.member-only select,
+app-sprints.member-only form {
+  display: none !important;
+}
+
+/* Input validation feedback everywhere */
+input:user-invalid, select:user-invalid, textarea:user-invalid {
+  border-color: #ef4444 !important;
+  outline: 2px solid rgba(239, 68, 68, .25) !important;
+}
+.field-error { color: #f87171; font-size: .85rem; margin-top: .35rem; }

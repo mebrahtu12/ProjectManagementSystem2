@@ -12,7 +12,7 @@ public class CreateResourcePermissionDto
     public Guid ResourceId { get; set; }
 
     [Required]
-    [RegularExpression("^(Read|Write|Admin)$")]
+    [RegularExpression("^(Read|Write|Delete)$")]
     public string AccessLevel { get; set; } = "Read";
 
     [Required]

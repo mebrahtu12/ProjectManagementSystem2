@@ -12,6 +12,7 @@ public interface IProjectMemberService
     Task<ProjectMemberResponseDto> AddMemberAsync(
         Guid organizationId,
         Guid projectId,
+        Guid requesterId,
         AddProjectMemberDto dto);
 
     Task<ProjectMemberResponseDto> UpdateMemberAsync(

@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 interface ProjectPhase {
   id: string;
   name: string;
+  description?: string;
   startDate: string;
   endDate: string;
   sortOrder: number;
@@ -14,6 +15,7 @@ interface ProjectPhase {
   selector: 'app-phases',
   templateUrl: './phases.html',
   styleUrl: './phases.css',
+  host: { '[class.readonly]': '!canManage()' },
 })
 export class Phases implements OnInit {
   private readonly http = inject(HttpClient);
@@ -23,8 +25,10 @@ export class Phases implements OnInit {
   readonly projectStartDate = input.required<string>();
   readonly projectDueDate = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManage = input(false);
 
   readonly phases = signal<ProjectPhase[]>([]);
+  readonly phaseTasks = signal<{ id: string; title: string; phaseId: string; approvalStage?: string }[]>([]);
   readonly loading = signal(true);
   readonly loadFailed = signal(false);
   readonly saving = signal(false);
@@ -57,12 +61,20 @@ export class Phases implements OnInit {
         this.http.get<ProjectPhase[]>(this.url, this.options),
       );
       this.phases.set(phases);
+      try {
+        const tasks = await firstValueFrom(this.http.get<{ id: string; title: string; phaseId: string; approvalStage?: string }[]>(`/api/organizations/${this.organizationId()}/projects/${this.projectId()}/tasks`, this.options));
+        this.phaseTasks.set(tasks);
+      } catch { this.phaseTasks.set([]); }
     } catch (error) {
       this.loadFailed.set(true);
       this.error.set(this.requestError(error, 'Could not load phases.'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  tasksForPhase(phaseId: string) {
+    return this.phaseTasks().filter((task) => task.phaseId === phaseId);
   }
 
   openPhaseForm(phase: ProjectPhase | null = null): void {
@@ -104,7 +116,8 @@ export class Phases implements OnInit {
 
     const sortOrder = editing?.sortOrder
       ?? (Math.max(0, ...this.phases().map(phase => phase.sortOrder)) + 1);
-    const body = { name, startDate, endDate, sortOrder };
+    const description = String(fields.get('description') ?? '').trim();
+    const body = { name, description, startDate, endDate, sortOrder };
 
     this.saving.set(true);
 

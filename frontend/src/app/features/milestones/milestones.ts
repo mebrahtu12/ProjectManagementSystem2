@@ -26,6 +26,7 @@ interface Milestone {
   selector: 'app-milestones',
   templateUrl: './milestones.html',
   styleUrl: './milestones.css',
+  host: { '[class.readonly]': '!canManage()' },
 })
 export class Milestones implements OnInit {
   private readonly http = inject(HttpClient);
@@ -33,6 +34,7 @@ export class Milestones implements OnInit {
   readonly organizationId = input.required<string>();
   readonly projectId = input.required<string>();
   readonly accessToken = input.required<string>();
+  readonly canManage = input(false);
 
   readonly phases = signal<PhaseOption[]>([]);
   readonly milestones = signal<Milestone[]>([]);

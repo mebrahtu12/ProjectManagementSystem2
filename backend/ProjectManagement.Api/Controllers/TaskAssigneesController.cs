@@ -28,7 +28,7 @@ public class TaskAssigneesController(
     }
 
     [HttpPost]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> Add(
         Guid id,
         Guid projectId,
@@ -45,7 +45,7 @@ public class TaskAssigneesController(
     }
 
     [HttpDelete("{assigneeId:guid}")]
-    [Authorize(Policy = PermissionCodes.ProjectsManage)]
+    [Authorize(Policy = PermissionCodes.TasksManage)]
     public async Task<IActionResult> Remove(
         Guid id,
         Guid projectId,
