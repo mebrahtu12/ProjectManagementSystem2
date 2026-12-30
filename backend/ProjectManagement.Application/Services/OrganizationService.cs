@@ -74,7 +74,9 @@ public class OrganizationService(
         organization.Name = dto.Name;
         organization.Slug = dto.Slug;
         organization.Plan = dto.Plan;
-        organization.Status = dto.Status;
+        // Status is intentionally not changed here: deactivating or
+        // reactivating goes through Settings Danger zone (Owner only,
+        // organization-name + password confirmation). dto.Status is ignored.
 
         await organizationRepository.UpdateAsync(organization);
         await unitOfWork.SaveChangesAsync();

@@ -1,6 +1,6 @@
 
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { Projects } from '../projects/projects';
@@ -8,6 +8,7 @@ import type { ProjectWorkspaceTab } from '../projects/projects';
 import { People } from '../people/people';
 import { ProjectAccess } from '../project-access/project-access';
 import { OrganizationSettings } from '../organization-settings/organization-settings';
+import type { SettingsTab } from '../organization-settings/organization-settings';
 import { OrganizationAdmin } from '../organization-admin/organization-admin';
 import type { AdminTab } from '../organization-admin/organization-admin';
 import { OwnerOverview } from '../owner-overview/owner-overview';
@@ -58,6 +59,8 @@ export class Organizations {
   readonly accessToken = input.required<string>();
 readonly userId = input.required<string>();
 readonly userFullName = input.required<string>();
+  readonly profileChanged = output<string>();
+  readonly sessionRevoked = output<void>();
 
   readonly organization = signal<Organization | null>(null);
   readonly currentUserRole = signal<'Owner' | 'Admin' | 'Member' | null>(null);
@@ -86,6 +89,22 @@ readonly userFullName = input.required<string>();
   selectAdminTab(tab: AdminTab): void {
     this.adminTab.set(tab);
     this.activeSection.set('administration');
+  }
+
+  // Settings sub-navigation in the sidebar, grouped Personal/Workspace/General.
+  readonly settingsTab = signal<SettingsTab>('profile');
+
+  selectSettingsTab(tab: SettingsTab): void {
+    this.settingsTab.set(tab);
+    this.activeSection.set('settings');
+  }
+
+  onOrganizationChanged(updated: Organization): void {
+    this.organization.set({ id: updated.id, name: updated.name, slug: updated.slug });
+  }
+
+  onWorkspaceLeft(): void {
+    this.switchOrganization();
   }
 
   readonly mode = signal<'create' | 'open'>('create');
@@ -120,7 +139,7 @@ readonly userFullName = input.required<string>();
       case 'administration':
         return 'Administration';
       case 'settings':
-        return 'Organization settings';
+        return 'Settings';
       case 'notifications':
         return 'Notifications';
       default:
@@ -141,7 +160,7 @@ readonly userFullName = input.required<string>();
       case 'administration':
         return 'API keys, SSO connections, and audit logs.';
       case 'settings':
-        return 'Organization profile and workspace settings.';
+        return 'Personal, workspace, and general settings for your role.';
       case 'notifications':
         return 'Approval requests, sent-back tasks, and confirmations.';
       default:
@@ -170,8 +189,7 @@ readonly userFullName = input.required<string>();
     // Organization management sections are not shown to regular members.
     if (
       (section === 'access' ||
-        section === 'administration' ||
-        section === 'settings') &&
+        section === 'administration') &&
       role !== 'Owner' &&
       role !== 'Admin'
     ) {
@@ -223,6 +241,14 @@ readonly userFullName = input.required<string>();
       if (role === 'Owner' || role === 'Admin' || role === 'Member') {
         this.currentUserRole.set(role);
         this.activeSection.set(role === 'Owner' ? 'overview' : 'projects');
+        try {
+          const prefs = await firstValueFrom(
+            this.http.get<{ defaultLandingPage: string }>('/api/settings/preferences', { headers }),
+          );
+          const landing = prefs.defaultLandingPage?.toLowerCase() as WorkspaceSection;
+          if (['overview', 'projects', 'people', 'notifications', 'settings'].includes(landing))
+            this.selectSection(landing);
+        } catch { /* Preferences apply after the Settings migration; default landing stays. */ }
       } else {
         this.roleError.set('Your organization role is not recognized.');
       }
@@ -309,7 +335,7 @@ readonly userFullName = input.required<string>();
           break;
         case 403:
           this.error.set(
-            'Your account does not have access to this organization.',
+            'Your account does not have access to this organization, or the organization is deactivated (only its Owner can open it and reactivate it from Settings → Danger zone).',
           );
           break;
         case 404:

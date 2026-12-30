@@ -6,6 +6,8 @@ public interface ITeamRepository
 {
     Task AddAsync(Team team);
 
+    Task RemoveAsync(Team team);
+
     Task<IReadOnlyList<Team>> GetByOrganizationIdAsync(
         Guid organizationId);
 

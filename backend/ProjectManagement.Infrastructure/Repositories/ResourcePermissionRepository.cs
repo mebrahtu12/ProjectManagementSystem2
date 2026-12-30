@@ -47,6 +47,14 @@ public class ResourcePermissionRepository(AppDbContext context)
             p.TeamId == teamId);
     }
 
+    public Task UpdateAsync(ResourcePermission permission)
+    {
+        // GetByOrganizationIdAsync is AsNoTracking, so a changed row must be
+        // attached explicitly or SaveChanges silently writes nothing.
+        context.ResourcePermissions.Update(permission);
+        return Task.CompletedTask;
+    }
+
     public Task RemoveAsync(ResourcePermission permission)
     {
         context.ResourcePermissions.Remove(permission);

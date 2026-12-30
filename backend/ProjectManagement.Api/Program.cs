@@ -282,6 +282,8 @@ builder.Services.AddScoped<ITeamMemberService,TeamMemberService>();
 builder.Services.AddScoped<IProjectMemberService,ProjectMemberService>();
 builder.Services.AddScoped<IProjectBaselineService,ProjectBaselineService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IWorkflowTransitionService,WorkflowTransitionService>();
 builder.Services.AddScoped<IProjectGoalService,ProjectGoalService>();
 // Authentication service
@@ -322,6 +324,28 @@ builder.Services
                 Encoding.UTF8.GetBytes(jwtSecret)),
 
             ClockSkew = TimeSpan.Zero
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var idValue = context.Principal?.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var versionValue = context.Principal?.FindFirst("session_version")?.Value;
+                if (!Guid.TryParse(idValue, out var userId) ||
+                    !int.TryParse(versionValue, out var sessionVersion))
+                {
+                    context.Fail("Session is no longer valid. Sign in again.");
+                    return;
+                }
+                var db = context.HttpContext.RequestServices
+                    .GetRequiredService<AppDbContext>();
+                var user = await db.Users.AsNoTracking()
+                    .FirstOrDefaultAsync(u => u.Id == userId);
+                if (user is null || user.SessionVersion != sessionVersion ||
+                    !string.Equals(user.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                    context.Fail("Session is no longer valid. Sign in again.");
+            }
         };
     });
 

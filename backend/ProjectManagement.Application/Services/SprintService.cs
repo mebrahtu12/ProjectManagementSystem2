@@ -8,6 +8,7 @@ namespace ProjectManagement.Application.Services;
 public class SprintService(
     ISprintRepository sprintRepository,
     IProjectRepository projectRepository,
+    ISettingsRepository settingsRepository,
     IUnitOfWork unitOfWork) : ISprintService
 {
     private static readonly string[] AllowedStatuses =
@@ -24,7 +25,16 @@ public class SprintService(
         CreateSprintDto dto)
     {
         await EnsureProjectExistsAsync(organizationId, projectId);
-        ValidateDates(dto.StartDate, dto.EndDate);
+        // Workspace default sprint length applies when no end date is sent.
+        var endDate = dto.EndDate;
+        if (endDate is null)
+        {
+            var settings = await settingsRepository
+                .GetOrganizationSettingsAsync(organizationId);
+            var lengthDays = settings?.DefaultSprintLengthDays ?? 14;
+            endDate = dto.StartDate.AddDays(Math.Max(1, lengthDays) - 1);
+        }
+        ValidateDates(dto.StartDate, endDate.Value);
 
         if (await sprintRepository.ExistsByNameAsync(
             projectId, dto.Name))
@@ -40,7 +50,7 @@ public class SprintService(
             Name = dto.Name.Trim(),
             Goal = dto.Goal?.Trim() ?? string.Empty,
             StartDate = dto.StartDate,
-            EndDate = dto.EndDate,
+            EndDate = endDate.Value,
             Status = "Planned"
         };
 

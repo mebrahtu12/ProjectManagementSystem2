@@ -14,6 +14,12 @@ public class TeamRepository(AppDbContext context)
         await context.Teams.AddAsync(team);
     }
 
+    public Task RemoveAsync(Team team)
+    {
+        context.Teams.Remove(team);
+        return Task.CompletedTask;
+    }
+
     public async Task<IReadOnlyList<Team>> GetByOrganizationIdAsync(
         Guid organizationId)
     {

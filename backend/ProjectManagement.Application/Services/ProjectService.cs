@@ -13,6 +13,7 @@ public class ProjectService(
     IProjectMemberRepository projectMemberRepository,
     IRoleRepository roleRepository,
     IMemberRoleRepository memberRoleRepository,
+    ISettingsRepository settingsRepository,
     IUnitOfWork unitOfWork) : IProjectService
 {
     public async Task<ProjectResponseDto> CreateAsync(
@@ -55,7 +56,8 @@ public class ProjectService(
         };
 
         await projectRepository.AddAsync(project);
-        await unitOfWork.SaveChangesAsync();
+        await settingsRepository.ApplyProjectDefaultsAsync(organizationId, project.Id);
+        await unitOfWork.SaveChangesAsync(); 
 
         return MapToResponse(project);
     }

@@ -20,5 +20,7 @@ public interface IResourcePermissionRepository
         Guid userId,
         Guid teamId);
 
+    Task UpdateAsync(ResourcePermission permission);
+
     Task RemoveAsync(ResourcePermission permission);
 }

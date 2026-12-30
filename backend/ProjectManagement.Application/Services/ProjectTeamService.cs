@@ -22,7 +22,7 @@ public class ProjectTeamService(
     {
         await EnsureProjectAsync(organizationId, projectId);
         var teams = (await teamRepository.GetByOrganizationIdAsync(organizationId))
-            .Where(team => team.ProjectId == projectId)
+            .Where(team => team.ProjectId == projectId && team.Status == "Active")
             .ToList();
         var result = new List<ProjectTeamDto>();
         foreach (var team in teams)
@@ -36,9 +36,15 @@ public class ProjectTeamService(
         await EnsureProjectAsync(organizationId, projectId);
         var name = dto.Name.Trim();
         var existing = await teamRepository.GetByOrganizationIdAsync(organizationId);
-        if (existing.Any(team => team.ProjectId == projectId &&
-            string.Equals(team.Name, name, StringComparison.OrdinalIgnoreCase)))
+        var sameName = existing.Where(team => team.ProjectId == projectId &&
+            string.Equals(team.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (sameName.Any(team => team.Status == "Active"))
             throw new InvalidOperationException("A team with this name already exists in this project.");
+        // Deleted project teams used to stay in the database as Inactive and
+        // block reusing the name. Remove those leftover rows for real so the
+        // name can be created again cleanly (old members/permissions go too).
+        foreach (var deleted in sameName)
+            await RemoveTeamRowsAsync(organizationId, deleted);
         var team = new Team
         {
             OrganizationId = organizationId,
@@ -57,7 +63,13 @@ public class ProjectTeamService(
         Guid organizationId, Guid projectId, Guid teamId, CreateProjectTeamDto dto)
     {
         var team = await GetTeamAsync(organizationId, projectId, teamId);
-        team.Name = dto.Name.Trim();
+        var name = dto.Name.Trim();
+        var existing = await teamRepository.GetByOrganizationIdAsync(organizationId);
+        if (existing.Any(other => other.Id != teamId &&
+            other.ProjectId == projectId && other.Status == "Active" &&
+            string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("A team with this name already exists in this project.");
+        team.Name = name;
         team.Description = dto.Description.Trim();
         await unitOfWork.SaveChangesAsync();
         return await MapAsync(organizationId, projectId, team);
@@ -66,8 +78,22 @@ public class ProjectTeamService(
     public async Task DeleteAsync(Guid organizationId, Guid projectId, Guid teamId)
     {
         var team = await GetTeamAsync(organizationId, projectId, teamId);
-        team.Status = "Inactive";
+        // Real delete: remove the team row from the database (with its team
+        // members and team permissions), not just hide it as Inactive.
+        // Otherwise the name stays reserved and cannot be created again.
+        await RemoveTeamRowsAsync(organizationId, team);
         await unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task RemoveTeamRowsAsync(Guid organizationId, Team team)
+    {
+        var members = await teamMemberRepository.GetByTeamIdAsync(organizationId, team.Id);
+        foreach (var member in members)
+            await teamMemberRepository.RemoveAsync(member);
+        var permissions = await permissionRepository.GetByOrganizationIdAsync(organizationId);
+        foreach (var permission in permissions.Where(p => p.TeamId == team.Id))
+            await permissionRepository.RemoveAsync(permission);
+        await teamRepository.RemoveAsync(team);
     }
 
     public async Task<ProjectTeamDto> AddMemberAsync(
@@ -117,10 +143,11 @@ public class ProjectTeamService(
     {
         var team = await GetTeamAsync(organizationId, projectId, teamId);
         var permissions = await permissionRepository.GetByOrganizationIdAsync(organizationId);
-        var existing = permissions.FirstOrDefault(permission =>
+        var matching = permissions.Where(permission =>
             permission.TeamId == teamId &&
             permission.ResourceId == projectId &&
-            permission.ResourceType == dto.ResourceType);
+            permission.ResourceType == dto.ResourceType).ToList();
+        var existing = matching.FirstOrDefault();
         if (existing is null)
         {
             await permissionRepository.AddAsync(new ResourcePermission
@@ -135,7 +162,14 @@ public class ProjectTeamService(
         }
         else
         {
+            // The row came from an AsNoTracking query: changing the property
+            // alone never reaches the database (this is why Read could not
+            // be changed back to Write/Delete). Attach it as modified.
             existing.AccessLevel = dto.AccessLevel;
+            await permissionRepository.UpdateAsync(existing);
+            // Keep one row per team/area so a stale duplicate cannot win.
+            foreach (var duplicate in matching.Skip(1))
+                await permissionRepository.RemoveAsync(duplicate);
         }
         await unitOfWork.SaveChangesAsync();
         return await MapAsync(organizationId, projectId, team);

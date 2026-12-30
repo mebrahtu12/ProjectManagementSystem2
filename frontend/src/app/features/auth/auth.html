@@ -65,6 +65,8 @@
       [accessToken]="account.accessToken"
       [userId]="account.user.id"
       [userFullName]="account.user.fullName"
+      (profileChanged)="updateProfileName($event)"
+      (sessionRevoked)="signOut()"
     ></app-organizations>
   </section>
 </div>

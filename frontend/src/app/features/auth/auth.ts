@@ -133,6 +133,14 @@ toggleMode(form: HTMLFormElement): void {
       });
   }
 
+  updateProfileName(fullName: string): void {
+    const current = this.session();
+    if (!current) return;
+    const updated = { ...current, user: { ...current.user, fullName } };
+    this.session.set(updated);
+    try { sessionStorage.setItem(sessionKey, JSON.stringify(updated)); } catch { /* ignore */ }
+  }
+
   signOut(): void {
     try {
       sessionStorage.removeItem(sessionKey);

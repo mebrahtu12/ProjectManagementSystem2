@@ -1,123 +1,240 @@
 <section class="settings-panel" aria-labelledby="settings-title">
   <div class="settings-heading">
     <div>
-      <span class="eyebrow">WORKSPACE PREFERENCES</span>
-      <h2 id="settings-title">Organization profile</h2>
-      <p>Review your account details and manage your organization profile.</p>
-    </div>
-    <button type="button" (click)="closeSettings()" class="cancel-btn">Close</button>
-  </div>
-  @if (loading()) {
-    <div class="loading-state">
-      <span class="spinner"></span>
-      <p>Loading settings…</p>
-    </div>
-  } @else {
-    @if (error()) {
-      <p class="feedback error" role="alert">{{ error() }}</p>
-    }
-    @if (notice()) {
-      <p class="feedback success" role="status">{{ notice() }}</p>
-    }
-    @if (profile(); as user) {
-      <article class="profile-card">
-        <div class="profile-card-flex">
-          <div class="profile-avatar">{{ user.fullName.charAt(0).toUpperCase() }}</div>
-          <div class="profile-main">
-            <span class="card-kicker">SIGNED-IN ACCOUNT</span>
-            <h3>{{ user.fullName }}</h3>
-            <p>{{ user.email }}</p>
-          </div>
-        </div>
-
-        <div class="profile-meta">
-          <span>{{ user.status }}</span>
-          <span>{{ user.timezone || 'Timezone not set' }}</span>
-        </div>
-      </article>
-    }
-    @if (organization(); as org) {
-      <div class="organization-heading">
-        <div>
-          <h3>Organization profile</h3>
-          <p>These details are shared with members of this workspace.</p>
-        </div>
-        @if (canEditOrganization) {
-          <button class="edit-btn" type="button" (click)="editing.set(!editing())">
-            {{ editing() ? 'Cancel editing' : 'Edit organization' }}
-          </button>
-        } @else {
-          <span class="status-pill">View only — Owner can edit</span>
+      <span class="eyebrow">SETTINGS</span>
+      <h2 id="settings-title">
+        @switch (settingsTab()) {
+          @case ('profile') { My profile }
+          @case ('security') { Account security }
+          @case ('notification-preferences') { Notification preferences }
+          @case ('preferences') { My preferences }
+          @case ('organization-profile') { Organization profile }
+          @case ('workspace-defaults') { Workspace defaults }
+          @case ('project-defaults') { Project defaults }
+          @case ('danger-zone') { Danger zone }
+          @case ('leave-workspace') { Leave organization }
+          @case ('help') { Help / About }
         }
-      </div>
-      @if (editing()) {
-        <form
-          class="settings-form"
-          #organizationForm
-          (submit)="saveOrganization($event, organizationForm)"
-        >
-          <label
-            >Organization name<input
-              name="name"
-              required
-              minlength="2"
-              maxlength="100"
-              [value]="org.name"
-          /></label>
-          <label
-            >Organization slug<input
-              name="slug"
-              required
-              minlength="2"
-              maxlength="50"
-              pattern="[a-z0-9-]+"
-              [value]="org.slug"
-            /><small>Lowercase letters, numbers, and hyphens only.</small></label
-          >
-          <label>Plan<input name="plan" required maxlength="30" [value]="org.plan" /></label>
-          <label
-            >Status<select name="status" [value]="org.status">
-              <option>Active</option>
-              <option>Inactive</option>
-            </select></label
-          >
-          <div class="form-actions">
-            <button class="cancel-btn" type="button" (click)="editing.set(false)">Cancel</button
-            ><button class="save-btn" type="submit" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : 'Save changes' }}
-            </button>
+      </h2>
+      <p>Real settings for your account and this organization. Your role controls what you can change.</p>
+    </div>
+    <span class="status-pill">{{ organizationRole() }}</span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state"><span class="spinner"></span><p>Loading settings…</p></div>
+  } @else {
+    @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="feedback success" role="status">{{ notice() }}</p> }
+
+    @switch (settingsTab()) {
+      @case ('profile') {
+        @if (profile(); as user) {
+          <article class="profile-card">
+            <div class="profile-card-flex">
+              @if (user.avatarUrl) { <img class="profile-avatar" [src]="user.avatarUrl" alt="" style="object-fit:cover" /> } @else { <div class="profile-avatar">{{ user.fullName.charAt(0).toUpperCase() }}</div> }
+              <div class="profile-main">
+                <span class="card-kicker">SIGNED-IN ACCOUNT</span>
+                <h3>{{ user.fullName }}</h3><p>{{ user.email }}</p>
+                <div class="profile-meta"><span>{{ user.status }}</span><span>{{ user.timezone }}</span></div>
+              </div>
+            </div>
+          </article>
+          <form class="settings-form" #profileForm (submit)="saveProfile($event, profileForm)">
+            <label>Full name<input name="fullName" required minlength="3" maxlength="100" [value]="user.fullName" /></label>
+            <label>Email<input [value]="user.email" disabled /><small>Email is your sign-in identity and cannot be changed here.</small></label>
+            <label>Avatar URL<input name="avatarUrl" maxlength="500" placeholder="https://…" [value]="user.avatarUrl || ''" /></label>
+            <label>Timezone<input name="timezone" required maxlength="100" [value]="user.timezone" /></label>
+            <div class="form-actions wide"><button class="save-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save profile' }}</button></div>
+          </form>
+        }
+      }
+
+      @case ('security') {
+        @if (security(); as sec) {
+          <div class="organization-details">
+            <div><span>Email</span><strong>{{ sec.email }}</strong></div>
+            <div><span>Account status</span><strong>{{ sec.status }}</strong></div>
+            <div><span>Password changed</span><strong>{{ formatDateTime(sec.passwordChangedAt) }}</strong></div>
+            <div><span>Session version</span><strong>{{ sec.sessionVersion }}</strong></div>
           </div>
-        </form>
-      } @else {
-        <div class="organization-details">
-          <div>
-            <span>Organization name</span><strong>{{ org.name }}</strong>
-          </div>
-          <div>
-            <span>Slug</span><strong>{{ org.slug }}</strong>
-          </div>
-          <div>
-            <span>Plan</span><strong>{{ org.plan }}</strong>
-          </div>
-          <div>
-            <span>Status</span
-            ><strong class="status-pill" [class.inactive]="org.status !== 'Active'">{{
-              org.status
-            }}</strong>
-          </div>
+        }
+        <div class="settings-section">
+          <h3>Change password</h3>
+          <p>Changing your password signs out every session, including this one.</p>
+          <form class="settings-form" #passwordForm (submit)="changePassword($event, passwordForm)">
+            <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+            <label>New password<input name="newPassword" type="password" required minlength="8" autocomplete="new-password" /></label>
+            <label>Confirm new password<input name="confirmPassword" type="password" required autocomplete="new-password" /></label>
+            <div class="form-actions"><button class="save-btn" type="submit" [disabled]="saving()">Change password</button></div>
+          </form>
+        </div>
+        <div class="settings-section">
+          <h3>Sign out all sessions</h3>
+          <p>Type REVOKE and enter your password. Every existing token stops working immediately.</p>
+          <form class="settings-form" #revokeForm (submit)="revokeSessions($event, revokeForm)">
+            <label>Confirmation<input name="confirmation" required placeholder="REVOKE" /></label>
+            <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+            <div class="form-actions wide"><button class="danger-btn" type="submit" [disabled]="saving()">Revoke all sessions</button></div>
+          </form>
         </div>
       }
+
+      @case ('notification-preferences') {
+        @if (notificationPreferences(); as prefs) {
+          <p>These choices are enforced when task approval notifications are created.</p>
+          <form #notificationForm (submit)="saveNotifications($event, notificationForm)">
+            <label class="toggle-row"><span><strong>Approval requests</strong><span>When a task is waiting for your approval or confirmation.</span></span><input type="checkbox" name="approvalRequests" [checked]="prefs.approvalRequests" /></label>
+            <label class="toggle-row"><span><strong>Sent back</strong><span>When your submitted task is sent back for changes.</span></span><input type="checkbox" name="sentBack" [checked]="prefs.sentBack" /></label>
+            <label class="toggle-row"><span><strong>Confirmed</strong><span>When your submitted task is finally confirmed.</span></span><input type="checkbox" name="confirmed" [checked]="prefs.confirmed" /></label>
+            <div class="form-actions"><button class="save-btn" type="submit" [disabled]="saving()">Save preferences</button></div>
+          </form>
+        }
+      }
+
+      @case ('preferences') {
+        @if (preferences(); as prefs) {
+          <form class="settings-form" #preferencesForm (submit)="savePreferences($event, preferencesForm)">
+            <label>Default landing page
+              <select name="defaultLandingPage" [value]="prefs.defaultLandingPage">
+                <option>Overview</option><option>Projects</option><option>People</option><option>Notifications</option><option>Settings</option>
+              </select><small>Overview opens only for Owner; other roles open Projects instead.</small></label>
+            <label>Date format
+              <select name="dateFormat" [value]="prefs.dateFormat">
+                <option>yyyy-MM-dd</option><option>dd/MM/yyyy</option><option>MM/dd/yyyy</option><option>dd MMM yyyy</option>
+              </select></label>
+            <label>Time format
+              <select name="timeFormat" [value]="prefs.timeFormat"><option>24h</option><option>12h</option></select></label>
+            <div class="form-actions"><button class="save-btn" type="submit" [disabled]="saving()">Save preferences</button></div>
+          </form>
+        }
+      }
+
+      @case ('organization-profile') {
+        @if (organization(); as org) {
+          <div class="organization-heading">
+            <div><h3>{{ org.name }}</h3><p>Shared with members of this workspace.</p></div>
+            @if (canEditOrganization) {
+              <button class="edit-btn" type="button" (click)="editing.set(!editing())">{{ editing() ? 'Cancel editing' : 'Edit organization' }}</button>
+            } @else { <span class="status-pill">View only — Owner can edit</span> }
+          </div>
+          @if (editing() && canEditOrganization) {
+            <form class="settings-form" #organizationForm (submit)="saveOrganization($event, organizationForm)">
+              <label>Organization name<input name="name" required minlength="2" maxlength="100" [value]="org.name" /></label>
+              <label>Organization slug<input name="slug" required minlength="2" maxlength="50" pattern="[a-z0-9-]+" [value]="org.slug" /></label>
+              <label>Plan<input name="plan" required maxlength="30" [value]="org.plan" /></label>
+              <label>Status<input [value]="org.status" disabled /><small>Use Danger zone to deactivate or reactivate.</small></label>
+              <div class="form-actions wide">
+                <button class="cancel-btn" type="button" (click)="editing.set(false)">Cancel</button>
+                <button class="save-btn" type="submit" [disabled]="saving()">Save changes</button>
+              </div>
+            </form>
+          } @else {
+            <div class="organization-details">
+              <div><span>Organization name</span><strong>{{ org.name }}</strong></div>
+              <div><span>Slug</span><strong>{{ org.slug }}</strong></div>
+              <div><span>Plan</span><strong>{{ org.plan }}</strong></div>
+              <div><span>Status</span><strong>{{ org.status }}</strong></div>
+            </div>
+          }
+        }
+      }
+
+      @case ('workspace-defaults') {
+        @if (workspaceDefaults(); as defaults) {
+          @if (!defaults.canEdit) { <p><span class="status-pill">View only — Owner/Admin can edit</span></p> }
+          <form class="settings-form" #workspaceForm (submit)="saveWorkspaceDefaults($event, workspaceForm)">
+            <label>Workspace timezone<input name="timezone" required maxlength="100" [value]="defaults.timezone" [disabled]="!defaults.canEdit" /></label>
+            <label>Week starts on
+              <select name="weekStart" [value]="defaults.weekStart" [disabled]="!defaults.canEdit">
+                <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+              </select></label>
+            <label class="wide">Working days<input name="workingDays" required maxlength="200" [value]="defaults.workingDays" [disabled]="!defaults.canEdit" /><small>Weekday names separated by commas.</small></label>
+            <label>Default sprint length (days)<input name="defaultSprintLengthDays" type="number" min="1" max="90" required [value]="defaults.defaultSprintLengthDays" [disabled]="!defaults.canEdit" /></label>
+            @if (defaults.canEdit) { <div class="form-actions"><button class="save-btn" type="submit" [disabled]="saving()">Save defaults</button></div> }
+          </form>
+        }
+      }
+
+      @case ('project-defaults') {
+        @if (projectDefaults(); as defaults) {
+          @if (!defaults.canEdit) { <p><span class="status-pill">View only — Owner/Admin can edit</span></p> }
+          <p>Applied automatically when a new project is created. Existing projects are not changed.</p>
+          <form class="settings-form" #projectForm (submit)="saveProjectDefaults($event, projectForm)">
+            <label class="wide">Default task statuses<textarea name="defaultTaskStatuses" rows="4" required [value]="defaults.defaultTaskStatuses" [disabled]="!defaults.canEdit"></textarea><small>One per line: Name|Category|Sort order</small></label>
+            <label class="wide">Default task priorities<textarea name="defaultTaskPriorities" rows="4" required [value]="defaults.defaultTaskPriorities" [disabled]="!defaults.canEdit"></textarea><small>One per line: Name|Color</small></label>
+            <label class="wide">Default labels<textarea name="defaultLabels" rows="3" [value]="defaults.defaultLabels" [disabled]="!defaults.canEdit"></textarea><small>One per line: Name|Color</small></label>
+            @if (defaults.canEdit) { <div class="form-actions wide"><button class="save-btn" type="submit" [disabled]="saving()">Save defaults</button></div> }
+          </form>
+        }
+      }
+
+      @case ('danger-zone') {
+        @if (isOwner) { @if (organization(); as org) {
+          <div class="danger-card">
+            <h3>Export organization data</h3>
+            <p>Download organization, settings, members, roles, projects, project members, tasks, statuses, priorities, labels, sprints, phases, milestones, goals, boards, and teams as JSON. Passwords and secrets are not included. Type the organization name exactly and enter your password.</p>
+            <form class="settings-form" #exportForm (submit)="exportOrganization($event, exportForm)">
+              <label>Organization name<input name="confirmation" required [placeholder]="org.name" /></label>
+              <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+              <div class="form-actions wide"><button class="save-btn" type="submit" [disabled]="saving()">Download export</button></div>
+            </form>
+          </div>
+          @if (org.status === 'Active') {
+            <div class="danger-card">
+              <h3>Deactivate organization</h3>
+              <p>Marks {{ org.name }} inactive. Type the organization name exactly and enter your password.</p>
+              <form class="settings-form" #deactivateForm (submit)="dangerAction($event, deactivateForm, 'deactivate')">
+                <label>Organization name<input name="confirmation" required [placeholder]="org.name" /></label>
+                <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+                <div class="form-actions wide"><button class="danger-btn" type="submit" [disabled]="saving()">Deactivate organization</button></div>
+              </form>
+            </div>
+          } @else {
+            <div class="danger-card">
+              <h3>Reactivate organization</h3><p>{{ org.name }} is inactive. Type the organization name exactly and enter your password.</p>
+              <form class="settings-form" #reactivateForm (submit)="reactivate($event, reactivateForm)">
+                <label>Organization name<input name="confirmation" required [placeholder]="org.name" /></label>
+                <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+                <div class="form-actions wide"><button class="save-btn" type="submit" [disabled]="saving()">Reactivate organization</button></div>
+              </form>
+            </div>
+          }
+          <div class="danger-card">
+            <h3>Delete organization permanently</h3>
+            <p>This deletes {{ org.name }} and its projects, tasks, teams, members, permissions, and settings. This cannot be undone. Export first if you need a copy.</p>
+            <form class="settings-form" #deleteForm (submit)="dangerAction($event, deleteForm, 'delete')">
+              <label>Organization name<input name="confirmation" required [placeholder]="org.name" /></label>
+              <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+              <div class="form-actions wide"><button class="danger-btn" type="submit" [disabled]="saving()">Delete permanently</button></div>
+            </form>
+          </div>
+        } } @else { <p class="feedback error">Danger zone is available to the organization Owner only.</p> }
+      }
+
+      @case ('leave-workspace') {
+        @if (!isOwner) { @if (organization(); as org) {
+          <div class="danger-card">
+            <h3>Leave {{ org.name }}</h3>
+            <p>You lose access to this organization, its projects, and its teams. Your account stays active. Type the organization name exactly and enter your password.</p>
+            <form class="settings-form" #leaveForm (submit)="dangerAction($event, leaveForm, 'leave')">
+              <label>Organization name<input name="confirmation" required [placeholder]="org.name" /></label>
+              <label>Current password<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+              <div class="form-actions wide"><button class="danger-btn" type="submit" [disabled]="saving()">Leave organization</button></div>
+            </form>
+          </div>
+        } } @else { <p class="feedback error">The Owner cannot leave. Use Danger zone to deactivate or delete the organization.</p> }
+      }
+
+      @case ('help') {
+        <div class="help-grid">
+          <article class="help-card"><h3>Owner</h3><p>Full organization control.</p><ul><li>Edits organization profile</li><li>Manages defaults and Danger zone</li><li>Creates projects and assigns Admins</li></ul></article>
+          <article class="help-card"><h3>Admin</h3><p>Organization management without ownership.</p><ul><li>Manages members and defaults</li><li>Views organization profile</li><li>Can leave the organization</li></ul></article>
+          <article class="help-card"><h3>Project Manager</h3><p>Manages assigned projects.</p><ul><li>Planning, tasks, teams, members</li><li>Approves after Team Lead</li><li>Personal settings always available</li></ul></article>
+          <article class="help-card"><h3>Team Lead / Member</h3><p>Works on assigned projects and tasks.</p><ul><li>Team Lead reviews submitted tasks</li><li>Member submits assigned work</li><li>Personal settings always available</li></ul></article>
+        </div>
+        <div class="session-note"><span class="session-mark">i</span><div><strong>About this workspace</strong><p>Project Management System — organizations, projects, teams, planning, sprints, tasks, approval, and notifications in one dark workspace.</p></div></div>
+      }
     }
-    <div class="session-note">
-      <span class="session-mark">✓</span>
-      <div>
-        <strong>Session protection</strong>
-        <p>
-          Requests are authenticated with your current access token. If the API returns 401, sign in
-          again. Your existing authentication component restores valid sessions when the app
-          reloads.
-        </p>
-      </div>
-    </div>
   }
 </section>

@@ -13,7 +13,8 @@ public class PermissionAuthorizationHandler(
     IProjectMemberRepository projectMemberRepository,
     ITeamRepository teamRepository,
     ITeamMemberRepository teamMemberRepository,
-    IResourcePermissionRepository resourcePermissionRepository)
+    IResourcePermissionRepository resourcePermissionRepository,
+    IOrganizationRepository organizationRepository)
     : AuthorizationHandler<PermissionRequirement>
 {
     protected override async Task HandleRequirementAsync(
@@ -44,6 +45,19 @@ public class PermissionAuthorizationHandler(
         {
             return;
         }
+
+        // Deactivated organization (Settings Danger zone): only the
+        // Owner keeps access, so they can export, reactivate, or delete
+        // it. Admins and members are locked out until reactivation.
+        var organization =
+            await organizationRepository.GetByIdAsync(organizationId);
+        if (organization is null)
+            return;
+        if (!string.Equals(organization.Status, "Active",
+                StringComparison.OrdinalIgnoreCase) &&
+            !await authorizationService.HasOrganizationRoleAsync(
+                organizationId, userId, RoleNames.Owner))
+            return;
 
         // Routes without a projectId retain organization-level authorization.
         var projectRouteValue =

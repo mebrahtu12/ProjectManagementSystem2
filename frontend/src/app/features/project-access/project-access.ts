@@ -440,13 +440,13 @@ readonly accessToken = input.required<string>();
     return (
       this.organizationMembers().find(
         (member) => member.userId === userId,
-      )?.fullName ?? userId
+      )?.fullName ?? 'Team access'
     );
   }
 
   teamName(teamId: string): string {
     return (
-      this.teams().find((team) => team.id === teamId)?.name ?? teamId
+      this.teams().find((team) => team.id === teamId)?.name ?? 'Team'
     );
   }
 

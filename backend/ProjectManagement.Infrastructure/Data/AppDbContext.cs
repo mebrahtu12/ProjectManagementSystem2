@@ -59,6 +59,7 @@ public class AppDbContext : DbContext
     public DbSet<SavedView> SavedViews => Set<SavedView>();
     public DbSet<TaskAssignee> TaskAssignees => Set<TaskAssignee>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<OrganizationSettings> OrganizationSettings => Set<OrganizationSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -69,7 +70,28 @@ public class AppDbContext : DbContext
 
         // Match the table names in the ER diagram.
         modelBuilder.Entity<User>().ToTable("users");
+        // Settings columns: database defaults so existing users keep
+        // notifications on and valid preferences after the migration
+        // (EF would otherwise default booleans to false, strings to "").
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.Property(x => x.SessionVersion).HasDefaultValue(1);
+            entity.Property(x => x.NotifyApprovalRequests).HasDefaultValue(true);
+            entity.Property(x => x.NotifySentBack).HasDefaultValue(true);
+            entity.Property(x => x.NotifyConfirmed).HasDefaultValue(true);
+            entity.Property(x => x.DefaultLandingPage).HasDefaultValue("Projects");
+            entity.Property(x => x.DateFormat).HasDefaultValue("yyyy-MM-dd");
+            entity.Property(x => x.TimeFormat).HasDefaultValue("24h");
+        });
         modelBuilder.Entity<Organization>().ToTable("organizations");
+        modelBuilder.Entity<OrganizationSettings>(entity =>
+        {
+            entity.ToTable("organization_settings");
+            entity.HasIndex(x => x.OrganizationId).IsUnique();
+            entity.HasOne<Organization>().WithMany()
+                .HasForeignKey(x => x.OrganizationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
         modelBuilder.Entity<OrganizationMember>().ToTable("organization_members");
         modelBuilder.Entity<Team>().ToTable("teams");
         modelBuilder.Entity<Team>()

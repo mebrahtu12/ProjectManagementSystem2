@@ -111,16 +111,38 @@
           </div>
         }
 
-        <button
-          type="button"
-          class="nav-item"
-          [class.active]="activeSection() === 'settings'"
-          [attr.aria-current]="activeSection() === 'settings' ? 'page' : null"
-          (click)="selectSection('settings')"
-        >
-          <span class="nav-icon">☷</span>
-          <span>Settings</span>
-        </button>
+      }
+
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="activeSection() === 'settings'"
+        [attr.aria-current]="activeSection() === 'settings' ? 'page' : null"
+        (click)="selectSection('settings')"
+      >
+        <span class="nav-icon">☷</span>
+        <span>Settings</span>
+      </button>
+
+      @if (activeSection() === 'settings') {
+        <div class="sub-nav" aria-label="Settings sub-navigation">
+          <p class="sub-nav-title">Personal</p>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'profile'" (click)="selectSettingsTab('profile')">My profile</button>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'security'" (click)="selectSettingsTab('security')">Account security</button>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'notification-preferences'" (click)="selectSettingsTab('notification-preferences')">Notification preferences</button>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'preferences'" (click)="selectSettingsTab('preferences')">My preferences</button>
+          <p class="sub-nav-title">Workspace</p>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'organization-profile'" (click)="selectSettingsTab('organization-profile')">Organization profile</button>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'workspace-defaults'" (click)="selectSettingsTab('workspace-defaults')">Workspace defaults</button>
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'project-defaults'" (click)="selectSettingsTab('project-defaults')">Project defaults</button>
+          <p class="sub-nav-title">General</p>
+          @if (currentUserRole() === 'Owner') {
+            <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'danger-zone'" (click)="selectSettingsTab('danger-zone')">Danger zone</button>
+          } @else {
+            <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'leave-workspace'" (click)="selectSettingsTab('leave-workspace')">Leave organization</button>
+          }
+          <button type="button" class="sub-nav-item" [class.active]="settingsTab() === 'help'" (click)="selectSettingsTab('help')">Help / About</button>
+        </div>
       }
 
       <div class="sidebar-spacer"></div>
@@ -231,7 +253,12 @@
               <app-organization-settings
                 [organizationId]="current.id"
                 [accessToken]="accessToken()"
-                [organizationRole]="currentUserRole()!" (close)="selectSection(currentUserRole() === 'Owner' ? 'overview' : 'projects')"
+                [organizationRole]="currentUserRole()!"
+                [settingsTab]="settingsTab()"
+                (profileChanged)="profileChanged.emit($event)"
+                (organizationChanged)="onOrganizationChanged($event)"
+                (workspaceLeft)="onWorkspaceLeft()"
+                (sessionRevoked)="sessionRevoked.emit()"
               ></app-organization-settings>
             }
           }

@@ -15,6 +15,7 @@ public class CreateSprintDto
     [Required]
     public DateOnly StartDate { get; set; }
 
-    [Required]
-    public DateOnly EndDate { get; set; }
+    // Optional: when omitted, Settings workspace default sprint
+    // length (DefaultSprintLengthDays) is applied from StartDate.
+    public DateOnly? EndDate { get; set; }
 }

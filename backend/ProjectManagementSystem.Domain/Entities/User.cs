@@ -20,6 +20,16 @@ public class User
     public DateTimeOffset CreatedAt { get; set; }
         = DateTimeOffset.UtcNow;
 
+    // Settings: account security and personal preferences.
+    public int SessionVersion { get; set; } = 1;
+    public DateTimeOffset? PasswordChangedAt { get; set; }
+    public bool NotifyApprovalRequests { get; set; } = true;
+    public bool NotifySentBack { get; set; } = true;
+    public bool NotifyConfirmed { get; set; } = true;
+    public string DefaultLandingPage { get; set; } = "Projects";
+    public string DateFormat { get; set; } = "yyyy-MM-dd";
+    public string TimeFormat { get; set; } = "24h";
+
     public ICollection<OrganizationMember> OrganizationMemberships
     { get; set; } = new List<OrganizationMember>();
 }

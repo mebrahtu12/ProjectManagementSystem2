@@ -14,6 +14,7 @@ public class TaskApprovalService(
     ITaskAssigneeRepository taskAssigneeRepository,
     IOrganizationAuthorizationService authorizationService,
     INotificationRepository notificationRepository,
+    IUserRepository userRepository,
     IUnitOfWork unitOfWork) : ITaskApprovalService
 {
     public async Task<TaskResponseDto> SubmitAsync(
@@ -183,6 +184,16 @@ public class TaskApprovalService(
     private async Task NotifyAsync(
         Guid organizationId, Guid projectId, Tasks task, Guid userId, string title, string message)
     {
+        var recipient = await userRepository.GetByIdAsync(userId);
+        if (recipient is not null)
+        {
+            var enabled = title.Contains("confirmed", StringComparison.OrdinalIgnoreCase)
+                ? recipient.NotifyConfirmed
+                : title.Contains("sent back", StringComparison.OrdinalIgnoreCase)
+                    ? recipient.NotifySentBack
+                    : recipient.NotifyApprovalRequests;
+            if (!enabled) return;
+        }
         await notificationRepository.AddAsync(new Notification
         {
             OrganizationId = organizationId,
